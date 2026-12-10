@@ -1,0 +1,75 @@
+# Proje: Hava Araci Goruntulerinden Cok Gorevli Algilama ve Konum Kestirimi
+# Gereksinim raporu FC-GR-01'deki ID'lere atifla yapilandirma degerleri.
+
+session:
+  images_dir: "data/local_sessions/demo"
+  frame_glob: "*.jpg"
+  output_jsonl: "logs/session_output.jsonl"
+  db_path: "data/processed/session.sqlite3"
+
+classes:
+  # Resmi protokoldeki sinif kimlikleri (gereksinim raporu 6.3, TEKNOFEST reposu)
+  Tasit: 0
+  Insan: 1
+  UAP: 2
+  UAI: 3
+
+detection:
+  model_path: "models/yolov10n.pt"   # NFR_001: cevrimdisi, onceden indirilmis agirlik
+  conf_threshold: 0.25
+  iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
+  device: "cuda:0"                    # yoksa "cpu"
+  tile_inference: false               # FR_006, G onceligi - cekirdek sonrasi
+
+tracking:
+  track_thresh: 0.5
+  match_thresh: 0.8
+  track_buffer: 30
+
+motion_compensation:
+  min_background_matches: 15          # yeterli geometrik destek esigi
+  ransac_reproj_threshold: 3.0
+  ransac_confidence: 0.99
+
+motion_status:
+  # FR_009: esikler YALNIZCA dogrulama verisinde secilecek; bunlar baslangic/placeholder degerlerdir
+  displacement_px_threshold: 4.0
+  history_window: 5
+
+landing:
+  # FR_010-012
+  require_full_visibility: true
+  known_obstacle_classes: ["Insan", "Tasit"]
+  unknown_obstacle_score_threshold: 0.5
+  temporal_memory_frames: 10
+
+odometry:
+  backend: "baseline_opencv"          # "baseline_opencv" | "orb_slam3" (Docker gerektirir, bkz. docs/odometry_notes.md)
+  camera_matrix_path: "config/camera_intrinsics.yaml"
+  realign_on_healthy_position: true   # FR_014
+
+reference_matching:
+  method: "sift_ransac"               # cekirdek: sift_ransac; cekirdek-sonrasi: superpoint_lightglue
+  min_inliers: 8
+  ransac_reproj_threshold: 5.0
+  homography_min_support: 8
+
+evaluation:
+  iou_thresholds_detection: [0.50]
+  iou_thresholds_reference: [0.25, 0.50]
+  bootstrap_resamples: 5000
+  bonferroni_comparisons: 4
+  confidence_level_corrected: 0.9875   # %98.75 (gereksinim raporu 3. bolum)
+  min_independent_flights_for_bootstrap: 10
+  positive_recall_drop_tolerance_pp: 5.0
+
+resource_limits:
+  # NFR_005
+  peak_gpu_memory_gib: 5.5
+  process_ram_gib: 24
+  dev_data_budget_gb: 50
+
+teknofest_client:
+  env_file: "config/teknofest.env"     # TEAM_NAME, PASSWORD, EVALUATION_SERVER_URL (git'e girmez)
+  min_frame_interval_sec: 0.25         # resmi oran limiti ~4 req/s
+  reference_poll_interval_sec: 12.0    # ~5 req/dk siniri

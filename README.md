@@ -1,0 +1,105 @@
+# Hava Araci Goruntulerinden Cok Gorevli Algilama ve Konum Kestirimi
+
+Isparta Uygulamali Bilimler Universitesi, Bilgisayar Muhendisligi
+Bitirme Projesi - Ferhan Cibik (2312721038), 2026-2027 Guz Donemi.
+Danisman: Dr. Ogr. Uyesi Gamzepelin Aksoy.
+
+Teknik kapsam, **TEKNOFEST Havacilikta Yapay Zeka Yarismasi** gorevlerine
+dayanir: asagi bakan kamera goruntulerinden (1) nesne tespiti [Insan,
+Tasit, UAP, UAI], (2) tasit hareketi analizi, (3) inis alani uygunlugu,
+(4) konum kesintisinde gorsel konum kestirimi, (5) referans nesne
+eslestirme. Gereksinimler `ferhancibik_2312721038_bitirme_gereksinim_raporu.pdf`
+(FC-GR-01) dosyasindaki FR_001-021 / NFR_001-010 ile birebir izlenebilirdir;
+asagidaki her modulun docstring'i ilgili gereksinim ID'sine atif yapar.
+
+## Mimari
+
+```
+src/uav_perception/
+  schema.py            Ortak veri yapisi + resmi protokol (pydantic)
+  db.py                 SQLite semasi (Oturum/Kare/Gozlem/Konum/Referans/Eslesme/Deney)
+  quality.py            FR_004 goruntu kontrolu (bulaniklik, tekrar, hata yonetimi)
+  io/
+    local_reader.py      FR_002-003 yerel kare okuyucu
+    session_simulator.py Yerel sunucu benzetimi (gercek sunucu kurallariyla)
+    teknofest_client.py  Resmi TEKNOFEST protokolu (auth/frames/translation/
+                          reference/prediction) - kod uzerinden dogrulandi
+  detection/
+    detector.py           FR_005 YOLO sarmalayici (4 sinif) - agirlik GEREKIR
+  tracking/
+    tracker.py            FR_007 ByteTrack (supervision) - sadece Tasit
+    motion_compensation.py FR_008 arka plan homografisi (ORB+RANSAC)
+    motion_status.py       FR_009 hareket durumu (telafili yer degistirme)
+  landing/
+    suitability.py         FR_010-012 gorunurluk + engel + zamansal tutarlilik
+  odometry/
+    visual_odometry.py     FR_013-015 TABAN SURUM (bkz. docs/odometry_notes.md)
+    alignment.py            FR_014 Umeyama benzerlik hizalamasi
+  reference_matching/
+    sift_matcher.py         FR_016-018 SIFT+RANSAC eslestirme/reddetme
+  pipeline/
+    output_schema.py        FR_019 protokol dogrulamasi
+    session_runner.py        Butun moduller BURADA birlesir
+  evaluation/
+    metrics.py               mAP, makro F1, Oklid hatasi, bootstrap+Bonferroni
+    experiment_log.py        FR_020 deney/katki kaydi
+```
+
+## Kurulum
+
+```powershell
+# Python 3.12 (bu oturumda winget ile kuruldu) + bagimliliklar
+C:\Users\ferhan\AppData\Local\Programs\Python\Python312\python.exe -m pip install -r requirements.txt
+# GPU (RTX 3050, CUDA 12.8) icin torch ayrica:
+C:\Users\ferhan\AppData\Local\Programs\Python\Python312\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+
+# Kurulumu dogrula (NFR_001/005/009)
+python scripts/setup_check.py
+```
+
+## Hemen Deneme (gercek veri OLMADAN)
+
+```powershell
+python scripts/make_demo_session.py          # sentetik 30 karelik oturum uretir
+python scripts/run_local_session.py --session demo --detector none
+```
+
+Bu, tespit modeli olmadan (bos tespit donen sahte detektorle) kamera
+telafisi, inis uygunlugu iskeletini, odometriyi ve cikti dogrulamasini
+uctan uca calistirir; `logs/session_demo.jsonl` uretir.
+
+## Testler
+
+```powershell
+python -m pytest
+```
+
+Yazilan testler (tests/) torch/ultralytics GEREKTIRMEZ (yalnizca opencv,
+numpy, pydantic, sqlalchemy) - bu yuzden agir ML kurulumu tamamlanmadan
+da calistirilabilir ve calistirilmalidir.
+
+## Bu oturumda tamamlanan (calisan, test edilmis kod)
+
+- Ortak veri semasi + resmi TEKNOFEST protokol modelleri (`schema.py`)
+- SQLite veritabani semasi (`db.py`)
+- FR_004 goruntu kontrolu + hata yonetimi (`quality.py`)
+- FR_002-003 yerel okuyucu + yerel sunucu benzetimi
+- Resmi TEKNOFEST istemcisi (`teknofest_client.py`) - **gercek sunucuya
+  karsi henuz test EDILEMEDI** (takim bilgisi/sunucu adresi yarisma
+  gununde verilir)
+- FR_008 kamera hareketi telafisi (ORB + RANSAC homografi)
+- FR_009 hareket durumu siniflandirma + H1 karsilastirma tabani
+- FR_010-012 inis alani uygunlugu (gorunurluk + engel + zamansal) + H2 taban
+- FR_013-015 gorsel odometri **TABAN SURUM** (bkz. asagi, bilinen sinirlama)
+- FR_014 Umeyama hizalama
+- FR_016-018 SIFT+RANSAC referans eslestirme + H4 taban
+- FR_019 cikti semasi dogrulama
+- FR_020 deney kaydi
+- Butunlestirme hatti (`session_runner.py`) - sahte bilesenlerle test edildi
+- Degerlendirme metrikleri (mAP, makro F1, Oklid hatasi/RMSE, bootstrap+Bonferroni)
+
+## Bu oturumda YAPILAMAYAN / sizin yapmaniz veya onaylamaniz gereken
+
+Asagidakiler bu ortamda (zaman, veri indirme boyutu, donanim egitimi,
+yarisma kimlik bilgisi gibi nedenlerle) tamamlanamadi. Sohbetin sonundaki
+mesajda bunlar ayrica ve acikca listelenmistir.

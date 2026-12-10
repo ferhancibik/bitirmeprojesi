@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# data & models (large, not for git)
+data/raw/
+data/processed/
+data/local_sessions/*
+!data/local_sessions/.gitkeep
+models/*.pt
+models/*.pth
+models/*.onnx
+logs/*
+!logs/.gitkeep
+
+# db
+*.sqlite3
+*.db
+
+# secrets
+config/*.env
+.env
+
+# os
+.DS_Store
+Thumbs.db
+
+# extracted pdf text dumps (not source)
+*_extracted.txt

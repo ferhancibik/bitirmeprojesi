@@ -1,0 +1,14 @@
+# Placeholder kamera ic parametreleri (odometry/visual_odometry.py).
+# GERCEK deger, kullanilan veri kaynaginin (Mid-Air, TEKNOFEST kamera
+# kalibrasyonu) kendi kalibrasyon dosyasindan alinmalidir - bu dosyadaki
+# degerler yalnizca birim testlerinin calismasi icin varsayilan degerlerdir.
+#
+# TEKNOFEST resmi deposunda Kamera_Kalibrasyon/Kamera_Kalibrasyon_Parametreleri_2026.txt
+# dosyasi bulunur; gercek oturumdan once o dosyadaki degerler buraya islenmelidir.
+
+fx: 800.0
+fy: 800.0
+cx: 640.0
+cy: 360.0
+image_width: 1280
+image_height: 720
