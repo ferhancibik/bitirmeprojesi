@@ -21,7 +21,12 @@ def laplacian_variance(gray_image: np.ndarray) -> float:
     return float(cv2.Laplacian(normalized, cv2.CV_64F).var())
 
 
-def is_blurry(image_bgr: np.ndarray, threshold: float = 100.0) -> tuple[bool, float]:
+def is_blurry(image_bgr: np.ndarray, threshold: float = 0.01) -> tuple[bool, float]:
+    """threshold, /255 normalize edilmis goruntunun Laplacian varyansi
+    olceğindedir (tipik degerler ~0-5 araligi, 0-255 olcekli klasik
+    "100" esiginden COK farklidir). Bu sadece baslangic degeridir; FR_004
+    geregi gercek esik dogrulama verisindeki temiz/bulanik orneklerle
+    secilmelidir."""
     gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
     score = laplacian_variance(gray)
     return score < threshold, score

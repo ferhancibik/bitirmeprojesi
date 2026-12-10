@@ -126,7 +126,11 @@ def main() -> int:
                 homography_min_support=cfg["reference_matching"]["homography_min_support"],
             )
         ),
-        config=SessionRunnerConfig(class_url_base="local://"),
+        config=SessionRunnerConfig(
+            class_url_base="local://",
+            blur_threshold=cfg["quality"]["blur_threshold"],
+            duplicate_mad_threshold=cfg["quality"]["duplicate_mad_threshold"],
+        ),
     )
 
     output_path = ROOT / "logs" / f"session_{args.session}.jsonl"

@@ -7,6 +7,12 @@ session:
   output_jsonl: "logs/session_output.jsonl"
   db_path: "data/processed/session.sqlite3"
 
+quality:
+  # FR_004: normalize edilmis (/255) Laplacian varyans olceginde baslangic
+  # esigi; gercek esik dogrulama verisindeki temiz/bulanik orneklerle secilmelidir.
+  blur_threshold: 0.01
+  duplicate_mad_threshold: 0.5
+
 classes:
   # Resmi protokoldeki sinif kimlikleri (gereksinim raporu 6.3, TEKNOFEST reposu)
   Tasit: 0

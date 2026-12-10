@@ -7,7 +7,7 @@ from uav_perception.quality import SafeFrameGuard, is_blurry, is_duplicate
 def test_sharp_image_is_not_blurry():
     rng = np.random.default_rng(0)
     sharp = rng.integers(0, 255, size=(100, 100, 3), dtype=np.uint8)
-    blurry_flag, _score = is_blurry(sharp, threshold=10.0)
+    blurry_flag, _score = is_blurry(sharp, threshold=0.01)
     assert blurry_flag is False
 
 

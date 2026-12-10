@@ -58,7 +58,7 @@ class OdometryProtocol(Protocol):
 @dataclass
 class SessionRunnerConfig:
     class_url_base: str = "local://"
-    blur_threshold: float = 100.0
+    blur_threshold: float = 0.01  # quality.is_blurry: normalize edilmis (/255) Laplacian varyans olcegi
     duplicate_mad_threshold: float = 0.5
 
 
