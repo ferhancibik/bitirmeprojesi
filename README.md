@@ -48,14 +48,32 @@ src/uav_perception/
 ## Kurulum
 
 ```powershell
-# Python 3.12 (bu oturumda winget ile kuruldu) + bagimliliklar
+# Python 3.12 (bu oturumda winget ile kuruldu) + torch (CPU, yerel GPU kurulumu
+# yavas/kesintili baglantida saatler surebiliyor - egitim zaten Colab'da yapiliyor)
+C:\Users\ferhan\AppData\Local\Programs\Python\Python312\python.exe -m pip install torch torchvision
 C:\Users\ferhan\AppData\Local\Programs\Python\Python312\python.exe -m pip install -r requirements.txt
-# GPU (RTX 3050, CUDA 12.8) icin torch ayrica:
-C:\Users\ferhan\AppData\Local\Programs\Python\Python312\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 
 # Kurulumu dogrula (NFR_001/005/009)
 python scripts/setup_check.py
 ```
+
+## Veri ve model egitimi
+
+VisDrone2019-DET (548 val + 6471 train goruntu) indirildi ve 4 sinifli
+semaya (`Tasit`, `Insan`) cevrildi - ayrintilar `docs/veri_indirme_notlari.md`.
+Egitim, yerel baglantinin kararsizligi nedeniyle **Google Colab** (ucretsiz
+T4 GPU) uzerinde yapiliyor:
+
+1. `scripts/convert_visdrone_labels.py` - VisDrone etiketlerini 4 sinifa cevirir
+2. `scripts/prepare_yolo_dataset_real.py` - resmi train/val ayrimini koruyarak
+   YOLO egitim formatina (`images/`, `labels/`, `dataset.yaml`) cevirir
+3. `!yolo detect train data=.../dataset.yaml model=yolo11n.pt ...` - Colab'da egitim
+4. Egitilen `best.pt` indirilip `models/yolov10n.pt` olarak yerlestirilir
+
+`scripts/prepare_yolo_dataset.py` (tek VisDrone-val alt kumesinden kendi
+ic train/val ayrimini yapan kucuk "smoke test" versiyonu) ilk boru hattini
+dogrulamak icin kullanildi; gercek egitim icin `_real` sonekli script
+kullanilir.
 
 ## Hemen Deneme (gercek veri OLMADAN)
 

@@ -16,7 +16,14 @@ from pathlib import Path
 
 import numpy as np
 
-from uav_perception.schema import BoundingBox, Detection, ObjectClass
+from uav_perception.schema import (
+    LANDING_CLASSES,
+    BoundingBox,
+    Detection,
+    LandingStatus,
+    MovingStatus,
+    ObjectClass,
+)
 
 DEFAULT_CLASS_NAME_MAP = {
     "tasit": ObjectClass.TASIT,
@@ -78,8 +85,23 @@ class ObjectDetector:
                 bbox = BoundingBox(
                     top_left_x=x1, top_left_y=y1, bottom_right_x=x2, bottom_right_y=y2
                 ).clipped(width, height)
+                # Ham tespit aninda hareket/inis kararlari henuz bilinmez (bunlar
+                # pipeline'da takip/kamera-telafisi ve inis-uygunlugu adimlarinda
+                # belirlenir); Detection semasi Tasit/UAP-UAI icin -1'i kabul
+                # etmedigi icin burada noturn bir yer tutucu (SABIT/INILEMEZ)
+                # verilir, session_runner.py bunu gercek degerle degistirir.
+                moving_status = MovingStatus.SABIT if mapped == ObjectClass.TASIT else MovingStatus.TASIT_DEGIL
+                landing_status = (
+                    LandingStatus.INILEMEZ if mapped in LANDING_CLASSES else LandingStatus.INIS_ALANI_DEGIL
+                )
                 detections.append(
-                    Detection(cls=mapped, box=bbox, confidence=float(box.conf[0]))
+                    Detection(
+                        cls=mapped,
+                        box=bbox,
+                        confidence=float(box.conf[0]),
+                        moving_status=moving_status,
+                        landing_status=landing_status,
+                    )
                 )
         return detections
 

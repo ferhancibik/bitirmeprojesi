@@ -24,7 +24,7 @@ detection:
   model_path: "models/yolov10n.pt"   # NFR_001: cevrimdisi, onceden indirilmis agirlik
   conf_threshold: 0.25
   iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
-  device: "cuda:0"                    # yoksa "cpu"
+  device: "cpu"                       # GPU'lu makinede "cuda:0" yapin (bu makinede yerel CUDA yok, egitim Colab'da)
   tile_inference: false               # FR_006, G onceligi - cekirdek sonrasi
 
 tracking:

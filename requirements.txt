@@ -10,6 +10,6 @@ requests>=2.31
 tqdm>=4.66
 pytest>=8.0
 ultralytics>=8.3
-supervision>=0.24
+supervision==0.24.0  # 0.25+ ByteTrack'i kaldirdi, tracker.py onu kullaniyor
 matplotlib>=3.8
 pandas>=2.2
