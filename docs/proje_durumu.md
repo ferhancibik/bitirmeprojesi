@@ -38,6 +38,15 @@ notlara bakin.
   belirsizliginin gercek veride de ciddi bir sapmaya yol actigini
   SAYISAL olarak kanitliyor, bkz. docs/odometry_notes.md ve
   docs/vo_kitti_sample_trajectory.png.
+- **bicycle/motor/tricycle siniflandirma karari COZULDU** (2026-12-15):
+  resmi 2026 TEKNOFEST Teknik Sartnamesi (bolum 2.1.1) okunarak bu dort
+  kategorinin de Tasit sayildigi netlesti ("Bisiklet ve motosiklet
+  sürücüleri 'insan' olarak etiketlenmemeli, taşıt olarak etiketlenmeli").
+  `convert_visdrone_labels.py` guncellendi, val setindeki 38.759 etiketin
+  TAMAMI artik Tasit/Insan'a donusuyor (oncesinde 7.750'si "bekliyor"
+  durumundaydi). Detaylar: docs/veri_indirme_notlari.md. **Not:** mevcut
+  egitilmis model bu duzeltmeden ONCE egitildi, yani bu nesne turlerini
+  hic gormedi - dogru sonuc icin yeniden egitim GEREKIYOR (asagida).
 
 ## Su an EKSIK / devam eden
 
@@ -45,7 +54,7 @@ notlara bakin.
 |---|---|---|
 | Daha fazla egitim (fine-tune, daha buyuk imgsz) | Bilincli olarak ertelendi | Son 10 epoch'ta mAP50-95 artisi duzlesti (+0.001-0.002/epoch) - zaman/kazanc orani bugun icin uygun degil |
 | UAP/UAI (inis alani) veri | YOK | VisDrone/Mid-Air'de karsilik yok, ayri kaynak/etiketleme gerekli |
-| bicycle/motor/tricycle siniflandirma karari | BEKLIYOR | review_needed.jsonl, 7750 kayit - danisman karari gerekli |
+| Model, bicycle/motor/tricycle duzeltmesiyle YENIDEN EGITILMELI | Yapilmadi | Siniflandirma karari cozuldu (yukarida) ama mevcut models/yolov10n.pt eski (bu turleri icermeyen) etiketlerle egitildi |
 | Odometri - gercek UAV ucus verisiyle genis test | Yapilmadi | Su ana kadarki test KITTI'nin (arac, yer) kucuk bir orneginde - Mid-Air/UAVDT ile UAV-spesifik ve daha uzun dizilerle tekrarlanmali |
 | ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Gercek veride de hata buyuk oldugu simdi KANITLANDI (yukarida) - bu bir sonraki is paketi icin daha da gerekceli, bkz. docs/odometry_notes.md |
 | TEKNOFEST canli sunucu testi | Yapilamaz | Takim bilgisi/sunucu adresi yarisma gununde verilir |
@@ -65,13 +74,18 @@ notlara bakin.
 5. **Odometri gercek veri testi** (`docs/vo_kitti_sample_trajectory.png`) -
    taban yontemin GPS kesintisinde neden yetersiz kaldigini sayisal olarak
    gosterir, ORB-SLAM3 planinin akademik gerekcesidir.
-6. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
+6. **bicycle/motor/tricycle karari** - resmi sartname alintisiyla cozuldu
+   (yukarida), akademik olarak saglam bir kaynak gosterimi ornegi.
+7. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
    akademik projede "ne yapildi, ne bilincli olarak ertelendi, neden"
    seklinde SEFFAFLIK olarak degerlendirilir, eksiklik degil.
 
 ## Sonraki adimlar (bu donem icin onerilen sira)
 
-1. review_needed.jsonl karari (danismanla) verilsin.
+1. Modeli, duzeltilmis etiketlerle (bicycle/motor/tricycle dahil) Colab'da
+   YENIDEN EGIT (prepare_yolo_dataset_real.py'yi guncel
+   convert_visdrone_labels.py ciktisiyla yeniden calistirip ayni egitim
+   komutuyla tekrarla).
 2. Mid-Air/UAVDT'den gercek UAV ucus verisi indirilip odometri testi
    daha uzun ve UAV-spesifik dizilerle tekrarlansin (KITTI ornegi ilk
    kanit niteligindeydi, kucuk olcekliydi).

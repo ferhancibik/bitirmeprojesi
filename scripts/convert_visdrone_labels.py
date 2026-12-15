@@ -3,10 +3,24 @@
 Gereksinim raporu onsel eslestirme kurali (bolum "Veri ve ortak altyapi"):
     pedestrian/people          -> Insan (1)
     car/van/truck/bus          -> Tasit (0)
-    bicycle/motor ve benzeri   -> KOSULA BAGLI; OTOMATIK donusturulmez
-                                   ("Otomatik toplu dönüşüm yapılmayacak;
-                                   sürücü ve yarışma tanımı incelenecektir")
-    tricycle/awning-tricycle   -> KOSULA BAGLI (ayni nedenle)
+    bicycle/motor/tricycle/
+    awning-tricycle            -> ONCEDEN KOSULA BAGLIYDI ("sürücü ve
+                                   yarışma tanımı incelenecektir"); 2026-12-15'te
+                                   RESMI 2026 TEKNOFEST Havacilikta Yapay Zeka
+                                   Yarismasi Teknik Sartnamesi (bolum 2.1.1,
+                                   "Taşıt ve İnsan Tespiti") okunarak COZULDU:
+
+    "Bisiklet ve motosiklet sürücüleri 'insan' olarak etiketlenmemelidir.
+     Taşıt ve sürücüsü bir bütün olarak sadece 'taşıt' etiketi ile
+     etiketlenmelidir." (sartname, s. 11-12)
+
+    Bu nedenle: bicycle -> Tasit, motor -> Tasit (sartnamede acikca
+    "Motosikletler" de "motorlu karayolu taşıtları" listesinde). Sartname
+    tricycle/awning-tricycle'i ayri adlandirmaz, ama 4 sinif semasi
+    (Tasit/Insan/UAP/UAI) tam kapsayici oldugundan ve bir tricycle acikca
+    Insan/UAP/UAI olamayacagindan, AYNI ilke (surucu+arac=tek "taşıt")
+    geregi tricycle/awning-tricycle de -> Tasit kabul edilir. Kaynak PDF:
+    https://cdn.teknofest.org/media/upload/userFormUpload/2026_HAVACILIKTA_YAPAY_ZEKA_TEKNIK_SARTNAME_TR_v1_2026_04_20_QotGO.pdf
 
 VisDrone etiket formati (her satir):
     <bbox_left>,<bbox_top>,<bbox_width>,<bbox_height>,<score>,<object_category>,<truncation>,<occlusion>
@@ -33,24 +47,21 @@ from pathlib import Path
 DIRECT_MAP = {
     1: 1,  # pedestrian -> Insan
     2: 1,  # people -> Insan
+    3: 0,  # bicycle -> Tasit (sartname 2.1.1: surucu "insan" degil, "tasit" etiketlenir)
     4: 0,  # car -> Tasit
     5: 0,  # van -> Tasit
     6: 0,  # truck -> Tasit
+    7: 0,  # tricycle -> Tasit (ayni ilke, bkz. modul docstring'i)
+    8: 0,  # awning-tricycle -> Tasit (ayni ilke)
     9: 0,  # bus -> Tasit
-}
-CONDITIONAL_CATEGORIES = {
-    3: "bicycle",
-    7: "tricycle",
-    8: "awning-tricycle",
-    10: "motor",
+    10: 0,  # motor -> Tasit (sartname 2.1.1: "Motosikletler" acikca "motorlu karayolu tasitlari" listesinde)
 }
 IGNORED_CATEGORIES = {0, 11}
 
 
-def convert_annotation_file(ann_path: Path) -> tuple[list[dict], list[dict]]:
-    """Doner: (dogrudan_donusturulen, elle_incelenmesi_gereken) etiket listeleri."""
+def convert_annotation_file(ann_path: Path) -> list[dict]:
+    """Doner: dogrudan donusturulen etiket listesi."""
     direct: list[dict] = []
-    needs_review: list[dict] = []
 
     for line in ann_path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -76,12 +87,8 @@ def convert_annotation_file(ann_path: Path) -> tuple[list[dict], list[dict]]:
         if category in DIRECT_MAP:
             record["cls"] = DIRECT_MAP[category]
             direct.append(record)
-        elif category in CONDITIONAL_CATEGORIES:
-            record["source_category_name"] = CONDITIONAL_CATEGORIES[category]
-            record["reason"] = "surucu_ve_yarisma_tanimi_incelenecek"
-            needs_review.append(record)
 
-    return direct, needs_review
+    return direct
 
 
 def main() -> None:
@@ -96,25 +103,16 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     all_direct = {}
-    all_review = {}
     for ann_file in sorted(ann_dir.glob("*.txt")):
-        direct, review = convert_annotation_file(ann_file)
+        direct = convert_annotation_file(ann_file)
         if direct:
             all_direct[ann_file.stem] = direct
-        if review:
-            all_review[ann_file.stem] = review
 
     with (out_dir / "labels_4class.json").open("w", encoding="utf-8") as fh:
         json.dump(all_direct, fh, ensure_ascii=False, indent=2)
-    with (out_dir / "review_needed.jsonl").open("w", encoding="utf-8") as fh:
-        for frame_id, records in all_review.items():
-            for rec in records:
-                fh.write(json.dumps({"frame": frame_id, **rec}, ensure_ascii=False) + "\n")
 
     total_direct = sum(len(v) for v in all_direct.values())
-    total_review = sum(len(v) for v in all_review.values())
-    print(f"Dogrudan donusturulen etiket: {total_direct}")
-    print(f"Elle inceleme gereken (bicycle/motor/tricycle) etiket: {total_review} -> {out_dir / 'review_needed.jsonl'}")
+    print(f"Donusturulen etiket: {total_direct} (bicycle/motor/tricycle/awning-tricycle artik dogrudan Tasit'e dahil - sartname 2.1.1)")
     print(f"UAP/UAI icin VisDrone'da karsilik yok; ayri hazirlanmalidir (docs/veri_indirme_notlari.md).")
 
 

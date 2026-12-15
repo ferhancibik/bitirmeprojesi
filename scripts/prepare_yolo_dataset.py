@@ -4,11 +4,11 @@ formatina (images/{split}/*.jpg + labels/{split}/*.txt, satir basina
 "cls x_center y_center w h" normalize edilmis) cevirir ve bir dataset.yaml
 yazar.
 
-NOT (onemli): review_needed.jsonl (bicycle/motor/tricycle) KASITLI olarak
-disarida birakilir - gereksinim raporu bu kategorilerin otomatik
-donusturulmemesini istiyor, kullanici/danisman karari HENUZ verilmedi.
-Karar verilince bu script'e --include-review ile bir esleme dosyasi
-eklenebilir (su an desteklenmiyor).
+NOT (2026-12-15 guncellemesi): bicycle/motor/tricycle/awning-tricycle
+artik convert_visdrone_labels.py tarafindan DOGRUDAN Tasit'e cevriliyor
+(resmi 2026 TEKNOFEST Teknik Sartnamesi 2.1.1 ile cozuldu, bkz. o
+script'in docstring'i) - ayri bir review_needed.jsonl veya --include-review
+adimi artik GEREKMIYOR.
 
 NOT (train/val ayrimi hakkinda): VisDrone'un resmi 'train' ve 'val'
 bolumleri AYRI indirmelerdir. Bu script'e SADECE 'val' bolumunu verirsen,
