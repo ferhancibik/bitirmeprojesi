@@ -1,5 +1,38 @@
 # Gorsel Odometri Notlari (FR_013-015)
 
+## Gercek veriyle ilk test sonucu (2026-12-15)
+
+Taban surum (`BaselineVisualOdometry`), su ana kadar SADECE sentetik
+goruntulerle test edilmisti. KITTI odometry sequence 00'in ilk 151
+karesinden olusan kucuk, acik kaynakli bir ornek (gercek goruntuler +
+resmi ground-truth pozlar; kaynak: github.com/Transportation-Inspection/
+visual_odometry, bkz. `scripts/eval_vo_kitti_sample.py`) ile ilk gercek
+veri testi yapildi.
+
+Senaryo: karelerin ilk %60'i (90 kare) "saglikli GPS" olarak isaretlendi
+(VO her karede ground truth ile yeniden hizalandi - FR_014). Son %40'inda
+(61 kare) GPS kesintisi simule edildi (ground truth VO'ya VERILMEDI,
+sadece degerlendirme icin saklandi - FR_015/H3).
+
+Sonuclar (ortalama Oklid hatasi, `evaluation/metrics.py::mean_euclidean_error`):
+
+| Bolum | Ortalama hata | RMSE |
+|---|---|---|
+| Saglikli GPS (hizalaniyor) | 0.699 m | 1.001 m |
+| GPS kesintisi (sadece VO) | 16.660 m | 18.055 m |
+
+Gorsellestirme: `docs/vo_kitti_sample_trajectory.png`.
+
+**Yorum:** Bu sayilar, asagidaki "bilinen zaaf" bolumunde teorik olarak
+anlatilan monokuler olcek belirsizliginin GERCEK veride de ciddi bir
+sapmaya yol actigini somut olarak gosteriyor (61 karede - KITTI 10fps'te
+~6 saniye - ortalama hata 24 kat artiyor). Bu, ORB-SLAM3'e gecisin
+("Onerilen yol" bolumu) neden gerekli oldugunu akademik olarak
+gerekcelendiren ilk nicel kanit. Sadece 151 karelik kucuk bir ornek
+oldugu icin istatistiksel genellemesi sinirli (bootstrap/Bonferroni
+analizi icin daha uzun diziler - tum KITTI sequence 00 veya Mid-Air -
+gerekir), ileride genisletilebilir.
+
 ## Durum
 
 Gereksinim raporunda (FC-GR-01, bolum 9.1) ana yontem **ORB-SLAM3**

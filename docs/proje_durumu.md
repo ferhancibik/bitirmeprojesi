@@ -31,6 +31,13 @@ notlara bakin.
   0 hata) bu modelle tekrar dogrulandi.
 - **Kod GitHub'da**: github.com/ferhancibik/bitirmeprojesi (git gecmisi,
   commit mesajlari ile ilerleme izlenebilir).
+- **Odometri ilk kez gercek veriyle test edildi** (KITTI odometry'den
+  151 karelik acik kaynakli bir ornek + resmi ground-truth pozlar).
+  Sonuc: saglikli GPS/hizalama bolumunde ortalama hata 0.699 m, simule
+  edilmis GPS kesintisinde 16.660 m'ye cikiyor - monokuler olcek
+  belirsizliginin gercek veride de ciddi bir sapmaya yol actigini
+  SAYISAL olarak kanitliyor, bkz. docs/odometry_notes.md ve
+  docs/vo_kitti_sample_trajectory.png.
 
 ## Su an EKSIK / devam eden
 
@@ -39,8 +46,8 @@ notlara bakin.
 | Daha fazla egitim (fine-tune, daha buyuk imgsz) | Bilincli olarak ertelendi | Son 10 epoch'ta mAP50-95 artisi duzlesti (+0.001-0.002/epoch) - zaman/kazanc orani bugun icin uygun degil |
 | UAP/UAI (inis alani) veri | YOK | VisDrone/Mid-Air'de karsilik yok, ayri kaynak/etiketleme gerekli |
 | bicycle/motor/tricycle siniflandirma karari | BEKLIYOR | review_needed.jsonl, 7750 kayit - danisman karari gerekli |
-| Odometri icin video verisi (Mid-Air/UAVDT) | Indirilmedi | FR_013-015 icin gercek VO testi su an sadece sentetik veriyle |
-| ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Su an OpenCV tabanli basit VO (olcek belirsizligi var), bkz. docs/odometry_notes.md |
+| Odometri - gercek UAV ucus verisiyle genis test | Yapilmadi | Su ana kadarki test KITTI'nin (arac, yer) kucuk bir orneginde - Mid-Air/UAVDT ile UAV-spesifik ve daha uzun dizilerle tekrarlanmali |
+| ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Gercek veride de hata buyuk oldugu simdi KANITLANDI (yukarida) - bu bir sonraki is paketi icin daha da gerekceli, bkz. docs/odometry_notes.md |
 | TEKNOFEST canli sunucu testi | Yapilamaz | Takim bilgisi/sunucu adresi yarisma gununde verilir |
 | GPU'lu yerel egitim | Yapilmadi | Yerel baglantı cok yavas/kesintili (RTX 3050 var ama CUDA kurulumu saatler surer); egitim Colab'da |
 
@@ -55,14 +62,19 @@ notlara bakin.
 4. **Egitilen model** ve VisDrone val seti uzerindeki sonuclar
    (mAP50=0.589, Tasit mAP50=0.766, Insan mAP50=0.412 - yukarida) ve
    `docs/ornek_tespit_sonucu.jpg` ornek tespit goruntusu.
-5. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
+5. **Odometri gercek veri testi** (`docs/vo_kitti_sample_trajectory.png`) -
+   taban yontemin GPS kesintisinde neden yetersiz kaldigini sayisal olarak
+   gosterir, ORB-SLAM3 planinin akademik gerekcesidir.
+6. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
    akademik projede "ne yapildi, ne bilincli olarak ertelendi, neden"
    seklinde SEFFAFLIK olarak degerlendirilir, eksiklik degil.
 
 ## Sonraki adimlar (bu donem icin onerilen sira)
 
 1. review_needed.jsonl karari (danismanla) verilsin.
-2. Mid-Air'den 2-3 ucus indirilip odometri gercek veriyle test edilsin.
+2. Mid-Air/UAVDT'den gercek UAV ucus verisi indirilip odometri testi
+   daha uzun ve UAV-spesifik dizilerle tekrarlansin (KITTI ornegi ilk
+   kanit niteligindeydi, kucuk olcekliydi).
 3. UAP/UAI veri kaynagi belirlensin (TEKNOFEST ornek verisi veya elle toplama).
 4. Istege bagli: daha uzun egitim / daha buyuk imgsz ile fine-tune
    (Insan sinifi recall'unu artirmak icin) - zaman kalirsa.
