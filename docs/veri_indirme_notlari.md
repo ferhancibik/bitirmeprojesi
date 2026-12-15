@@ -56,6 +56,49 @@
   Colab'da bu YENI script ile yeniden donusturulup egitim TEKRARLANMALIDIR
   (bkz. docs/proje_durumu.md "Sonraki adimlar").
 
+## UAP/UAI icin ILK sentetik veri seti (2026-12-15)
+
+VisDrone/UAVDT/Mid-Air'de UAP/UAI icin KARSILIK YOKTUR (asagida). Resmi
+2026 TEKNOFEST Teknik Sartnamesi (bolum 2.1.2, s. 13) bunu dogruluyor:
+"Yarışmada kullanılacak olan UAP ve UAİ görüntüleri örnek veri seti
+olarak yarışmacılarla paylaşılacaktır" - yani resmi ornek veri heniz
+(bu oturumda, genel kullanima acik olarak) elimizde degil. Sartnamenin
+PDF'i de (indirilip pypdf ile metni/gomulu gorselleri cikarilarak
+incelendi) ve TEKNOFEST'in resmi protokol deposu
+(github.com/TEKNOFEST-YARISMALAR/havacilikta-yapay-zeka-yarismasi)
+kontrol edildi - depoda henuz ayri bir "ornek veri seti" klasoru yok
+(sadece baglanti arayuzu kodu + kamera kalibrasyonu + tanitim
+gif'leri var), ama bu gif'lerden ("nesne tespiti.gif") GERCEK demo
+karelerinde UAP/UAI isaretlerinin (acik mavi "UAP" ve kirmizi "UAI"
+daireleri) goruntude nasil gorundugu dogrulandi.
+
+Gereksinim raporunun onerdigi yontem uygulandi ("Baslangicta 500-1.000
+temsili kare hedeflenecek; gercek ve yapay eklenen ornekler AYRI
+TUTULACAKTIR" - bolum 5): `scripts/generate_synthetic_uap_uai.py`,
+sartnamenin Sekil 7/8 diyagramlarindan BIREBIR renk ornegi alinarak
+(UAP: RGB(136,208,241) acik mavi + beyaz "UAP" yazisi; UAI: RGB(231,35,39)
+kirmizi + beyaz "UAI" yazisi, her ikisi de sartnamedeki 4,5 metre
+capinda daire) bir isaret sablonu olusturur ve bunu GERCEK VisDrone-val
+arka plan goruntulerine rastgele konum/olcek/aciyla yapistirir.
+`landing_status` (uygun/degil), sartname kuraliyla BIREBIR ayni mantikla
+hesaplanir: isaretin alani VisDrone'un gercek Tasit/Insan kutularindan
+biriyle kesisiyorsa 0 (uygun degil), degilse 1 (uygun).
+
+Ilk calistirmada **80 goruntu** uretildi (64 train/16 val, 39 UAP/41 UAI,
+18 uygun/62 uygun degil - VisDrone arka planlari sehir ici/yogun oldugu
+icin "uygun degil" orani fazla cikti, bu beklenen bir durum).
+Cikti: `data/processed/synthetic_uap_uai/` (images/labels YOLO formati +
+manifest.jsonl ile landing_status GT). Ornekler: docs/ornek_sentetik_uap_uygun.jpg,
+docs/ornek_sentetik_uai_uygun_degil.jpg.
+
+**ONEMLI SINIRLAMA:** Bu veri SENTETIKTIR - gercek TEKNOFEST goruntusu
+DEGILDIR (isaretlerin gercek kumas/baski dokusu, golge, perspektif
+bozulmasi yoktur; sadece duz bir daire+yazi yapistirilmistir). Resmi
+ornek veri seti elde edilirse (takim kaydi/organizasyon uzerinden)
+BUNUNLA DEGISTIRILMELI veya birlikte kullanilmalidir - sentetik ve
+gercek veri gereksinim raporu geregi AYRI etiketli tutulmalidir
+(`manifest.jsonl`'deki `"synthetic": true` alani bunun icin).
+
 ## Henuz indirilmeyen / kullanici onayi bekleyen kaynaklar
 
 | Kaynak | Yaklasik boyut (resmi depo) | Not |
@@ -65,7 +108,7 @@
 | Mid-Air | Secilen ucus sayisina bagli, 420.000+ karelik tam kume COK BUYUK; **birkac ucus secmek yeterli ve onerilir** | midair.ulg.ac.be — odometri (FR_013/014) icin gerekli, VisDrone bunu karsilamiyor |
 | LLVIP | ~ birkac GB (30.976 goruntu) | github.com/bupt-ai-cz/LLVIP |
 | University-1652 | Veri talebi gerektirir (basvuru formu) | github.com/layumi/University1652-Baseline |
-| UAP/UAI (inis alani) ornekleri | Yok - VisDrone/Mid-Air'de karsilik yok | Resmi TEKNOFEST ornek veri seti veya elle toplanmis/etiketlenmis goruntu gerekir |
+| UAP/UAI (inis alani) ornekleri | Ilk SENTETIK veri uretildi (80 goruntu, yukarida) - gercek TEKNOFEST ornek verisi hala YOK | Resmi veri seti takim kaydi uzerinden paylasilinca BUNUNLA DEGISTIRILMELI/BIRLESTIRILMELI |
 
 ## Onerilen siradaki sonraki adim
 
@@ -76,7 +119,10 @@ VisDrone-val ile ilk uctan uca tespit denemesi yapildiktan sonra:
 2. ~~`review_needed.jsonl` (7.750 bicycle/motor/tricycle kaydi) icin
    Tasit/Insan/yok sayma karari verilmeli.~~ COZULDU (yukarida) - ama
    modelin bu yeni etiketlerle YENIDEN EGITILMESI hala gerekiyor.
-3. UAP/UAI (inis alani) sinifi icin VisDrone/Mid-Air'de hic karsilik yok;
-   bu resmi TEKNOFEST ornek verisi veya elle etiketleme gerektirir.
+3. ~~UAP/UAI (inis alani) sinifi icin VisDrone/Mid-Air'de hic karsilik yok~~
+   ILK SENTETIK VERI URETILDI (yukarida, 80 goruntu) - resmi TEKNOFEST
+   ornek veri seti takim kaydi uzerinden paylasilinca bununla
+   degistirilmeli/birlestirilmeli, ve bu sentetik set daha fazla
+   goruntuyle (500-1000 hedefine dogru) genisletilebilir.
 4. Her indirmeden sonra `scripts/setup_check.py` ile toplam disk
    kullanimini NFR_005'teki 50 GB hedefine karsi kontrol edin.

@@ -47,14 +47,25 @@ notlara bakin.
   durumundaydi). Detaylar: docs/veri_indirme_notlari.md. **Not:** mevcut
   egitilmis model bu duzeltmeden ONCE egitildi, yani bu nesne turlerini
   hic gormedi - dogru sonuc icin yeniden egitim GEREKIYOR (asagida).
+- **UAP/UAI icin ILK veri seti uretildi** (sentetik, 80 goruntu): resmi
+  2026 TEKNOFEST sartnamesi (bolum 2.1.2) ve protokol deposu incelenerek
+  UAP/UAI'nin gercek gorsel ozellikleri (acik mavi/kirmizi daire +
+  beyaz yazi, 4,5m cap) birebir dogrulandi, sonra bu tasarim GERCEK
+  VisDrone arka planlarina sentetik olarak yapistirilarak ilk egitim
+  verisi uretildi (`scripts/generate_synthetic_uap_uai.py`,
+  `data/processed/synthetic_uap_uai/`). landing_status (uygun/degil)
+  gercek Tasit/Insan kutularla kesisime gore otomatik hesaplaniyor.
+  Oncesinde UAP/UAI icin 0 ornek vardi. Ornekler: docs/ornek_sentetik_uap_uygun.jpg,
+  docs/ornek_sentetik_uai_uygun_degil.jpg. SENTETIK oldugu acikca
+  belgelendi, resmi veri setiyle degistirilmesi/birlestirilmesi gerekiyor.
 
 ## Su an EKSIK / devam eden
 
 | Konu | Durum | Not |
 |---|---|---|
 | Daha fazla egitim (fine-tune, daha buyuk imgsz) | Bilincli olarak ertelendi | Son 10 epoch'ta mAP50-95 artisi duzlesti (+0.001-0.002/epoch) - zaman/kazanc orani bugun icin uygun degil |
-| UAP/UAI (inis alani) veri | YOK | VisDrone/Mid-Air'de karsilik yok, ayri kaynak/etiketleme gerekli |
-| Model, bicycle/motor/tricycle duzeltmesiyle YENIDEN EGITILMELI | Yapilmadi | Siniflandirma karari cozuldu (yukarida) ama mevcut models/yolov10n.pt eski (bu turleri icermeyen) etiketlerle egitildi |
+| UAP/UAI (inis alani) resmi veri | YOK (ilk SENTETIK veri var, yukarida) | Resmi TEKNOFEST ornek veri seti takim kaydi uzerinden paylasilinca entegre edilmeli |
+| Model, bicycle/motor/tricycle + UAP/UAI (sentetik) ile YENIDEN EGITILMELI | Yapilmadi | Her iki duzeltme de cozuldu (yukarida) ama mevcut models/yolov10n.pt hicbirini icermeyen eski etiketlerle egitildi |
 | Odometri - gercek UAV ucus verisiyle genis test | Yapilmadi | Su ana kadarki test KITTI'nin (arac, yer) kucuk bir orneginde - Mid-Air/UAVDT ile UAV-spesifik ve daha uzun dizilerle tekrarlanmali |
 | ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Gercek veride de hata buyuk oldugu simdi KANITLANDI (yukarida) - bu bir sonraki is paketi icin daha da gerekceli, bkz. docs/odometry_notes.md |
 | TEKNOFEST canli sunucu testi | Yapilamaz | Takim bilgisi/sunucu adresi yarisma gununde verilir |
@@ -76,20 +87,28 @@ notlara bakin.
    gosterir, ORB-SLAM3 planinin akademik gerekcesidir.
 6. **bicycle/motor/tricycle karari** - resmi sartname alintisiyla cozuldu
    (yukarida), akademik olarak saglam bir kaynak gosterimi ornegi.
-7. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
+7. **UAP/UAI ilk sentetik veri seti** (`docs/ornek_sentetik_uap_uygun.jpg`,
+   `docs/ornek_sentetik_uai_uygun_degil.jpg`) - 0 ornekten ilk calisan
+   egitim verisine gecis, metodoloji (resmi sartname gorsel ozellikleri +
+   gercek arka plan + otomatik uygunluk etiketleme) sunulabilir.
+8. Yukaridaki "eksik/devam eden" tabloyu acik acik sunmak - bu bir
    akademik projede "ne yapildi, ne bilincli olarak ertelendi, neden"
    seklinde SEFFAFLIK olarak degerlendirilir, eksiklik degil.
 
 ## Sonraki adimlar (bu donem icin onerilen sira)
 
-1. Modeli, duzeltilmis etiketlerle (bicycle/motor/tricycle dahil) Colab'da
-   YENIDEN EGIT (prepare_yolo_dataset_real.py'yi guncel
-   convert_visdrone_labels.py ciktisiyla yeniden calistirip ayni egitim
+1. Modeli, duzeltilmis etiketlerle (bicycle/motor/tricycle + sentetik
+   UAP/UAI dahil) Colab'da YENIDEN EGIT (prepare_yolo_dataset_real.py'yi
+   guncel convert_visdrone_labels.py ciktisiyla ve
+   data/processed/synthetic_uap_uai/ ile BIRLESTIRIP ayni egitim
    komutuyla tekrarla).
 2. Mid-Air/UAVDT'den gercek UAV ucus verisi indirilip odometri testi
    daha uzun ve UAV-spesifik dizilerle tekrarlansin (KITTI ornegi ilk
    kanit niteligindeydi, kucuk olcekliydi).
-3. UAP/UAI veri kaynagi belirlensin (TEKNOFEST ornek verisi veya elle toplama).
+3. UAP/UAI icin resmi TEKNOFEST ornek veri seti takim kaydi uzerinden
+   takip edilsin; gelince sentetik veriyle degistirilsin/birlestirilsin,
+   sentetik set de daha fazla goruntuyle (500-1000 hedefine dogru)
+   genisletilebilir (`scripts/generate_synthetic_uap_uai.py --n`).
 4. Istege bagli: daha uzun egitim / daha buyuk imgsz ile fine-tune
    (Insan sinifi recall'unu artirmak icin) - zaman kalirsa.
 5. ORB-SLAM3/Docker entegrasyonu (zaman ayrilabilirse, bagimsiz bir is paketi).
