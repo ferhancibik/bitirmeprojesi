@@ -30,3 +30,6 @@ Thumbs.db
 
 # extracted pdf text dumps (not source)
 *_extracted.txt
+
+# egitim ciktilarindaki agirliklar (buyuk)
+runs/**/weights/
