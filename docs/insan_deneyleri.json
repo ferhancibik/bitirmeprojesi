@@ -1,0 +1,302 @@
+[
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "640",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.5371,
+  "mAP50_95": 0.2852,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.6822,
+    "mAP50_95": 0.4196,
+    "P": 0.7472,
+    "R": 0.6289
+   },
+   "Insan": {
+    "mAP50": 0.392,
+    "mAP50_95": 0.1508,
+    "P": 0.6575,
+    "R": 0.3551
+   }
+  },
+  "ms_goruntu": 21.2
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "960",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6325,
+  "mAP50_95": 0.3464,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7583,
+    "mAP50_95": 0.4832,
+    "P": 0.7785,
+    "R": 0.7014
+   },
+   "Insan": {
+    "mAP50": 0.5068,
+    "mAP50_95": 0.2097,
+    "P": 0.6809,
+    "R": 0.4502
+   }
+  },
+  "ms_goruntu": 14.8
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "1280",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6648,
+  "mAP50_95": 0.368,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7822,
+    "mAP50_95": 0.5036,
+    "P": 0.7952,
+    "R": 0.723
+   },
+   "Insan": {
+    "mAP50": 0.5473,
+    "mAP50_95": 0.2323,
+    "P": 0.6933,
+    "R": 0.4885
+   }
+  },
+  "ms_goruntu": 17.0
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "1600",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6633,
+  "mAP50_95": 0.3643,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7777,
+    "mAP50_95": 0.4981,
+    "P": 0.7886,
+    "R": 0.7194
+   },
+   "Insan": {
+    "mAP50": 0.549,
+    "mAP50_95": 0.2304,
+    "P": 0.6864,
+    "R": 0.4982
+   }
+  },
+  "ms_goruntu": 27.2
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "1920",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6449,
+  "mAP50_95": 0.3499,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7586,
+    "mAP50_95": 0.481,
+    "P": 0.7751,
+    "R": 0.7011
+   },
+   "Insan": {
+    "mAP50": 0.5311,
+    "mAP50_95": 0.2188,
+    "P": 0.6511,
+    "R": 0.4905
+   }
+  },
+  "ms_goruntu": 31.4
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "640:2x2",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6616,
+  "mAP50_95": 0.3549,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7769,
+    "mAP50_95": 0.4907,
+    "P": 0.775,
+    "R": 0.7286
+   },
+   "Insan": {
+    "mAP50": 0.5463,
+    "mAP50_95": 0.2191,
+    "P": 0.7085,
+    "R": 0.4966
+   }
+  },
+  "ms_goruntu": 64.0
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "640:3x2",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6752,
+  "mAP50_95": 0.3626,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7878,
+    "mAP50_95": 0.4986,
+    "P": 0.7775,
+    "R": 0.7396
+   },
+   "Insan": {
+    "mAP50": 0.5626,
+    "mAP50_95": 0.2266,
+    "P": 0.6872,
+    "R": 0.5164
+   }
+  },
+  "ms_goruntu": 92.4
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "960:2x2",
+  "nms_iou": 0.5,
+  "max_det": 300,
+  "mAP50": 0.6865,
+  "mAP50_95": 0.3709,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7986,
+    "mAP50_95": 0.5068,
+    "P": 0.7799,
+    "R": 0.7492
+   },
+   "Insan": {
+    "mAP50": 0.5744,
+    "mAP50_95": 0.2349,
+    "P": 0.6935,
+    "R": 0.5267
+   }
+  },
+  "ms_goruntu": 69.5
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "1280",
+  "nms_iou": 0.5,
+  "max_det": 1000,
+  "mAP50": 0.6771,
+  "mAP50_95": 0.3728,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7923,
+    "mAP50_95": 0.5078,
+    "P": 0.7952,
+    "R": 0.723
+   },
+   "Insan": {
+    "mAP50": 0.562,
+    "mAP50_95": 0.2377,
+    "P": 0.6933,
+    "R": 0.4885
+   }
+  },
+  "ms_goruntu": 19.6
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "1600",
+  "nms_iou": 0.5,
+  "max_det": 1000,
+  "mAP50": 0.6761,
+  "mAP50_95": 0.3696,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.7878,
+    "mAP50_95": 0.503,
+    "P": 0.7886,
+    "R": 0.7194
+   },
+   "Insan": {
+    "mAP50": 0.5643,
+    "mAP50_95": 0.2363,
+    "P": 0.6864,
+    "R": 0.4982
+   }
+  },
+  "ms_goruntu": 24.9
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "640:3x2",
+  "nms_iou": 0.5,
+  "max_det": 1000,
+  "mAP50": 0.686,
+  "mAP50_95": 0.3661,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.796,
+    "mAP50_95": 0.5016,
+    "P": 0.7789,
+    "R": 0.7392
+   },
+   "Insan": {
+    "mAP50": 0.576,
+    "mAP50_95": 0.2307,
+    "P": 0.6885,
+    "R": 0.5153
+   }
+  },
+  "ms_goruntu": 96.6
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_real/dataset.yaml",
+  "goruntu": 548,
+  "ayar": "960:2x2",
+  "nms_iou": 0.5,
+  "max_det": 1000,
+  "mAP50": 0.6973,
+  "mAP50_95": 0.3744,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.8064,
+    "mAP50_95": 0.5098,
+    "P": 0.7808,
+    "R": 0.7486
+   },
+   "Insan": {
+    "mAP50": 0.5883,
+    "mAP50_95": 0.2389,
+    "P": 0.6952,
+    "R": 0.5261
+   }
+  },
+  "ms_goruntu": 74.0
+ }
+]

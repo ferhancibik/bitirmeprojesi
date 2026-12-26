@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from uav_perception.detection.tiling import cut_by_tile, tile_windows
 from uav_perception.schema import (
     LANDING_CLASSES,
     BoundingBox,
@@ -45,6 +46,10 @@ class DetectorConfig:
     device: str = "cpu"
     # Verilmezse ultralytics modelin EGITIM boyutunu kullanir (ince ayarli model: 512).
     imgsz: int = 640
+    max_det: int = 300  # goruntu (parcalida: parca) basina en cok kutu
+    # (sutun, satir): verilirse parcalar tam goruntuye EK olarak islenir (FR_006)
+    tile_grid: tuple[int, int] | None = None
+    iou_merge_threshold: float = 0.50
     class_name_map: dict[str, ObjectClass] | None = None
 
 
@@ -72,10 +77,21 @@ class ObjectDetector:
     def detect(self, image_bgr: np.ndarray) -> list[Detection]:
         """FR_005: ozgun goruntu koordinatlarinda kutu; sinirlar icinde kirpilir."""
         height, width = image_bgr.shape[:2]
+        detections = self._detect_window(image_bgr, (0, 0, width, height))
+        if self.cfg.tile_grid is None:
+            return detections
+        for window in tile_windows(width, height, *self.cfg.tile_grid):
+            detections += self._detect_window(image_bgr, window)
+        return merge_tiled_boxes(detections, self.cfg.iou_merge_threshold)
+
+    def _detect_window(self, image_bgr: np.ndarray, window: tuple[int, int, int, int]) -> list[Detection]:
+        height, width = image_bgr.shape[:2]
+        left, top, right, bottom = window
         results = self._model.predict(
-            image_bgr,
+            image_bgr[top:bottom, left:right],
             conf=self.cfg.conf_threshold,
             imgsz=self.cfg.imgsz,
+            max_det=self.cfg.max_det,
             device=self.cfg.device,
             verbose=False,
         )
@@ -88,6 +104,9 @@ class ObjectDetector:
                 if mapped is None:
                     continue  # bu projenin 4 sinifi disindaki ciktilar atlanir
                 x1, y1, x2, y2 = (float(v) for v in box.xyxy[0].tolist())
+                x1, y1, x2, y2 = x1 + left, y1 + top, x2 + left, y2 + top
+                if cut_by_tile(np.array([[x1, y1, x2, y2]]), window, width, height)[0]:
+                    continue
                 bbox = BoundingBox(
                     top_left_x=x1, top_left_y=y1, bottom_right_x=x2, bottom_right_y=y2
                 ).clipped(width, height)

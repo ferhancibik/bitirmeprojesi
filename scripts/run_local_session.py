@@ -68,6 +68,9 @@ def build_detector(kind: str, cfg: dict):
             conf_threshold=det_cfg["conf_threshold"],
             device=det_cfg["device"],
             imgsz=det_cfg["imgsz"],
+            max_det=det_cfg["max_det"],
+            tile_grid=tuple(det_cfg["tile_grid"]) if det_cfg["tile_inference"] else None,
+            iou_merge_threshold=det_cfg["iou_merge_threshold"],
         )
     )
 

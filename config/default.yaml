@@ -26,7 +26,9 @@ detection:
   imgsz: 640                          # cikarim boyutu; verilmezse model egitim boyutuna duser
   iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
   device: "cpu"                       # GPU varsa "cuda:0" yapin
-  tile_inference: false               # FR_006, G onceligi - cekirdek sonrasi
+  max_det: 300                        # kalabalik goruntude 300 siniri doluyor, bkz. docs/insan_tespiti_deneyleri.md
+  tile_inference: false               # FR_006: true ise tam goruntuye ek olarak tile_grid parcalari islenir
+  tile_grid: [2, 2]                   # sutun, satir
 
 tracking:
   track_thresh: 0.5
