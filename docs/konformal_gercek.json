@@ -1,0 +1,691 @@
+{
+ "alpha": 0.1,
+ "esikler": {
+  "tek_esik": {
+   "_hepsi": [
+    "0.41315755248069763",
+    30
+   ]
+  },
+  "mondrian": {
+   "IYI": [
+    "0.4060688018798828",
+    28
+   ],
+   "ORTA": [
+    "inf",
+    5
+   ],
+   "ZAYIF": [
+    "inf",
+    6
+   ]
+  }
+ },
+ "sonuclar": {
+  "calib": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.2191089271492625,
+     "secici_risk": 0.24504561182761875,
+     "cekinme": 0.0,
+     "dizi": 30,
+     "tespit": 15895
+    },
+    "IYI": {
+     "risk": 0.21562001178298135,
+     "secici_risk": 0.24256267409470753,
+     "cekinme": 0.0,
+     "dizi": 28,
+     "tespit": 8975
+    },
+    "ORTA": {
+     "risk": 0.2216263972182675,
+     "secici_risk": 0.22362869198312235,
+     "cekinme": 0.0,
+     "dizi": 5,
+     "tespit": 1185
+    },
+    "ZAYIF": {
+     "risk": 0.28239337986422325,
+     "secici_risk": 0.25335658238884046,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 6,
+     "tespit": 5735
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.06991965842794798,
+     "secici_risk": 0.11797605523027178,
+     "cekinme": 0.28672316555703037,
+     "dizi": 30,
+     "tespit": 15895
+    },
+    "IYI": {
+     "risk": 0.06472902092735218,
+     "secici_risk": 0.10527161684345869,
+     "cekinme": 0.2816279847161456,
+     "dizi": 28,
+     "tespit": 8975
+    },
+    "ORTA": {
+     "risk": 0.07047971109663928,
+     "secici_risk": 0.1061130334486736,
+     "cekinme": 0.28734397038929593,
+     "dizi": 5,
+     "tespit": 1185
+    },
+    "ZAYIF": {
+     "risk": 0.1304399891398847,
+     "secici_risk": 0.13849333945796968,
+     "cekinme": 0.29203504400053226,
+     "dizi": 6,
+     "tespit": 5735
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.05792306888558392,
+     "secici_risk": 0.10959771935381692,
+     "cekinme": 0.36973681502117195,
+     "dizi": 30,
+     "tespit": 15895
+    },
+    "IYI": {
+     "risk": 0.06780540467738796,
+     "secici_risk": 0.10959771935381692,
+     "cekinme": 0.27114885597541394,
+     "dizi": 28,
+     "tespit": 8975
+    },
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 5,
+     "tespit": 1185
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 6,
+     "tespit": 5735
+    }
+   }
+  },
+  "test_temiz": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.2794278112911036,
+     "secici_risk": 0.26079002852536276,
+     "cekinme": 1.1102230246251565e-16,
+     "dizi": 31,
+     "tespit": 32252
+    },
+    "IYI": {
+     "risk": 0.28895550704783746,
+     "secici_risk": 0.2645450207392725,
+     "cekinme": 0.0,
+     "dizi": 30,
+     "tespit": 27243
+    },
+    "ORTA": {
+     "risk": 0.20456119292857505,
+     "secici_risk": 0.23965675758504443,
+     "cekinme": 0.0,
+     "dizi": 13,
+     "tespit": 3263
+    },
+    "ZAYIF": {
+     "risk": 0.26778322093830115,
+     "secici_risk": 0.24169530355097366,
+     "cekinme": 0.0,
+     "dizi": 9,
+     "tespit": 1746
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.09782140851809511,
+     "secici_risk": 0.12349965706447188,
+     "cekinme": 0.31109280005381257,
+     "dizi": 31,
+     "tespit": 32252
+    },
+    "IYI": {
+     "risk": 0.09882089300067258,
+     "secici_risk": 0.12304767776407727,
+     "cekinme": 0.3208674655840613,
+     "dizi": 30,
+     "tespit": 27243
+    },
+    "ORTA": {
+     "risk": 0.07646377838191104,
+     "secici_risk": 0.12343686970552642,
+     "cekinme": 0.2513948211927459,
+     "dizi": 13,
+     "tespit": 3263
+    },
+    "ZAYIF": {
+     "risk": 0.09148469117612888,
+     "secici_risk": 0.1299638989169675,
+     "cekinme": 0.2605401462307234,
+     "dizi": 9,
+     "tespit": 1746
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.09051960917618637,
+     "secici_risk": 0.12740470026902187,
+     "cekinme": 0.4047403299164355,
+     "dizi": 31,
+     "tespit": 32252
+    },
+    "IYI": {
+     "risk": 0.10277829568098573,
+     "secici_risk": 0.12740470026902187,
+     "cekinme": 0.31265874604085464,
+     "dizi": 30,
+     "tespit": 27243
+    },
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 13,
+     "tespit": 3263
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 9,
+     "tespit": 1746
+    }
+   }
+  },
+  "test_blur3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.19512081712766696,
+     "secici_risk": 0.16618157919444185,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 21302
+    },
+    "IYI": null,
+    "ORTA": null,
+    "ZAYIF": {
+     "risk": 0.19512081712766696,
+     "secici_risk": 0.16618157919444185,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 21302
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.0709470091088571,
+     "secici_risk": 0.08489888716046429,
+     "cekinme": 0.2748423991809692,
+     "dizi": 31,
+     "tespit": 21302
+    },
+    "IYI": null,
+    "ORTA": null,
+    "ZAYIF": {
+     "risk": 0.0709470091088571,
+     "secici_risk": 0.08489888716046429,
+     "cekinme": 0.2748423991809692,
+     "dizi": 31,
+     "tespit": 21302
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 21302
+    },
+    "IYI": null,
+    "ORTA": null,
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 21302
+    }
+   }
+  },
+  "test_motion3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.2887451389805763,
+     "secici_risk": 0.23536915962366448,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 18813
+    },
+    "IYI": {
+     "risk": 0.20823293172690766,
+     "secici_risk": 0.12355212355212356,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 2,
+     "tespit": 259
+    },
+    "ORTA": {
+     "risk": 0.18277356367166384,
+     "secici_risk": 0.17370892018779344,
+     "cekinme": 0.0,
+     "dizi": 7,
+     "tespit": 1491
+    },
+    "ZAYIF": {
+     "risk": 0.2893639644811609,
+     "secici_risk": 0.24245443356971225,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 31,
+     "tespit": 17063
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.11267146549842057,
+     "secici_risk": 0.1293746414228342,
+     "cekinme": 0.3198321602394062,
+     "dizi": 31,
+     "tespit": 18813
+    },
+    "IYI": {
+     "risk": 0.12409638554216869,
+     "secici_risk": 0.06542056074766354,
+     "cekinme": 0.13835341365461828,
+     "dizi": 2,
+     "tespit": 259
+    },
+    "ORTA": {
+     "risk": 0.0837059671601986,
+     "secici_risk": 0.0989103101424979,
+     "cekinme": 0.22947077997164356,
+     "dizi": 7,
+     "tespit": 1491
+    },
+    "ZAYIF": {
+     "risk": 0.112068569004348,
+     "secici_risk": 0.13336523889287707,
+     "cekinme": 0.31956417104278634,
+     "dizi": 31,
+     "tespit": 17063
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 7.8517495863549e-05,
+     "secici_risk": 0.06944444444444445,
+     "cekinme": 0.9990161997523407,
+     "dizi": 31,
+     "tespit": 18813
+    },
+    "IYI": {
+     "risk": 0.12610441767068273,
+     "secici_risk": 0.06944444444444445,
+     "cekinme": 0.13433734939759034,
+     "dizi": 2,
+     "tespit": 259
+    },
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 7,
+     "tespit": 1491
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 17063
+    }
+   }
+  },
+  "test_noise3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.2546567428140594,
+     "secici_risk": 0.19536442980174556,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 31,
+     "tespit": 17301
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.23000477240916606,
+     "secici_risk": 0.1964463730721867,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 30,
+     "tespit": 17053
+    },
+    "ZAYIF": {
+     "risk": 0.3117659095559648,
+     "secici_risk": 0.12096774193548387,
+     "cekinme": 3.3306690738754696e-16,
+     "dizi": 5,
+     "tespit": 248
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.0561817895121546,
+     "secici_risk": 0.07260781671159029,
+     "cekinme": 0.3842198314560368,
+     "dizi": 31,
+     "tespit": 17301
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.05811692680156884,
+     "secici_risk": 0.07306871532223645,
+     "cekinme": 0.3637775953188016,
+     "dizi": 30,
+     "tespit": 17053
+    },
+    "ZAYIF": {
+     "risk": 0.031839574381010836,
+     "secici_risk": 0.03821656050955414,
+     "cekinme": 0.4503884942558978,
+     "dizi": 5,
+     "tespit": 248
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 17301
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 30,
+     "tespit": 17053
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 5,
+     "tespit": 248
+    }
+   }
+  },
+  "test_lowlight3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.23796023285536066,
+     "secici_risk": 0.20654883720930234,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 26875
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.1808055016634182,
+     "secici_risk": 0.20158450704225353,
+     "cekinme": 0.0,
+     "dizi": 8,
+     "tespit": 1136
+    },
+    "ZAYIF": {
+     "risk": 0.24606418259308946,
+     "secici_risk": 0.20676793970239715,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 25739
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.0744859104851755,
+     "secici_risk": 0.09018931127239507,
+     "cekinme": 0.3246845147197922,
+     "dizi": 31,
+     "tespit": 26875
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.06159552797013171,
+     "secici_risk": 0.08880778588807786,
+     "cekinme": 0.28876956059282577,
+     "dizi": 8,
+     "tespit": 1136
+    },
+    "ZAYIF": {
+     "risk": 0.07780888990556412,
+     "secici_risk": 0.09024945712621153,
+     "cekinme": 0.3280043959296556,
+     "dizi": 31,
+     "tespit": 25739
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 26875
+    },
+    "IYI": null,
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 8,
+     "tespit": 1136
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 31,
+     "tespit": 25739
+    }
+   }
+  },
+  "test_jpeg3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.2687121188343869,
+     "secici_risk": 0.25206183845871316,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 31,
+     "tespit": 29949
+    },
+    "IYI": {
+     "risk": 0.25501566808772747,
+     "secici_risk": 0.2432302899592619,
+     "cekinme": -2.220446049250313e-16,
+     "dizi": 14,
+     "tespit": 8346
+    },
+    "ORTA": {
+     "risk": 0.2652533312713205,
+     "secici_risk": 0.26235882244028885,
+     "cekinme": 0.0,
+     "dizi": 24,
+     "tespit": 16203
+    },
+    "ZAYIF": {
+     "risk": 0.2615418266767048,
+     "secici_risk": 0.2348148148148148,
+     "cekinme": 0.0,
+     "dizi": 17,
+     "tespit": 5400
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.08891916159998801,
+     "secici_risk": 0.1152768699224951,
+     "cekinme": 0.32614861830117914,
+     "dizi": 31,
+     "tespit": 29949
+    },
+    "IYI": {
+     "risk": 0.09218176337981468,
+     "secici_risk": 0.11157156518967166,
+     "cekinme": 0.3222401680995308,
+     "dizi": 14,
+     "tespit": 8346
+    },
+    "ORTA": {
+     "risk": 0.08301958222757483,
+     "secici_risk": 0.11882702167851039,
+     "cekinme": 0.3153390211188999,
+     "dizi": 24,
+     "tespit": 16203
+    },
+    "ZAYIF": {
+     "risk": 0.09785066303189033,
+     "secici_risk": 0.11124906878569654,
+     "cekinme": 0.27224535156281326,
+     "dizi": 17,
+     "tespit": 5400
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.028783091365955894,
+     "secici_risk": 0.11471518987341772,
+     "cekinme": 0.7894450221209255,
+     "dizi": 31,
+     "tespit": 29949
+    },
+    "IYI": {
+     "risk": 0.09502519605544639,
+     "secici_risk": 0.11471518987341772,
+     "cekinme": 0.31646422665190155,
+     "dizi": 14,
+     "tespit": 8346
+    },
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 24,
+     "tespit": 16203
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 17,
+     "tespit": 5400
+    }
+   }
+  },
+  "test_fog3": {
+   "esiksiz": {
+    "hepsi": {
+     "risk": 0.24987803302904624,
+     "secici_risk": 0.21359103272067914,
+     "cekinme": 0.0,
+     "dizi": 31,
+     "tespit": 24266
+    },
+    "IYI": {
+     "risk": 0.24460740532415076,
+     "secici_risk": 0.20305851883825615,
+     "cekinme": 0.0,
+     "dizi": 22,
+     "tespit": 16217
+    },
+    "ORTA": {
+     "risk": 0.2800264131442473,
+     "secici_risk": 0.2403441011235955,
+     "cekinme": 0.0,
+     "dizi": 22,
+     "tespit": 5696
+    },
+    "ZAYIF": {
+     "risk": 0.22544879793917286,
+     "secici_risk": 0.22141946451338718,
+     "cekinme": 0.0,
+     "dizi": 14,
+     "tespit": 2353
+    }
+   },
+   "tek_esik": {
+    "hepsi": {
+     "risk": 0.07926397516609632,
+     "secici_risk": 0.09672074954296161,
+     "cekinme": 0.3417052759553766,
+     "dizi": 31,
+     "tespit": 24266
+    },
+    "IYI": {
+     "risk": 0.07877269610911818,
+     "secici_risk": 0.09066183136899365,
+     "cekinme": 0.32416229203149294,
+     "dizi": 22,
+     "tespit": 16217
+    },
+    "ORTA": {
+     "risk": 0.09204486644985334,
+     "secici_risk": 0.11096148666846216,
+     "cekinme": 0.3547717810205099,
+     "dizi": 22,
+     "tespit": 5696
+    },
+    "ZAYIF": {
+     "risk": 0.07449838392400941,
+     "secici_risk": 0.109167671893848,
+     "cekinme": 0.3076783923240154,
+     "dizi": 14,
+     "tespit": 2353
+    }
+   },
+   "mondrian": {
+    "hepsi": {
+     "risk": 0.04068470280966064,
+     "secici_risk": 0.09380863039399624,
+     "cekinme": 0.6422793062317921,
+     "dizi": 31,
+     "tespit": 24266
+    },
+    "IYI": {
+     "risk": 0.08233618566058966,
+     "secici_risk": 0.09380863039399624,
+     "cekinme": 0.3167134924420689,
+     "dizi": 22,
+     "tespit": 16217
+    },
+    "ORTA": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 22,
+     "tespit": 5696
+    },
+    "ZAYIF": {
+     "risk": 0.0,
+     "secici_risk": NaN,
+     "cekinme": 1.0,
+     "dizi": 14,
+     "tespit": 2353
+    }
+   }
+  }
+ }
+}

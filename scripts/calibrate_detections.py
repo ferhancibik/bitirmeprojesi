@@ -11,7 +11,8 @@ Yontemler: esiksiz, tek esik, gruba kosullu (Mondrian). Bozulmus test, kalibrasy
 goruntuyle yapilip kosulun degistigi durumu gosterir; garanti orada gecerli DEGILDIR.
 
 Kullanim:
-    python scripts/calibrate_detections.py --model models/yolo11n_visdrone.pt --device 0 \
+    python scripts/calibrate_detections.py --model models/yolo11n_visdrone_v2.pt --device 0 \
+        --dump data/processed/konformal_tespitler.npz \
         --out-json docs/konformal_gercek.json --out-threshold config/detection_threshold.json
 """
 
@@ -95,6 +96,7 @@ def main() -> int:
     parser.add_argument("--alpha", type=float, default=0.10)
     parser.add_argument("--level", type=int, default=3, help="bozulmus test siddeti")
     parser.add_argument("--max-images", type=int, help="yalniz kod denemesi icin")
+    parser.add_argument("--dump", help="her tespitin puan/kayip/grup/dizi kaydi (npz); egri icin")
     parser.add_argument("--out-json", required=True)
     parser.add_argument("--out-threshold", required=True)
     args = parser.parse_args()
@@ -124,6 +126,8 @@ def main() -> int:
     for kind in (None, *KINDS):
         name = "test_temiz" if kind is None else f"test_{kind}{args.level}"
         conditions.append((name, run(detector, test_items, raw, labels, limits, kind, args.level)))
+    if args.dump:
+        np.savez_compressed(args.dump, **{f"{n}/{k}": v for n, d in conditions for k, v in d.items()})
     for name, data in conditions:
         entry = {}
         for method, (threshold, grouped) in methods.items():

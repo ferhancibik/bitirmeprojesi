@@ -5,6 +5,7 @@ Kod: `src/uav_perception/reliability/conformal.py`. Üretim: `py scripts/validat
 
 **Bu sayılar sentetik veriden gelir.** Yöntemin ve kodun doğru çalıştığını gösterir,
 gerçek uçuş başarısı değildir.
+Gerçek VisDrone sonucu: [konformal_gercek.md](konformal_gercek.md).
 
 Kural: puan eşikten büyükse karar verilir, değilse çekinilir. Kontrol edilen risk, bütün
 örnekler içinde "karar verildi ve karar yanlıştı" oranıdır.
@@ -64,5 +65,5 @@ Garanti, kalibrasyonda görülmeyen koşullara taşınmaz. Raporda bu sınır a�
 
 `SessionRunner(landing_threshold=Threshold.load(...))` verilirse kanıtı yetersiz "inilebilir"
 kararı İNİLEMEZ'e çevrilir, çünkü resmî protokolde "karar yok" değeri yoktur. Çekinme sayısı
-veritabanında ayrıca tutulur. Eşik verilmezse davranış değişmez. Gerçek kalibrasyon verisi
-olmadığı için depoda hazır eşik dosyası yoktur.
+veritabanında ayrıca tutulur. Eşik verilmezse davranış değişmez. Gerçek iniş
+verisi olmadığı için hazır iniş eşiği yoktur; `config/detection_threshold.json` yalnızca tespitler içindir.

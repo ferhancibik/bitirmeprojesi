@@ -1,0 +1,139 @@
+{
+ "egri": [
+  {
+   "alpha": 0.04,
+   "esik": "0.6809977293014526",
+   "risk": 0.0109,
+   "risk_alt": 0.007,
+   "risk_ust": 0.0156,
+   "cekinme": 0.6804
+  },
+  {
+   "alpha": 0.06,
+   "esik": "0.5423626899719238",
+   "risk": 0.0383,
+   "risk_alt": 0.0296,
+   "risk_ust": 0.0486,
+   "cekinme": 0.4905
+  },
+  {
+   "alpha": 0.08,
+   "esik": "0.46677273511886597",
+   "risk": 0.0689,
+   "risk_alt": 0.056,
+   "risk_ust": 0.0829,
+   "cekinme": 0.3888
+  },
+  {
+   "alpha": 0.1,
+   "esik": "0.41315755248069763",
+   "risk": 0.0978,
+   "risk_alt": 0.0807,
+   "risk_ust": 0.1161,
+   "cekinme": 0.3111
+  },
+  {
+   "alpha": 0.12,
+   "esik": "0.37198472023010254",
+   "risk": 0.128,
+   "risk_alt": 0.1097,
+   "risk_ust": 0.148,
+   "cekinme": 0.2481
+  },
+  {
+   "alpha": 0.14,
+   "esik": "0.3421612083911896",
+   "risk": 0.1527,
+   "risk_alt": 0.1321,
+   "risk_ust": 0.1749,
+   "cekinme": 0.1985
+  },
+  {
+   "alpha": 0.16,
+   "esik": "0.3162621259689331",
+   "risk": 0.1834,
+   "risk_alt": 0.1597,
+   "risk_ust": 0.2082,
+   "cekinme": 0.1455
+  },
+  {
+   "alpha": 0.18,
+   "esik": "0.29470908641815186",
+   "risk": 0.2111,
+   "risk_alt": 0.185,
+   "risk_ust": 0.2385,
+   "cekinme": 0.1049
+  },
+  {
+   "alpha": 0.2,
+   "esik": "0.2770255208015442",
+   "risk": 0.2366,
+   "risk_alt": 0.21,
+   "risk_ust": 0.266,
+   "cekinme": 0.0662
+  },
+  {
+   "alpha": 0.22,
+   "esik": "0.2659567892551422",
+   "risk": 0.2565,
+   "risk_alt": 0.2295,
+   "risk_ust": 0.287,
+   "cekinme": 0.0355
+  },
+  {
+   "alpha": 0.24,
+   "esik": "0.25305214524269104",
+   "risk": 0.2753,
+   "risk_alt": 0.2446,
+   "risk_ust": 0.3068,
+   "cekinme": 0.0066
+  },
+  {
+   "alpha": 0.26,
+   "esik": "-inf",
+   "risk": 0.2794,
+   "risk_alt": 0.2488,
+   "risk_ust": 0.3123,
+   "cekinme": 0.0
+  },
+  {
+   "alpha": 0.28,
+   "esik": "-inf",
+   "risk": 0.2794,
+   "risk_alt": 0.2484,
+   "risk_ust": 0.3124,
+   "cekinme": 0.0
+  },
+  {
+   "alpha": 0.3,
+   "esik": "-inf",
+   "risk": 0.2794,
+   "risk_alt": 0.2489,
+   "risk_ust": 0.3122,
+   "cekinme": 0.0
+  }
+ ],
+ "yeniden_bolme": [
+  {
+   "alpha": 0.05,
+   "tekrar": 1000,
+   "ortalama_risk": 0.0186,
+   "std": 0.0048,
+   "asma_orani": 0.0
+  },
+  {
+   "alpha": 0.1,
+   "tekrar": 1000,
+   "ortalama_risk": 0.0712,
+   "std": 0.0104,
+   "asma_orani": 0.007
+  },
+  {
+   "alpha": 0.2,
+   "tekrar": 1000,
+   "ortalama_risk": 0.1745,
+   "std": 0.0191,
+   "asma_orani": 0.091
+  }
+ ]
+}

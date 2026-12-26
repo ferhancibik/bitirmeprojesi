@@ -1,0 +1,17 @@
+{
+  "alpha": 0.1,
+  "groups": {
+    "IYI": {
+      "value": "0.4060688018798828",
+      "n_units": 28
+    },
+    "ORTA": {
+      "value": "inf",
+      "n_units": 5
+    },
+    "ZAYIF": {
+      "value": "inf",
+      "n_units": 6
+    }
+  }
+}
