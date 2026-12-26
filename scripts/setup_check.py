@@ -78,7 +78,7 @@ def main() -> int:
     check_gpu()
 
     print("\nModel agirliklari (NFR_001: cevrimdisi calisma icin onceden gerekli):")
-    model_path = ROOT / "models" / "yolov10n.pt"
+    model_path = ROOT / "models" / "yolo11n_visdrone_v2.pt"  # config/default.yaml detection.model_path
     if model_path.exists():
         print(f"  [OK] {model_path}")
     else:

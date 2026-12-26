@@ -65,11 +65,11 @@ notlara bakin.
 |---|---|---|
 | Daha fazla egitim (fine-tune, daha buyuk imgsz) | Bilincli olarak ertelendi | Son 10 epoch'ta mAP50-95 artisi duzlesti (+0.001-0.002/epoch) - zaman/kazanc orani bugun icin uygun degil |
 | UAP/UAI (inis alani) resmi veri | YOK (ilk SENTETIK veri var, yukarida) | Resmi TEKNOFEST ornek veri seti takim kaydi uzerinden paylasilinca entegre edilmeli |
-| Model, bicycle/motor/tricycle + UAP/UAI (sentetik) ile YENIDEN EGITILMELI | Yapilmadi | Her iki duzeltme de cozuldu (yukarida) ama mevcut models/yolov10n.pt hicbirini icermeyen eski etiketlerle egitildi |
+| Model, bicycle/motor/tricycle + UAP/UAI (sentetik) ile yeniden egitim | YAPILDI (2026-12-26) | `models/yolo11n_visdrone_v2.pt`; test kumesinde Tasit mAP50 0.722, Insan 0.214. Bkz. docs/model_karsilastirma.md |
 | Odometri - gercek UAV ucus verisiyle genis test | Yapilmadi | Su ana kadarki test KITTI'nin (arac, yer) kucuk bir orneginde - Mid-Air/UAVDT ile UAV-spesifik ve daha uzun dizilerle tekrarlanmali |
 | ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Gercek veride de hata buyuk oldugu simdi KANITLANDI (yukarida) - bu bir sonraki is paketi icin daha da gerekceli, bkz. docs/odometry_notes.md |
 | TEKNOFEST canli sunucu testi | Yapilamaz | Takim bilgisi/sunucu adresi yarisma gununde verilir |
-| GPU'lu yerel egitim | Yapilmadi | Yerel baglantı cok yavas/kesintili (RTX 3050 var ama CUDA kurulumu saatler surer); egitim Colab'da |
+| GPU'lu yerel egitim | YAPILDI (2026-12-26) | RTX 3050, `.venv` icinde CUDA'li PyTorch; 100 tur 2 sa 57 dk |
 
 ## Hocaya gosterilebilecekler (onerilen sira)
 

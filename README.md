@@ -70,6 +70,9 @@ T4 GPU) uzerinde yapiliyor:
 3. `!yolo detect train data=.../dataset.yaml model=yolo11n.pt ...` - Colab'da egitim
 4. Egitilen `best.pt` indirilip `models/yolov10n.pt` olarak yerlestirilir
 
+Guncel model (2026-12-26) yerel GPU'da `scripts/train_detector.py` ile egitildi:
+`models/yolo11n_visdrone_v2.pt`. Sonuclar: `docs/model_karsilastirma.md`.
+
 `scripts/prepare_yolo_dataset.py` (tek VisDrone-val alt kumesinden kendi
 ic train/val ayrimini yapan kucuk "smoke test" versiyonu) ilk boru hattini
 dogrulamak icin kullanildi; gercek egitim icin `_real` sonekli script

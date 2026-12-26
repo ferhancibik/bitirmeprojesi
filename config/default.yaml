@@ -21,11 +21,11 @@ classes:
   UAI: 3
 
 detection:
-  model_path: "models/yolov10n.pt"   # NFR_001: cevrimdisi, onceden indirilmis agirlik
+  model_path: "models/yolo11n_visdrone_v2.pt"   # NFR_001: cevrimdisi; depoda yok, bkz. models/README.md
   conf_threshold: 0.25
   imgsz: 640                          # cikarim boyutu; verilmezse model egitim boyutuna duser
   iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
-  device: "cpu"                       # GPU'lu makinede "cuda:0" yapin (bu makinede yerel CUDA yok, egitim Colab'da)
+  device: "cpu"                       # GPU varsa "cuda:0" yapin
   tile_inference: false               # FR_006, G onceligi - cekirdek sonrasi
 
 tracking:
