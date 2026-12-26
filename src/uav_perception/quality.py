@@ -21,6 +21,43 @@ def laplacian_variance(gray_image: np.ndarray) -> float:
     return float(cv2.Laplacian(normalized, cv2.CV_64F).var())
 
 
+def noise_sigma(gray_image: np.ndarray, block: int = 16) -> float:
+    """Gurultu standart sapmasi [0-255]; Immerkaer (1996) cekirdegi.
+
+    Doku gurultu sanilmasin diye en duz %10'luk bloklara bakilir. Tamamen karanlik/patlamis
+    bloklarda gurultu kirpildigi icin bunlar atlanir. Hiz icin her dort blok satirindan biri islenir.
+    """
+    kernel = np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], np.float32) / 6.0
+    height, width = gray_image.shape
+    width -= width % block
+    stds = []
+    for y in range(0, height - block + 1, 4 * block):
+        strip = gray_image[y : y + block, :width].astype(np.float32)
+        response = cv2.filter2D(strip, cv2.CV_32F, kernel).reshape(block, -1, block)
+        means = strip.reshape(block, -1, block).mean(axis=(0, 2))
+        usable = (means > 15) & (means < 240)
+        stds.append(np.sqrt((response**2).mean(axis=(0, 2)))[usable])
+    values = np.concatenate(stds) if stds else np.empty(0)
+    return float(np.percentile(values, 10)) if values.size else 0.0
+
+
+def jpeg_blockiness(gray_image: np.ndarray) -> float:
+    """8x8 blok sinirlarindaki parlaklik sicramasinin komsu piksellere gore fazlasi (0 = iz yok).
+
+    Izgaranin goruntunun sol ustunden basladigi varsayilir: sikistirildiktan SONRA yeniden
+    boyutlandirilmis ya da kirpilmis goruntude iz bulunamaz.
+    """
+    if min(gray_image.shape) < 17:
+        return 0.0
+    excess = []
+    for view in (gray_image, gray_image.T):
+        steps = np.abs(np.diff(view[::8].astype(np.float32), axis=1)).mean(axis=0)
+        phase = np.arange(len(steps)) % 8
+        inside = (steps[phase == 6].mean() + steps[phase == 0].mean()) / 2.0
+        excess.append((steps[phase == 7].mean() - inside) / (inside + 1.0))
+    return float(max(0.0, np.mean(excess)))
+
+
 def is_blurry(image_bgr: np.ndarray, threshold: float = 0.01) -> tuple[bool, float]:
     """threshold, /255 normalize edilmis goruntunun Laplacian varyansi
     olceğindedir (tipik degerler ~0-5 araligi, 0-255 olcekli klasik

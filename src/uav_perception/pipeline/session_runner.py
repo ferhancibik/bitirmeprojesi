@@ -32,7 +32,14 @@ from uav_perception.pipeline.output_schema import validate_payload
 from uav_perception.quality import SafeFrameGuard, is_blurry, is_duplicate
 from uav_perception.reference_matching.sift_matcher import SiftReferenceMatcher
 from uav_perception.reliability.conformal import Threshold, decide
-from uav_perception.reliability.evidence import EvidenceVector, FrameContext, TrackStabilityMonitor, collect
+from uav_perception.reliability.evidence import (
+    DEFAULT_LIMITS,
+    EvidenceVector,
+    FrameContext,
+    Indicator,
+    TrackStabilityMonitor,
+    collect,
+)
 from uav_perception.schema import (
     BoundingBox,
     Detection,
@@ -83,6 +90,7 @@ class SessionRunner:
         experiment: Optional[ExperimentRecord] = None,
         unknown_obstacle_scorer: Optional[Callable[[np.ndarray], float]] = None,
         landing_threshold: Optional[Threshold] = None,
+        evidence_limits: Optional[dict[str, Indicator]] = None,
     ):
         self.detector = detector
         self.tracker = tracker
@@ -105,6 +113,7 @@ class SessionRunner:
 
         # Y2 esigi (IYI/ORTA/ZAYIF gruplu); None ise cekinme uygulanmaz.
         self.landing_threshold = landing_threshold
+        self.evidence_limits = evidence_limits or DEFAULT_LIMITS
         self.last_evidence: EvidenceVector | None = None
         self.last_abstentions = 0
         self.last_timings_ms: dict[str, float] = {}
@@ -171,6 +180,11 @@ class SessionRunner:
                 )
 
         final_detections: list[Detection] = []
+        # FR_005: takipcinin iz acmadigi (yeni ya da dusuk guvenli) tasitlar da ciktida kalir;
+        # hareketleri bilinmedigi icin SABIT yer tutucusuyla ve track_id'siz gonderilir.
+        tracked_objects = {id(d) for d in tracked_vehicles}
+        final_detections += [d for d in vehicle_dets if id(d) not in tracked_objects]
+
         with stage("hareket", sink):
             for det in tracked_vehicles:
                 center = det.box.center()
@@ -312,7 +326,8 @@ class SessionRunner:
                 odometry_inlier_ratio=getattr(self.odometry, "last_inlier_ratio", None),
                 scale_drift=getattr(self.odometry, "scale_drift", None),
                 sharpness=sharpness,
-            )
+            ),
+            self.evidence_limits,
         )
 
     def _abstain_from_weak_landings(self, landing_dets: list[Detection]) -> int:

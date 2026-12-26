@@ -23,12 +23,12 @@ Satırlar tür, sütunlar şiddettir (0-5).
 |---|---|---|---|---|---|---|
 | blur | 1,00 | 0,31 | 0,04 | 0,01 | 0,00 | 0,00 |
 | motion | 1,00 | 0,31 | 0,17 | 0,10 | 0,06 | 0,04 |
-| noise | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+| noise | 1,00 | 1,00 | 0,76 | 0,40 | 0,00 | 0,00 |
 | lowlight | 1,00 | 0,98 | 0,70 | 0,44 | 0,25 | 0,16 |
-| jpeg | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+| jpeg | 1,00 | 1,00 | 1,00 | 0,82 | 0,38 | 0,00 |
 | fog | 1,00 | 1,00 | 1,00 | 0,78 | 0,41 | 0,16 |
 
-Gürültü ve JPEG'e tepki yok (bkz. `kanit_vektoru.md`, bilinen sınırlar).
+Puanlar geçici sınırlarla hesaplandı (bkz. `kanit_vektoru.md`).
 
 Sınırlar: sis derinliğe bağlı değil, homojendir. Bulanıklık ve hareket izi piksel cinsindendir;
 farklı çözünürlükte aynı seviye farklı etki yapar.

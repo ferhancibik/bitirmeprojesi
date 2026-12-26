@@ -23,6 +23,7 @@ classes:
 detection:
   model_path: "models/yolov10n.pt"   # NFR_001: cevrimdisi, onceden indirilmis agirlik
   conf_threshold: 0.25
+  imgsz: 640                          # cikarim boyutu; verilmezse model egitim boyutuna duser
   iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
   device: "cpu"                       # GPU'lu makinede "cuda:0" yapin (bu makinede yerel CUDA yok, egitim Colab'da)
   tile_inference: false               # FR_006, G onceligi - cekirdek sonrasi
@@ -41,6 +42,10 @@ motion_status:
   # FR_009: esikler YALNIZCA dogrulama verisinde secilecek; bunlar baslangic/placeholder degerlerdir
   displacement_px_threshold: 4.0
   history_window: 5
+
+evidence:
+  # Y1: scripts/fit_evidence_limits.py ciktisi; dosya yoksa koddaki baslangic sinirlari kullanilir
+  limits_path: "config/evidence_limits.json"
 
 landing:
   # FR_010-012

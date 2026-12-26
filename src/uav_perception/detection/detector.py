@@ -43,6 +43,8 @@ class DetectorConfig:
     model_path: str
     conf_threshold: float = 0.25
     device: str = "cpu"
+    # Verilmezse ultralytics modelin EGITIM boyutunu kullanir (ince ayarli model: 512).
+    imgsz: int = 640
     class_name_map: dict[str, ObjectClass] | None = None
 
 
@@ -71,7 +73,11 @@ class ObjectDetector:
         """FR_005: ozgun goruntu koordinatlarinda kutu; sinirlar icinde kirpilir."""
         height, width = image_bgr.shape[:2]
         results = self._model.predict(
-            image_bgr, conf=self.cfg.conf_threshold, device=self.cfg.device, verbose=False
+            image_bgr,
+            conf=self.cfg.conf_threshold,
+            imgsz=self.cfg.imgsz,
+            device=self.cfg.device,
+            verbose=False,
         )
         detections: list[Detection] = []
         for result in results:

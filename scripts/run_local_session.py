@@ -40,6 +40,7 @@ from uav_perception.reference_matching.sift_matcher import (  # noqa: E402
     ReferenceMatcherConfig,
     SiftReferenceMatcher,
 )
+from uav_perception.reliability.evidence import load_limits  # noqa: E402
 from uav_perception.schema import Detection  # noqa: E402
 from uav_perception.tracking.motion_compensation import (  # noqa: E402
     CameraMotionEstimator,
@@ -66,6 +67,7 @@ def build_detector(kind: str, cfg: dict):
             model_path=str(ROOT / det_cfg["model_path"]),
             conf_threshold=det_cfg["conf_threshold"],
             device=det_cfg["device"],
+            imgsz=det_cfg["imgsz"],
         )
     )
 
@@ -105,6 +107,7 @@ def main() -> int:
         fx=intrinsics_cfg["fx"], fy=intrinsics_cfg["fy"], cx=intrinsics_cfg["cx"], cy=intrinsics_cfg["cy"]
     )
 
+    limits_path = ROOT / cfg["evidence"]["limits_path"]
     runner = SessionRunner(
         detector=build_detector(args.detector, cfg),
         tracker=build_tracker(args.detector, cfg),
@@ -132,6 +135,7 @@ def main() -> int:
             blur_threshold=cfg["quality"]["blur_threshold"],
             duplicate_mad_threshold=cfg["quality"]["duplicate_mad_threshold"],
         ),
+        evidence_limits=load_limits(limits_path) if limits_path.exists() else None,
     )
 
     output_path = ROOT / "logs" / f"session_{args.session}.jsonl"
