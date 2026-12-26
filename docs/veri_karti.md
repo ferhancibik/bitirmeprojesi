@@ -1,0 +1,96 @@
+# Veri kartı ve lisans envanteri (A7, NFR_010)
+
+Lisanslar 27 Aralık 2026'da kaynağın kendi sayfasından ya da paketin kendi kaydından okundu.
+Sayılar diskteki etiket dosyalarından sayıldı. Hukukî görüş değildir.
+
+## Açık konular (önce bunlar)
+
+1. **VisDrone için yazılı bir lisans bulunamadı.** Resmî GitHub deposunda lisans dosyası yok, resmî
+   sitenin ana, indirme ve yarışma sayfalarında kullanım şartı metni bulunamadı. "Akademik kullanıma
+   açık" ifadesi yaygındır ama kaynağından doğrulanamadı. Görüntüler yeniden dağıtılmamalı, raporda
+   kaynak gösterilmeli, gerekirse veri sahibine yazılmalıdır.
+2. **Ultralytics AGPL-3.0'dır.** Ultralytics bu lisansı yazılım ve modelleri için kullanıyor. Kod ya
+   da model dağıtılacaksa AGPL koşulları değerlendirilmelidir. Bu deponun kendi lisans dosyası yok;
+   ekip karar vermelidir.
+3. **KITTI ticarî kullanıma kapalıdır** (CC BY-NC-SA 3.0).
+
+## Veri kümeleri
+
+### VisDrone2019-DET
+
+| Alan | Değer |
+|---|---|
+| Kaynak | Tianjin Üniversitesi, github.com/VisDrone/VisDrone-Dataset; dosyalar Ultralytics aynasından |
+| Lisans | **Belirtilmemiş** (yukarıda) |
+| Kullanım | eğitim, doğrulama, kalibrasyon, test |
+| Sentetik mi | Hayır |
+
+| Bölüm | Görüntü | Kutu | Taşıt | İnsan |
+|---|---|---|---|---|
+| train | 6.471 | 343.205 | %69,0 | %31,0 |
+| val | 548 | 38.759 | %64,0 | %36,0 |
+| test-dev | 1.610 | 75.102 | %63,5 | %36,5 |
+
+- **Sınıf eşlemesi:** `pedestrian`, `people` → İnsan. `car`, `van`, `truck`, `bus`, `bicycle`, `motor`,
+  `tricycle`, `awning-tricycle` → Taşıt (TEKNOFEST 2026 şartnamesi 2.1.1). `ignored-regions` ve
+  `others` kullanılmaz.
+- **Bölünme:** [veri_bolunmesi.md](veri_bolunmesi.md). test-dev, çekim dizisi bazında calib (573) ve
+  test (1.037) olarak ayrıldı.
+- **Bilinen yanlılıklar:** Çin'de, ağırlıkla kentsel çekim. Taşıtın içinde otomobil baskın (train'de
+  %61). Calib'in %60'ı tek gece dizisi, test'in %50'si tek dizi. Test'teki o dizide yayalar 640
+  piksel ölçekte ortanca 3,5 pikseldir. Resmî train ve val 24 dizi paylaşır.
+- Fotoğraf kümesidir; takip, hareket ve odometri için kullanılamaz.
+
+### Sentetik UAP/UAİ
+
+| Alan | Değer |
+|---|---|
+| Kaynak | Ekip üretimi, `scripts/generate_synthetic_uap_uai_v2.py` |
+| Lisans | Arka planlar VisDrone görüntüsüdür, onun belirsizliğini taşır |
+| Sentetik mi | **EVET. Gerçek UAP/UAİ görüntüsü sayısı sıfırdır.** |
+| Görüntü | train 800, val 100, test 200 (her birinde 1 işaret) |
+| Bölünme | Her bölümün arka planı yalnız kendi VisDrone bölümünden |
+
+İşaretler düz bir çizimin yapıştırılmasıdır: gölge, kumaş dokusu ve örtülme yoktur. Eğitim ve test
+aynı üreteçten çıkar. Sonuçları gerçek başarı olarak sunulamaz.
+
+### KITTI Odometry örneği
+
+| Alan | Değer |
+|---|---|
+| Kaynak | KITTI sequence 00'ın ilk 151 karesi, github.com/Transportation-Inspection/visual_odometry üzerinden |
+| Lisans | KITTI verisi: CC BY-NC-SA 3.0. Aracı deponun MIT lisansı veriyi kapsamaz |
+| Kullanım | eski odometri ölçümü (0,70 m / 16,66 m); bu bilgisayarda yok |
+| Bilinen yanlılık | Yerdeki otomobil kamerası, İHA değil |
+
+### COCO (dolaylı)
+
+Eğitim `yolo11n.pt` ağırlığıyla başladı; bu ağırlık COCO ile ön eğitimlidir. COCO verisi indirilmedi.
+COCO etiketleri CC BY 4.0'dır; görüntülerin telifi COCO'ya ait değildir ve Flickr koşullarına tabidir.
+Ağırlık dosyası Ultralytics'in AGPL-3.0 lisansı altındadır.
+
+### Kullanılmayanlar
+
+TinyPerson, HERIDAL, SeaDronesSee, UAVDT ve Mid-Air indirilmedi. İndirilmeden önce lisansları
+kaynağından okunup buraya eklenmelidir.
+
+## Yazılım lisansları
+
+| Paket | Sürüm (`.venv`) | Lisans |
+|---|---|---|
+| ultralytics | 8.4.260 | **AGPL-3.0** |
+| torch, torchvision | 2.11.0, 0.26.0 | BSD |
+| supervision | 0.24.0 | MIT |
+| OpenCV | 5.1.0 | Apache 2.0 |
+| numpy, scipy, pandas | | BSD |
+| SQLAlchemy, pydantic, PyYAML, pytest | | MIT |
+| requests | | Apache 2.0 |
+| tqdm | 4.70.2 | MPL-2.0 ve MIT |
+| matplotlib | | PSF tabanlı |
+
+## Kaynaklar
+
+- VisDrone: https://github.com/VisDrone/VisDrone-Dataset , https://aiskyeye.com
+- KITTI: https://www.cvlibs.net/datasets/kitti/
+- COCO: https://github.com/cocodataset/cocodataset.github.io (`dataset/termsofuse.htm`)
+- Ultralytics: https://github.com/ultralytics/ultralytics
