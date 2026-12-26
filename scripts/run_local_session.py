@@ -34,6 +34,7 @@ from uav_perception.odometry.visual_odometry import (  # noqa: E402
     CameraIntrinsics,
     VisualOdometryConfig,
 )
+from uav_perception.pipeline.persistence import SessionStore  # noqa: E402
 from uav_perception.pipeline.session_runner import SessionRunner, SessionRunnerConfig  # noqa: E402
 from uav_perception.reference_matching.sift_matcher import (  # noqa: E402
     ReferenceMatcherConfig,
@@ -134,13 +135,17 @@ def main() -> int:
     )
 
     output_path = ROOT / "logs" / f"session_{args.session}.jsonl"
+    db_path = ROOT / cfg["session"]["db_path"]
+    store = SessionStore(db_path, args.session, runner)
     count = runner.run_over_frames(
         frames=source.iter_frames(args.session),
         load_image=source.load_image,
         output_jsonl=output_path,
+        on_processed=store.save,
     )
 
     print(f"{count} kare islendi -> {output_path}")
+    print(f"Sure ve kanit kayitlari -> {db_path}")
     print(f"Hata sayisi: {len(runner.guard.errors)}")
     if runner.guard.errors:
         for err in runner.guard.errors[:10]:

@@ -10,6 +10,8 @@ Tablolar ve anahtarlar rapordaki tanima birebir uyar:
     Referans(reference_id PK, session_id FK)
     Eslesme(match_id PK, frame_id FK, reference_id FK)
     Deney(experiment_id PK)
+    KareSure((frame_id, asama) PK)                -- asama basina sure [ms]
+    KanitVektoru(frame_id PK/FK)                  -- Y1, 13 gosterge
 
 Etiket (ground truth) ve model ciktisi ayri tablolarda tutulur (6.3):
 Gozlem tablosu "source" sutunuyla ikisini de barindirir ("model" | "label").
@@ -72,6 +74,10 @@ class Kare(Base):
     gozlemler: Mapped[list["Gozlem"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
     konum: Mapped["Konum"] = relationship(back_populates="kare", uselist=False, cascade="all, delete-orphan")
     eslesmeler: Mapped[list["Eslesme"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
+    sureler: Mapped[list["KareSure"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
+    kanit: Mapped["KanitVektoru"] = relationship(
+        back_populates="kare", uselist=False, cascade="all, delete-orphan"
+    )
 
 
 class Gozlem(Base):
@@ -164,6 +170,45 @@ class Deney(Base):
     data_split_json: Mapped[str] = mapped_column(String)
     ablation_setup: Mapped[str | None] = mapped_column(String, nullable=True)  # A0-A3 (gereksinim raporu)
     notes: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class KareSure(Base):
+    __tablename__ = "kare_sure"
+
+    frame_id: Mapped[int] = mapped_column(ForeignKey("kare.frame_id"), primary_key=True)
+    asama: Mapped[str] = mapped_column(String, primary_key=True)
+    sure_ms: Mapped[float] = mapped_column(Float)
+
+    kare: Mapped["Kare"] = relationship(back_populates="sureler")
+
+
+class KanitVektoru(Base):
+    """Y1: ham gosterge degerleri. eksik_json, olculemeyip notr deger yazilan gostergelerdir."""
+
+    __tablename__ = "kanit_vektoru"
+
+    frame_id: Mapped[int] = mapped_column(ForeignKey("kare.frame_id"), primary_key=True)
+    netlik: Mapped[float] = mapped_column(Float)
+    isik_kontrast_sapmasi: Mapped[float] = mapped_column(Float)
+    tespit_guveni: Mapped[float] = mapped_column(Float)
+    eslesme_sayisi: Mapped[float] = mapped_column(Float)
+    eslesme_orani: Mapped[float] = mapped_column(Float)
+    izdusum_hatasi_px: Mapped[float] = mapped_column(Float)
+    hizalama_hatasi: Mapped[float] = mapped_column(Float)
+    nokta_dagilimi: Mapped[float] = mapped_column(Float)
+    hedef_destegi: Mapped[float] = mapped_column(Float)
+    iz_yasi: Mapped[float] = mapped_column(Float)
+    kimlik_degisimi_orani: Mapped[float] = mapped_column(Float)
+    odometri_sagligi: Mapped[float] = mapped_column(Float)
+    olcek_kaymasi: Mapped[float] = mapped_column(Float)
+    eksik_json: Mapped[str] = mapped_column(String, default="[]")
+    goruntu_puani: Mapped[float] = mapped_column(Float)
+    geometri_puani: Mapped[float] = mapped_column(Float)
+    takip_puani: Mapped[float] = mapped_column(Float)
+    derece: Mapped[str] = mapped_column(String)  # "IYI" | "ORTA" | "ZAYIF"
+    cekinme_sayisi: Mapped[int] = mapped_column(Integer, default=0)
+
+    kare: Mapped["Kare"] = relationship(back_populates="kanit")
 
 
 def get_engine(db_path: str):

@@ -35,6 +35,7 @@ class MotionCompensationResult:
     support_ratio: float  # inlier / match
     mean_reprojection_error: float | None
     reliable: bool
+    spatial_coverage: float = 0.0  # ic noktalarin dustugu goruntu izgarasi hucrelerinin orani
 
 
 def _foreground_mask(shape: tuple[int, int], boxes: list[BoundingBox]) -> np.ndarray:
@@ -43,6 +44,16 @@ def _foreground_mask(shape: tuple[int, int], boxes: list[BoundingBox]) -> np.nda
         x1, y1, x2, y2 = (int(v) for v in box.as_xyxy())
         mask[max(0, y1) : max(0, y2), max(0, x1) : max(0, x2)] = 0
     return mask
+
+
+def _grid_coverage(points: np.ndarray, shape: tuple[int, int], grid: int = 4) -> float:
+    """Noktalarin goruntuye yayilimi: dolu hucre / (grid x grid)."""
+    if len(points) == 0:
+        return 0.0
+    height, width = shape
+    cols = np.clip((points[:, 0] * grid / width).astype(int), 0, grid - 1)
+    rows = np.clip((points[:, 1] * grid / height).astype(int), 0, grid - 1)
+    return len(set(zip(rows.tolist(), cols.tolist()))) / grid**2
 
 
 class CameraMotionEstimator:
@@ -108,6 +119,9 @@ class CameraMotionEstimator:
             support_ratio=support_ratio,
             mean_reprojection_error=mean_err,
             reliable=reliable,
+            spatial_coverage=_grid_coverage(
+                dst_pts.reshape(-1, 2)[inlier_mask.flatten().astype(bool)], curr_gray.shape[:2]
+            ),
         )
 
     @staticmethod
