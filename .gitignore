@@ -33,3 +33,6 @@ Thumbs.db
 
 # egitim ciktilarindaki agirliklar (buyuk)
 runs/**/weights/
+
+# deney ham kayitlari
+runs/**/*.npz

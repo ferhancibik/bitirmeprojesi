@@ -1,0 +1,17 @@
+# B5: H1, H2 ve H4. Karar olcutleri deney KOSULMADAN once yazildi.
+ad: h1_h2_h4
+seed: 42
+alpha: 0.10
+alpha_listesi: [0.05, 0.10, 0.20]   # H4
+levels: [0, 1, 2, 3, 4, 5]
+kinds: [blur, motion, noise, lowlight, jpeg, fog]
+manifest: data/splits/visdrone.json
+max_images: null                     # yalniz tekrarlanabilirlik/kod denemesi icin
+kumeler:
+  val: {raw: data/raw/VisDrone2019-DET-val, labels: data/processed/visdrone_val_4class/labels_4class.json}
+  calib: {raw: data/raw/VisDrone2019-DET-test-dev, labels: data/processed/visdrone_testdev_4class/labels_4class.json}
+  test: {raw: data/raw/VisDrone2019-DET-test-dev, labels: data/processed/visdrone_testdev_4class/labels_4class.json}
+olcutler:
+  H1: "Her turde seviye 0->5 icin Spearman(seviye, mAP50) <= -0.9 VE Spearman(seviye, Mondrian cekinme) >= 0.9 ise dogrulandi; bazi turlerde ise kismen"
+  H2: "Seviye 1-5 ortalama goreli mAP50 kaybi en buyuk ve en kucuk tur arasinda en az 2 kat ise 'tur fark eder' dogrulandi"
+  H4: "alpha=0.10'da konformal esik testte risk <= alpha, kalibrasyonsuz (0.25) risk > alpha ise dogrulandi"

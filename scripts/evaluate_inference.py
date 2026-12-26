@@ -68,22 +68,23 @@ def read_truth(label: Path, width: int, height: int) -> torch.Tensor:
     return torch.cat([rows[:, :1], torch.cat([centre - size / 2, centre + size / 2], 1) * scale], 1)
 
 
-def evaluate(model, images, config, args) -> dict:
+def match(found: torch.Tensor, truth: torch.Tensor) -> tuple[np.ndarray, ...]:
+    """Bir goruntunun AP istatistigi. found: predict ciktisi, truth: sinif x1 y1 x2 y2."""
     from ultralytics.engine.validator import BaseValidator
-    from ultralytics.utils.metrics import ap_per_class, box_iou
+    from ultralytics.utils.metrics import box_iou
 
-    matcher = SimpleNamespace(iouv=torch.linspace(0.5, 0.95, 10))
-    stats, elapsed = [], 0.0
-    for path in images:
-        image = cv2.imread(str(path))
-        truth = read_truth(Path(str(path).replace("images", "labels")).with_suffix(".txt"), image.shape[1], image.shape[0])
-        start = time.perf_counter()
-        found = predict(model, image, config, args.device, args.nms_iou, args.max_det)
-        elapsed += time.perf_counter() - start
+    correct = torch.zeros(len(found), 10, dtype=torch.bool)
+    if len(found) and len(truth):
+        matcher = SimpleNamespace(iouv=torch.linspace(0.5, 0.95, 10))
         correct = BaseValidator.match_predictions(
             matcher, found[:, 5], truth[:, 0], box_iou(truth[:, 1:], found[:, :4])
-        ) if len(found) and len(truth) else torch.zeros(len(found), 10, dtype=torch.bool)
-        stats.append((correct.numpy(), found[:, 4].numpy(), found[:, 5].numpy(), truth[:, 0].numpy()))
+        )
+    return correct.numpy(), found[:, 4].numpy(), found[:, 5].numpy(), truth[:, 0].numpy()
+
+
+def average_precision(stats: list[tuple[np.ndarray, ...]]) -> dict:
+    from ultralytics.utils.metrics import ap_per_class
+
     _, _, p, r, _, ap, classes, *_ = ap_per_class(*(np.concatenate(s) for s in zip(*stats)))
     return {
         "mAP50": round(float(ap[:, 0].mean()), 4),
@@ -93,8 +94,19 @@ def evaluate(model, images, config, args) -> dict:
                             "P": round(float(p[i]), 4), "R": round(float(r[i]), 4)}
             for i, c in enumerate(classes)
         },
-        "ms_goruntu": round(1000 * elapsed / len(images), 1),
     }
+
+
+def evaluate(model, images, config, args) -> dict:
+    stats, elapsed = [], 0.0
+    for path in images:
+        image = cv2.imread(str(path))
+        truth = read_truth(Path(str(path).replace("images", "labels")).with_suffix(".txt"), image.shape[1], image.shape[0])
+        start = time.perf_counter()
+        found = predict(model, image, config, args.device, args.nms_iou, args.max_det)
+        elapsed += time.perf_counter() - start
+        stats.append(match(found, truth))
+    return {**average_precision(stats), "ms_goruntu": round(1000 * elapsed / len(images), 1)}
 
 
 def main() -> int:
