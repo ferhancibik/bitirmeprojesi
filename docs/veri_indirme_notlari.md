@@ -56,6 +56,20 @@
   Colab'da bu YENI script ile yeniden donusturulup egitim TEKRARLANMALIDIR
   (bkz. docs/proje_durumu.md "Sonraki adimlar").
 
+## VisDrone train, val ve test-dev (2026-12-26)
+
+Uc zip ayni Ultralytics aynasindan indirildi, `testzip()` ile dogrulandi, `data/raw/` altina acildi.
+
+| Bolum | Goruntu | Bayt | SHA-256 |
+|---|---|---|---|
+| train | 6.471 | 1.549.875.511 | `86a77eba93137bfc16e4993860de9245b0675c0dba0d3ab98fb458699e256f84` |
+| val | 548 | 81.638.851 | `abeea063037e5d20398837deb11084e652402a34ddf4f207bdf541a6f2a35ef9` |
+| test-dev | 1.610 | 311.251.787 | `b28a94b06dfd9e36ce77ff8155fb82b9d2c030f198a76105933bd56c6ea6a68d` |
+
+Ozetler indirilen dosyalardan hesaplandi; kaynakta karsilastirilacak yayimlanmis ozet yoktu.
+Etiketler 4 sinifa cevrildi: `data/processed/visdrone_{train,val,testdev}_4class/`.
+Bolme: docs/veri_bolunmesi.md.
+
 ## UAP/UAI icin ILK sentetik veri seti (2026-12-15)
 
 VisDrone/UAVDT/Mid-Air'de UAP/UAI icin KARSILIK YOKTUR (asagida). Resmi
@@ -103,7 +117,6 @@ gercek veri gereksinim raporu geregi AYRI etiketli tutulmalidir
 
 | Kaynak | Yaklasik boyut (resmi depo) | Not |
 |---|---|---|
-| VisDrone train seti | ~1.44 GB | val'e ek olarak; gercek egitim icin gerekecek |
 | UAVDT | ~ birkac GB | Video karelerinden olusur, hareket/takim gorevleri icin |
 | Mid-Air | Secilen ucus sayisina bagli, 420.000+ karelik tam kume COK BUYUK; **birkac ucus secmek yeterli ve onerilir** | midair.ulg.ac.be — odometri (FR_013/014) icin gerekli, VisDrone bunu karsilamiyor |
 | LLVIP | ~ birkac GB (30.976 goruntu) | github.com/bupt-ai-cz/LLVIP |
