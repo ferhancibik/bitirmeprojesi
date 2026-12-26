@@ -19,8 +19,14 @@ Teknik Sartnamesi Sekil 7-8'den (UAP acik mavi RGB 136,208,241; UAI kirmizi
 RGB 231,35,39; beyaz kalin yazi). Veri SENTETIKTIR; resmi yarisma
 goruntuleriyle degistirilmeli/birlestirilmelidir.
 
+SIZINTI UYARISI: egitim ornekleri val/test fotograflarinin ustune uretilirse model o
+fotograflari egitimde gorur. Her kume kendi arka planlarindan ve ayri klasore uretilmelidir.
+
 Kullanim:
-    py scripts/generate_synthetic_uap_uai_v2.py --n 400 --out data/processed/synthetic_uap_uai_v2
+    py scripts/generate_synthetic_uap_uai_v2.py --source data/raw/VisDrone2019-DET-train \
+        --split train --n 800 --out data/processed/synth_train
+    py scripts/generate_synthetic_uap_uai_v2.py --source data/raw/VisDrone2019-DET-val \
+        --split val --n 100 --seed 8 --out data/processed/synth_val
 """
 
 from __future__ import annotations
@@ -37,9 +43,6 @@ from generate_synthetic_uap_uai import UAP_COLOR, UAI_COLOR, _font, UAP_CLS, UAI
 # convert_visdrone_labels.py ile AYNI eslestirme (sartname 2.1.1):
 # surucu + arac = tek "tasit" etiketi.
 DIRECT_MAP = {1: 1, 2: 1, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0}
-
-VISDRONE_IMAGES = Path("data/raw/VisDrone2019-DET-val/images")
-VISDRONE_ANNOTATIONS = Path("data/raw/VisDrone2019-DET-val/annotations")
 
 # isaretin uzerini ne kadar ortuyorsa o engeli etiketlemeyiz (gorunmuyor)
 HIDDEN_FRACTION = 0.60
@@ -103,27 +106,34 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=400)
     ap.add_argument("--out", type=Path, default=Path("data/processed/synthetic_uap_uai_v2"))
-    ap.add_argument("--val-fraction", type=float, default=0.2)
+    ap.add_argument("--source", type=Path, required=True, help="images/ ve annotations/ iceren VisDrone klasoru")
+    ap.add_argument("--split", choices=("train", "val"), required=True)
+    ap.add_argument("--manifest", type=Path, help="data/splits/*.json; --subset ile yalniz o kumenin goruntuleri")
+    ap.add_argument("--subset", choices=("calib", "test"))
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
-    backgrounds = sorted(VISDRONE_IMAGES.glob("*.jpg"))
+    if (args.manifest is None) != (args.subset is None):
+        raise SystemExit("--manifest ve --subset birlikte verilmelidir")
+    backgrounds = sorted((args.source / "images").glob("*.jpg"))
+    if args.manifest is not None:
+        members = json.loads(args.manifest.read_text(encoding="utf-8"))["splits"][args.subset]
+        allowed = {item["file"] for item in members}
+        backgrounds = [p for p in backgrounds if p.name in allowed]
     if not backgrounds:
-        raise SystemExit(f"Arka plan bulunamadi: {VISDRONE_IMAGES}")
+        raise SystemExit(f"Arka plan bulunamadi: {args.source / 'images'}")
 
-    for split in ("train", "val"):
-        (args.out / "images" / split).mkdir(parents=True, exist_ok=True)
-        (args.out / "labels" / split).mkdir(parents=True, exist_ok=True)
+    split = args.split
+    (args.out / "images" / split).mkdir(parents=True, exist_ok=True)
+    (args.out / "labels" / split).mkdir(parents=True, exist_ok=True)
 
     manifest = []
-    n_val = int(args.n * args.val_fraction)
     counts = {0: 0, 1: 0, 2: 0, 3: 0}
 
     for i in range(args.n):
-        split = "val" if i < n_val else "train"
         bg_path = rng.choice(backgrounds)
-        obstacles = load_boxes_with_class(VISDRONE_ANNOTATIONS / (bg_path.stem + ".txt"))
+        obstacles = load_boxes_with_class(args.source / "annotations" / (bg_path.stem + ".txt"))
 
         bg = Image.open(bg_path).convert("RGB")
         W, H = bg.size
@@ -203,15 +213,7 @@ def main() -> None:
         for rec in manifest:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    (args.out / "dataset.yaml").write_text(
-        f"# scripts/generate_synthetic_uap_uai_v2.py tarafindan uretildi - SENTETIK veri\n"
-        f"path: {args.out.resolve().as_posix()}\n"
-        f"train: images/train\nval: images/val\n"
-        f"names:\n  0: Tasit\n  1: Insan\n  2: UAP\n  3: UAI\n",
-        encoding="utf-8",
-    )
-
-    print(f"uretilen goruntu: {len(manifest)}  (val={n_val})")
+    print(f"uretilen goruntu: {len(manifest)}  ({split})")
     print(f"etiket sayilari -> Tasit:{counts[0]} Insan:{counts[1]} UAP:{counts[2]} UAI:{counts[3]}")
 
 

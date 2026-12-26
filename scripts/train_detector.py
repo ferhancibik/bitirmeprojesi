@@ -3,12 +3,12 @@
 ONKOSUL: scripts/prepare_yolo_dataset.py veya prepare_yolo_dataset_real.py
 ile uretilmis bir dataset.yaml (images/+labels/ klasorleri dahil).
 
-Not: Bu makinede torch'un CPU surumu kurulu (GPU yok); gercek/tam egitim
-Google Colab'da (ucretsiz T4 GPU) yapiliyor - bkz. README.md "Veri ve
-model egitimi". Bu script, yerelde kucuk/kisa bir egitimin kod yolunu
-(ornegin birkac epoch, dogrulama amacli) calistirmak icin kullanilabilir.
+Yerel GPU egitimi icin CUDA'li torch gerekir (bkz. requirements.txt). Yarida kalan egitim
+--resume ile son tamamlanan epoch'tan devam eder.
 
 Kullanim:
+    python scripts/train_detector.py --data data/processed/yolo/combined.yaml --epochs 100 --device 0
+    python scripts/train_detector.py --resume logs/train/detector_4class/weights/last.pt
     python scripts/train_detector.py --data data/processed/yolo/visdrone_val_smoketest/dataset.yaml --epochs 3 --device cpu
 """
 
@@ -22,16 +22,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", required=True, help="prepare_yolo_dataset*.py ciktisi dataset.yaml yolu")
+    parser.add_argument("--resume", help="yarida kalan egitimin last.pt dosyasi; digerleri yok sayilir")
+    parser.add_argument("--data", help="prepare_yolo_dataset*.py ciktisi dataset.yaml yolu")
     parser.add_argument("--model", default="yolo11n.pt", help="Baslangic agirligi (yoksa otomatik indirilir)")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--device", default="cpu", help="'cpu' veya '0' (ilk GPU)")
+    parser.add_argument("--batch", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--patience", type=int, default=20, help="bu kadar epoch gelisme yoksa dur")
+    parser.add_argument("--name", default="detector_4class")
     parser.add_argument("--project", default=str(ROOT / "logs" / "train"))
     args = parser.parse_args()
 
     from ultralytics import YOLO  # torch kurulu olmali
 
+    if args.resume:
+        YOLO(args.resume).train(resume=True)
+        return
+    if not args.data:
+        parser.error("--data gerekli")
     model = YOLO(args.model)
     model.train(
         data=args.data,
@@ -39,7 +49,10 @@ def main() -> None:
         imgsz=args.imgsz,
         device=args.device,
         project=args.project,
-        name="detector_4class",
+        name=args.name,
+        batch=args.batch,
+        workers=args.workers,
+        patience=args.patience,
     )
 
 
