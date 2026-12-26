@@ -10,8 +10,18 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from uav_perception.db import Gozlem, KanitVektoru, Kare, KareSure, Konum, Oturum, get_session_factory
+from uav_perception.db import (
+    Gozlem,
+    KanitVektoru,
+    Kare,
+    KareSure,
+    Konum,
+    KosuKimligi,
+    Oturum,
+    get_session_factory,
+)
 from uav_perception.pipeline.session_runner import SessionRunner
+from uav_perception.provenance import Provenance
 from uav_perception.schema import FramePrediction, FrameRecord
 
 
@@ -21,7 +31,14 @@ class SessionStore:
     Ayni session_id ile yeniden calistirma, o oturumun ONCEKI kayitlarini siler.
     """
 
-    def __init__(self, db_path: str | Path, session_id: str, runner: SessionRunner, kaynak: str = "local"):
+    def __init__(
+        self,
+        db_path: str | Path,
+        session_id: str,
+        runner: SessionRunner,
+        kaynak: str = "local",
+        provenance: Provenance | None = None,
+    ):
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self._factory = get_session_factory(str(db_path))
         self._session_id = session_id
@@ -31,7 +48,10 @@ class SessionStore:
             if previous is not None:
                 db.delete(previous)
                 db.flush()
-            db.add(Oturum(session_id=session_id, kaynak=kaynak))
+            oturum = Oturum(session_id=session_id, kaynak=kaynak)
+            if provenance is not None:
+                oturum.kosu = KosuKimligi(**provenance.to_dict())
+            db.add(oturum)
             db.commit()
 
     def save(self, frame: FrameRecord, prediction: FramePrediction) -> None:
@@ -93,3 +113,21 @@ class SessionStore:
         with self._factory() as db:
             db.add(kare)
             db.commit()
+
+
+def trace_decision(db_path: str | Path, observation_id: int) -> dict:
+    """Bir karardan (Gozlem) geriye: kare ve onu ureten kosu. Kimlik kaydi yoksa kosu None'dir."""
+    with get_session_factory(str(db_path))() as db:
+        gozlem = db.get(Gozlem, observation_id)
+        if gozlem is None:
+            raise KeyError(f"gozlem yok: {observation_id}")
+        kare = gozlem.kare
+        kosu = kare.oturum.kosu
+        return {
+            "oturum": kare.session_id,
+            "sira_no": kare.sira_no,
+            "goruntu": kare.image_path,
+            "kosu": None
+            if kosu is None
+            else {c.name: getattr(kosu, c.name) for c in KosuKimligi.__table__.columns if c.name != "session_id"},
+        }

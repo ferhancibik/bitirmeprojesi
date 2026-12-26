@@ -12,6 +12,7 @@ Tablolar ve anahtarlar rapordaki tanima birebir uyar:
     Deney(experiment_id PK)
     KareSure((frame_id, asama) PK)                -- asama basina sure [ms]
     KanitVektoru(frame_id PK/FK)                  -- Y1, 13 gosterge
+    KosuKimligi(session_id PK/FK)                 -- NFR_007: model, ayar, kod, tohum
 
 Etiket (ground truth) ve model ciktisi ayri tablolarda tutulur (6.3):
 Gozlem tablosu "source" sutunuyla ikisini de barindirir ("model" | "label").
@@ -52,6 +53,26 @@ class Oturum(Base):
 
     kareler: Mapped[list["Kare"]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
     referanslar: Mapped[list["Referans"]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
+    kosu: Mapped["KosuKimligi"] = relationship(back_populates="oturum", uselist=False, cascade="all, delete-orphan")
+
+
+class KosuKimligi(Base):
+    """NFR_007: oturumdaki her karari ureten model, ayar, kod surumu ve tohum (provenance.py)."""
+
+    __tablename__ = "kosu_kimligi"
+
+    session_id: Mapped[str] = mapped_column(ForeignKey("oturum.session_id"), primary_key=True)
+    model_path: Mapped[str | None] = mapped_column(String, nullable=True)
+    model_sha256: Mapped[str | None] = mapped_column(String, nullable=True)
+    config_json: Mapped[str] = mapped_column(String)
+    config_sha256: Mapped[str] = mapped_column(String)
+    files_json: Mapped[str] = mapped_column(String)
+    git_commit: Mapped[str | None] = mapped_column(String, nullable=True)
+    git_diff_sha256: Mapped[str | None] = mapped_column(String, nullable=True)
+    seed: Mapped[int] = mapped_column(Integer)
+    environment_json: Mapped[str] = mapped_column(String)
+
+    oturum: Mapped["Oturum"] = relationship(back_populates="kosu")
 
 
 class Kare(Base):

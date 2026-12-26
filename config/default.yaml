@@ -6,6 +6,7 @@ session:
   frame_glob: "*.jpg"
   output_jsonl: "logs/session_output.jsonl"
   db_path: "data/processed/session.sqlite3"
+  seed: 42                            # NFR_007: RANSAC ve diger rastgele uretecler
 
 quality:
   # FR_004: normalize edilmis (/255) Laplacian varyansi. VisDrone val'in 200 goruntusunde

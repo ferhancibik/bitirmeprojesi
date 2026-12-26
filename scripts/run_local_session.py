@@ -35,6 +35,7 @@ from uav_perception.odometry.visual_odometry import (  # noqa: E402
     VisualOdometryConfig,
 )
 from uav_perception.pipeline.persistence import SessionStore  # noqa: E402
+from uav_perception.provenance import collect_provenance, seed_everything  # noqa: E402
 from uav_perception.pipeline.session_runner import SessionRunner, SessionRunnerConfig  # noqa: E402
 from uav_perception.reference_matching.sift_matcher import (  # noqa: E402
     ReferenceMatcherConfig,
@@ -98,6 +99,8 @@ def main() -> int:
     with open(args.config, "r", encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
 
+    seed_everything(cfg["session"]["seed"])
+
     images_dir = ROOT / "data" / "local_sessions" / args.session
     if not images_dir.exists():
         print(f"Oturum klasoru yok: {images_dir}. Once scripts/make_demo_session.py calistirin.")
@@ -143,7 +146,15 @@ def main() -> int:
 
     output_path = ROOT / "logs" / f"session_{args.session}.jsonl"
     db_path = ROOT / cfg["session"]["db_path"]
-    store = SessionStore(db_path, args.session, runner)
+    files = [ROOT / "config" / "camera_intrinsics.yaml", limits_path]
+    provenance = collect_provenance(
+        ROOT,
+        cfg,
+        cfg["session"]["seed"],
+        model_path=cfg["detection"]["model_path"] if args.detector == "real" else None,
+        files=tuple(f.relative_to(ROOT).as_posix() for f in files if f.exists()),
+    )
+    store = SessionStore(db_path, args.session, runner, provenance=provenance)
     count = runner.run_over_frames(
         frames=source.iter_frames(args.session),
         load_image=source.load_image,
