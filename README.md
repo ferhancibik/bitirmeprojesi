@@ -115,6 +115,13 @@ da calistirilabilir ve calistirilmalidir.
 - FR_020 deney kaydi
 - Butunlestirme hatti (`session_runner.py`) - sahte bilesenlerle test edildi
 - Degerlendirme metrikleri (mAP, makro F1, Oklid hatasi/RMSE, bootstrap+Bonferroni)
+- Asama basina sure olcumu ve oturumun veritabanina yazilmasi (`timing.py`,
+  `pipeline/persistence.py`, `scripts/timing_report.py`)
+- Y1 kanit vektoru, 13 gosterge (`docs/kanit_vektoru.md`)
+- Y2 konformal cekinme katmani, **yalnizca sentetik veriyle dogrulandi**
+  (`docs/konformal_dogrulama.md`)
+- Sizintisiz train/val/calib/test bolme (`docs/veri_bolunmesi.md`)
+- 6 tur x 5 siddet bozulma uretici (`docs/bozulma_katalogu.md`)
 
 ## Bu oturumda YAPILAMAYAN / sizin yapmaniz veya onaylamaniz gereken
 
