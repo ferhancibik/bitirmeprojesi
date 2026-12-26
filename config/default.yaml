@@ -8,9 +8,9 @@ session:
   db_path: "data/processed/session.sqlite3"
 
 quality:
-  # FR_004: normalize edilmis (/255) Laplacian varyans olceginde baslangic
-  # esigi; gercek esik dogrulama verisindeki temiz/bulanik orneklerle secilmelidir.
-  blur_threshold: 0.01
+  # FR_004: normalize edilmis (/255) Laplacian varyansi. VisDrone val'in 200 goruntusunde
+  # temiz karelerin %10'luk yuzdeligi; kalan 348 goruntuyle denetim: docs/kanit_vektoru.md
+  blur_threshold: 0.0038
   duplicate_mad_threshold: 0.5
 
 classes:

@@ -28,7 +28,8 @@ Satırlar tür, sütunlar şiddettir (0-5).
 | jpeg | 1,00 | 1,00 | 1,00 | 0,82 | 0,38 | 0,00 |
 | fog | 1,00 | 1,00 | 1,00 | 0,78 | 0,41 | 0,16 |
 
-Puanlar geçici sınırlarla hesaplandı (bkz. `kanit_vektoru.md`).
+Puanlar koddaki başlangıç sınırlarıyla hesaplandı. Ayarlı sınırların 100 görüntüdeki sonucu
+`kanit_vektoru.md` içindedir.
 
 Sınırlar: sis derinliğe bağlı değil, homojendir. Bulanıklık ve hareket izi piksel cinsindendir;
 farklı çözünürlükte aynı seviye farklı etki yapar.

@@ -21,6 +21,8 @@ Kural: puan eşikten büyükse karar verilir, değilse çekinilir. Kontrol edile
 "Ortalama ≤ α" sütunu iki standart hata payı bırakır; n=300 satırı (0,1008) bu payın içindedir.
 Sabit eşik burada tutuyor, ama bu verinin seçimiyle ilgilidir: hedef α değişince eşik değişmez.
 
+![Risk dağılımları](konformal_dogrulama.png)
+
 ## 2. Kanıt notuna göre gruplar
 
 | Yöntem | İYİ | ORTA | ZAYIF |
