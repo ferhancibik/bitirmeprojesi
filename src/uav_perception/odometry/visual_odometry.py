@@ -45,6 +45,7 @@ class VisualOdometryConfig:
     max_features: int = 400
     min_essential_inliers: int = 12
     realign_min_healthy_samples: int = 5
+    scale_drift_window: int = 10  # olcek kaymasi kac saglikli hizalama oncesine gore olculur
 
 
 class BaselineVisualOdometry:
@@ -57,10 +58,13 @@ class BaselineVisualOdometry:
 
         self._prev_gray: np.ndarray | None = None
         self._prev_points: np.ndarray | None = None
-        self._global_R = np.eye(3)
+        self._global_R = np.eye(3)  # kamera -> (olceksiz) dunya
         self._unscaled_position = np.zeros(3)
-        self._unscaled_trajectory: list[np.ndarray] = [self._unscaled_position.copy()]
-        self._gt_trajectory: list[np.ndarray] = [np.zeros(3)]  # ilk GT bilinmiyorsa 0 kabul edilir
+        # FR_014: yalniz SAGLIKLI anlara ait (olceksiz konum, gercek konum) ciftleri
+        self._healthy_unscaled: list[np.ndarray] = []
+        self._healthy_gt: list[np.ndarray] = []
+        self._scale_history: list[float] = []
+        self.last_inlier_ratio: float | None = None  # ilk karede tanimsiz; iz kaybinda 0.0
 
         self._alignment: SimilarityTransform | None = None
         self._last_valid_world_position: np.ndarray | None = None
@@ -79,13 +83,27 @@ class BaselineVisualOdometry:
         return prev_points[status], curr_points[status]
 
     def _try_realign(self) -> None:
-        if len(self._gt_trajectory) < self.cfg.realign_min_healthy_samples:
+        if len(self._healthy_gt) < self.cfg.realign_min_healthy_samples:
             return
-        src = np.array(self._unscaled_trajectory)
-        tgt = np.array(self._gt_trajectory)
+        src = np.array(self._healthy_unscaled)
+        tgt = np.array(self._healthy_gt)
         fitted = umeyama_alignment(src, tgt)
         if fitted is not None:
             self._alignment = fitted
+            self._scale_history.append(fitted.scale)
+
+    @property
+    def scale_drift(self) -> float | None:
+        """Hizalama olceginin son saglikli penceredeki goreli degisimi.
+
+        Kesintide yeni olcek gozlenemez; son bilinen deger korunur. Yeterli
+        saglikli hizalama yoksa None (olculemiyor) doner.
+        """
+        window = self.cfg.scale_drift_window
+        if len(self._scale_history) <= window:
+            return None
+        reference = self._scale_history[-1 - window]
+        return abs(self._scale_history[-1] - reference) / reference
 
     # ------------------------------------------------------------- process
     def process_frame(
@@ -122,22 +140,25 @@ class BaselineVisualOdometry:
                         _, R, t, _mask_pose = cv2.recoverPose(E, prev_pts, curr_pts, self._camera_matrix, mask=mask)
                         self._track_lost = False
                         # FR_015 notu: t BIRIM uzunluktadir (monokuler olcek belirsizligi, yukarida belgelendi)
-                        self._unscaled_position = self._unscaled_position + (self._global_R @ t.flatten())
-                        self._global_R = R @ self._global_R
+                        # recoverPose x2 = R x1 + t verir; ikinci kameranin birinci
+                        # kamera eksenlerindeki konumu bu yuzden -R^T t'dir.
+                        self._unscaled_position = self._unscaled_position - self._global_R @ (R.T @ t.flatten())
+                        self._global_R = self._global_R @ R.T
+                        self.last_inlier_ratio = inliers / len(prev_pts)
                         self._prev_points = curr_pts.reshape(-1, 1, 2)
 
             self._prev_gray = gray_image
-
-        self._unscaled_trajectory.append(self._unscaled_position.copy())
+            if self._track_lost:
+                # Eski noktalar artik _prev_gray'e ait degil; bu kareden yeniden basla.
+                self._prev_points = self._detect_features(gray_image)
+                self.last_inlier_ratio = 0.0
 
         if health_status == HealthStatus.SAGLIKLI and gt_translation is not None:
-            self._gt_trajectory.append(np.array(gt_translation))
+            self._healthy_unscaled.append(self._unscaled_position.copy())
+            self._healthy_gt.append(np.array(gt_translation, dtype=float))
             self._try_realign()  # FR_014: yalniz o ana kadarki saglikli ciftlerle
-        else:
-            # Saglik 0: hizalama tazelenmez, mevcut hizalama korunur (sagliksiz
-            # alanlar hizalamada KULLANILMAZ).
-            if self._gt_trajectory:
-                self._gt_trajectory.append(self._gt_trajectory[-1])
+        # Saglik 0: hizalama tazelenmez, mevcut hizalama korunur (sagliksiz
+        # anlar hizalamada KULLANILMAZ).
 
         if self._track_lost:
             if self._last_valid_world_position is not None:

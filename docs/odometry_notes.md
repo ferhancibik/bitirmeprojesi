@@ -33,6 +33,23 @@ oldugu icin istatistiksel genellemesi sinirli (bootstrap/Bonferroni
 analizi icin daha uzun diziler - tum KITTI sequence 00 veya Mid-Air -
 gerekir), ileride genisletilebilir.
 
+## Duzeltme (2026-12-26): poz biriktirme hatasi
+
+Yukaridaki tablo ve grafik ESKI koda aittir. Eski surum, kareler arasi donus ve otelemeyi
+yanlis eksende biriktiriyordu ve kesinti karelerini de hizalamaya katiyordu. Kesin
+izdusumlu sentetik 3B ucusta (`tests/test_vo_geometry.py`) kesinti hatasi:
+
+| Kare basina sapma acisi | Eski | Yeni |
+|---|---|---|
+| 0 derece | 3.7 m | 0.49 m |
+| 0.5 derece | 12.0 m | 0.52 m |
+| 1.5 derece | 15.9 m | 0.55 m |
+
+Duzlemsel harekette (KITTI araci gibi) sentetik testte eski ve yeni arasinda anlamli fark
+cikmadi. Bu yuzden 16.66 m'nin bu hatadan kaynaklandigi SOYLENEMEZ. KITTI ornegi bu makinede
+olmadigi icin olcum yenilenmedi; rapora yazilmadan once `scripts/eval_vo_kitti_sample.py`
+yeniden calistirilmalidir.
+
 ## Durum
 
 Gereksinim raporunda (FC-GR-01, bolum 9.1) ana yontem **ORB-SLAM3**
