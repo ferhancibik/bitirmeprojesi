@@ -25,3 +25,34 @@ ham sonuç ve %95 aralıklar: `runs/ablation/ab14_bulaniklik/sonuc.json`.
 - **"Üstelik en ucuz" iddiası doğrulanmadı.** Brenner daha hızlı ölçüldü (11 ms'ye karşı 26 ms). Süreler
   eğitim sürerken alındı, yalnızca kaba sıralama olarak okunmalıdır.
 - Bulanıklık yapaydır; gerçek kamera bulanıklığında ölçülmedi.
+
+## AB-12: Neden konformal?
+
+Değişken yalnızca eşiğin nasıl seçildiğidir; model (v3), tespitler ve test aynıdır. Komut:
+`scripts/ablation_conformal.py`, ham sonuç: `runs/ablation/ab12_konformal/sonuc.json`.
+
+| α = 0,10 hedefi | Eşik | Test riski | Çekinme | 200 bölmede ortalama risk | Hedefi aşan bölme |
+|---|---|---|---|---|---|
+| Sabit 0,5 | 0,500 | 0,064 | %40 | 0,063 | %0 |
+| Val'de ayarlı | 0,372 | **0,139** | %24 | ölçülmedi | ölçülmedi |
+| Calib'de ayarlı, düzeltmesiz | 0,426 | **0,103** | %31 | 0,101 | **%52** |
+| **Konformal** | 0,480 | 0,073 | %38 | 0,072 | %2,5 |
+
+- **Hedef %10 istendiğinde val'de ayarlı eşik %13,9 verdi, konformal %7,3.** Bu farkın bir kısmı val
+  kümesinin test'ten farklı olmasındandır. Aynı calib verisiyle düzeltmesiz ayar, konformal düzeltmenin
+  kendi etkisini gösterir: düzeltme olmadan bölmelerin yarısında hedef aşılır.
+- **"Sabit 0,5 hedefi tutturamaz" beklentisi α = 0,10'da doğrulanmadı.** Sabit eşik burada şans eseri
+  uygun yerdedir; α = 0,05'te bütün bölmelerde hedefi aşar (0,064), α = 0,20'de gereksiz çekinir.
+- **MC-dropout kolu koşulmadı.** YOLO11 algılama ağında dropout katmanı yoktur; eklemek modeli yeniden
+  eğitmeyi gerektirir ve karşılaştırmayı tek değişkenli olmaktan çıkarır.
+- Düzeltmesiz calib kolu ve yeniden bölme, ana sonuçlar görüldükten sonra eklendi. "3 tekrar" yerine
+  yeniden bölme kullanıldı, çünkü eşik seçimi rastgelelik içermez ve tekrar aynı sayıyı verir.
+
+## AB-13: Mondrian gruplama gerekli mi?
+
+**Gerçek veride kanıtlanamadı.** Beklenti, tek eşiğin ZAYIF görüntüde hedefi aşmasıydı; ölçülen risk
+0,093 ile hedefin (0,10) hemen altında kaldı (9 dizi). Mondrian ise ORTA ve ZAYIF'ta calib verisi
+yetmediği için hiç karar vermedi, yani çekinmeyi %38'den %45'e çıkardı ve ölçülebilir bir kazanç
+göstermedi. Gruplamanın yararı şimdilik yalnızca sentetik deneyde gösterildi
+(`docs/konformal_dogrulama.md`). Sınamak için calib'de grup başına en az 9 dizi gerekir. Sayılar:
+[konformal_gercek.md](konformal_gercek.md).

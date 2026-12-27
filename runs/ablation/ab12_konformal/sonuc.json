@@ -1,0 +1,113 @@
+[
+ {
+  "alpha": 0.05,
+  "yontem": "sabit_0.5",
+  "esik": 0.5,
+  "risk": 0.0642,
+  "cekinme": 0.4011,
+  "bolme": 200,
+  "ortalama_risk": 0.0625,
+  "asma_orani": 1.0
+ },
+ {
+  "alpha": 0.05,
+  "yontem": "val_ayarli",
+  "esik": 0.4602,
+  "risk": 0.0832,
+  "cekinme": 0.3538
+ },
+ {
+  "alpha": 0.05,
+  "yontem": "calib_duzeltmesiz",
+  "esik": 0.5318,
+  "risk": 0.0515,
+  "cekinme": 0.443,
+  "bolme": 200,
+  "ortalama_risk": 0.0512,
+  "asma_orani": 0.505
+ },
+ {
+  "alpha": 0.05,
+  "yontem": "konformal",
+  "esik": 0.6275,
+  "risk": 0.0254,
+  "cekinme": 0.5649,
+  "bolme": 200,
+  "ortalama_risk": 0.0189,
+  "asma_orani": 0.0
+ },
+ {
+  "alpha": 0.1,
+  "yontem": "sabit_0.5",
+  "esik": 0.5,
+  "risk": 0.0642,
+  "cekinme": 0.4011,
+  "bolme": 200,
+  "ortalama_risk": 0.0626,
+  "asma_orani": 0.0
+ },
+ {
+  "alpha": 0.1,
+  "yontem": "val_ayarli",
+  "esik": 0.3723,
+  "risk": 0.1393,
+  "cekinme": 0.2367
+ },
+ {
+  "alpha": 0.1,
+  "yontem": "calib_duzeltmesiz",
+  "esik": 0.4257,
+  "risk": 0.1033,
+  "cekinme": 0.31,
+  "bolme": 200,
+  "ortalama_risk": 0.1013,
+  "asma_orani": 0.525
+ },
+ {
+  "alpha": 0.1,
+  "yontem": "konformal",
+  "esik": 0.4801,
+  "risk": 0.0733,
+  "cekinme": 0.3774,
+  "bolme": 200,
+  "ortalama_risk": 0.0717,
+  "asma_orani": 0.025
+ },
+ {
+  "alpha": 0.2,
+  "yontem": "sabit_0.5",
+  "esik": 0.5,
+  "risk": 0.0642,
+  "cekinme": 0.4011,
+  "bolme": 200,
+  "ortalama_risk": 0.062,
+  "asma_orani": 0.0
+ },
+ {
+  "alpha": 0.2,
+  "yontem": "val_ayarli",
+  "esik": 0.2801,
+  "risk": 0.2503,
+  "cekinme": 0.0719
+ },
+ {
+  "alpha": 0.2,
+  "yontem": "calib_duzeltmesiz",
+  "esik": 0.3017,
+  "risk": 0.2172,
+  "cekinme": 0.1184,
+  "bolme": 200,
+  "ortalama_risk": 0.2021,
+  "asma_orani": 0.52
+ },
+ {
+  "alpha": 0.2,
+  "yontem": "konformal",
+  "esik": 0.3279,
+  "risk": 0.1823,
+  "cekinme": 0.1678,
+  "bolme": 200,
+  "ortalama_risk": 0.1751,
+  "asma_orani": 0.1
+ }
+]

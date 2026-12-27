@@ -51,7 +51,7 @@ tereddüt etmeden cevap verebilmelisin. Tereddüt, yapılmamış işten daha kö
 | 7 | Referans eşleştirme | ✅ **Çalışıyor** | SIFT + RANSAC, geometrik doğrulama dahil |
 | 8 | **Y1 — 13 göstergelik kanıt vektörü** | ⚠️ **Göstergeler var, toplayan katman YOK** | Ölçümlerin ~9'u modüllerde zaten hesaplanıyor; tek kayıtta birleştiren katman yazılmadı |
 | 9 | **Y2 — konformal risk denetimi** | ❌ **Başlanmadı** | Kodda konformal/kalibrasyon modülü yok |
-| 10 | **H1–H4 deneyleri** | ❌ **Hiçbiri koşulmadı** | Hipotezler tanımlı, deney tasarımı hazır |
+| 10 | **H1–H4 deneyleri** | ❌ **Sunumdaki H1–H4 koşulmadı** | İş planındaki farklı H1, H2, H4 koşuldu: `docs/hipotez_sonuclari.md` |
 
 ### Bunu nasıl söyleyeceksin (ezberle)
 

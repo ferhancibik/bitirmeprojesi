@@ -1,0 +1,56 @@
+{
+ "H1": {
+  "karar": "kismen",
+  "turler": {
+   "blur": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 0.845,
+    "ortalama_kayip": 0.4617,
+    "gecti": false
+   },
+   "motion": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 1.0,
+    "ortalama_kayip": 0.5716,
+    "gecti": true
+   },
+   "noise": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 0.759,
+    "ortalama_kayip": 0.4585,
+    "gecti": false
+   },
+   "lowlight": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 0.941,
+    "ortalama_kayip": 0.1124,
+    "gecti": true
+   },
+   "jpeg": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 0.928,
+    "ortalama_kayip": 0.2627,
+    "gecti": true
+   },
+   "fog": {
+    "rho_mAP50": -1.0,
+    "rho_cekinme": 0.943,
+    "ortalama_kayip": 0.1421,
+    "gecti": true
+   }
+  }
+ },
+ "H2": {
+  "karar": "dogrulandi",
+  "oran": 5.09
+ },
+ "H4": {
+  "karar": "dogrulandi",
+  "risk": {
+   "kalibrasyonsuz": 0.3041,
+   "sabit_0.5": 0.0642,
+   "val_ayarli": 0.1393,
+   "konformal": 0.0733
+  }
+ }
+}

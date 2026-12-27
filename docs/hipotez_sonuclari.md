@@ -1,0 +1,86 @@
+# Hipotez sonuçları (B5)
+
+Model `yolo11n_visdrone_v3.pt`, 1600 piksel, VisDrone test-dev: calib 573 görüntü / 30 dizi, test
+1.037 görüntü / 31 dizi. Ölçütler koşudan **önce** `config/experiments/h1_h2_h4.yaml`'a yazıldı ve
+sonradan değiştirilmedi. Kararları `scripts/plot_hypotheses.py` verir (`docs/hipotez_kararlari.json`).
+
+| Hipotez (iş planındaki) | Karar | Sayı |
+|---|---|---|
+| **H1** Bozulma arttıkça mAP düşer, sistem daha çok çekinir | **Kısmen doğrulandı** | mAP 6/6 türde, çekinme 4/6 türde ölçütü geçti |
+| **H2** Bozulmanın türü fark eder | **Doğrulandı** | En zararlı tür en zararsızın 5,1 katı (ölçüt: 2 kat) |
+| **H3** GPS kesintisi uzadıkça konum hatası | **Koşulmadı** | Uçuş verisi gerekiyor (B4) |
+| **H4** Kalibrasyon hedef riski tutturur | **Doğrulandı** | α = 0,10'da risk 0,073; kalibrasyonsuz 0,304 |
+
+> **Ekip kararı gerekiyor:** Sunumdaki H1–H4 bunlardan farklıdır (`docs/sunum/anlamak_icin_slayt7.md`):
+> kamera hareketi telafisi, kalite bilgisiyle iniş kararı, kesintide odometri, geometrik doğrulama.
+> Buradaki sonuçlar sunumdaki H1, H2 ve H4'ü **sınamaz**. Raporda hangi kümenin geçerli olduğu
+> seçilmeli ya da numaralar ayrılmalıdır.
+
+## H1: Bozulma seviyesi
+
+![H1](hipotez_h1.png)
+
+Ölçüt: her türde Spearman(seviye, mAP50) ≤ −0,9 ve Spearman(seviye, Mondrian çekinme) ≥ 0,9.
+
+| Tür | mAP50, seviye 0 → 5 | ρ mAP50 | ρ çekinme | Sonuç |
+|---|---|---|---|---|
+| Hareket bulanıklığı | 0,616 → 0,043 | −1,00 | 1,00 | geçti |
+| Sis | 0,616 → 0,385 | −1,00 | 0,94 | geçti |
+| Düşük ışık | 0,616 → 0,416 | −1,00 | 0,94 | geçti |
+| JPEG | 0,616 → 0,185 | −1,00 | 0,93 | geçti |
+| Odak bulanıklığı | 0,616 → 0,047 | −1,00 | 0,85 | **geçmedi** |
+| Gürültü | 0,616 → 0,021 | −1,00 | 0,76 | **geçmedi** |
+
+- **Odak bulanıklığı** 2. seviyede %100 çekinmeye ulaştığı için kaldı: eşit değerler katsayıyı düşürür.
+  Çekinme hiçbir seviyede azalmadı.
+- **Gürültüde gerçek bir zayıflık var.** 2. seviyede mAP50 0,616'dan 0,539'a iner, ama çekinme %45'ten
+  %43'e düşer. Tespitlerin %91'i hâlâ "İYİ" görüntüden sayılır; kanıt vektörü hafif gürültüyü fark etmez.
+- **Çekinme artışının çoğu veri azlığından gelir.** Mondrian ORTA ve ZAYIF görüntüde hiç karar vermez,
+  çünkü calib'de bu gruplarda 5 ve 6 dizi vardır (en az 9 gerekir). Turuncu eğri bu nedenle "görüntü
+  İYİ sayılmadı" oranını izler, ölçülmüş bir belirsizliği değil.
+- Düşük ışıkta sistem gereğinden temkinlidir: 3. seviyede mAP50 yalnızca %6 düşer, çekinme %100 olur.
+
+## H2: Bozulma türü
+
+![H2](hipotez_h2.png)
+
+En zararlısı hareket bulanıklığı (%57 kayıp), en zararsızı düşük ışıktır (%11). İnsan sınıfı daha
+kırılgandır: 3. seviye hareket bulanıklığında Taşıt mAP50 0,835'ten 0,388'e, İnsan 0,397'den 0,060'a iner.
+
+**Sınır:** "Seviye 3 sis" ile "seviye 3 bulanıklık" eşit şiddette olmak zorunda değildir. Sıralama
+`docs/bozulma_katalogu.md`'deki seviye tanımlarına bağlıdır, doğadaki genel sıralama olarak okunmamalıdır.
+
+## H4: Kalibrasyon
+
+![H4](hipotez_h4.png)
+
+| Yöntem | α = 0,05 | α = 0,10 | α = 0,20 |
+|---|---|---|---|
+| Kalibrasyonsuz (güven > 0,25) | **0,304** | **0,304** | **0,304** |
+| Sabit 0,5 | **0,064** | 0,064 | 0,064 |
+| Doğrulama kümesinde ayarlı | **0,083** | **0,139** | **0,250** |
+| Konformal | 0,025 | 0,073 | 0,182 |
+
+Kalın = hedef aşıldı. Üç hedefi de tutan tek yöntem konformaldir. **Bedeli çekinmedir:** α = 0,10'da
+tespitlerin %38'i reddedilir. Sabit 0,5 eşiği α = 0,10'da hedefi tutar ve benzer oranda (%40) çekinir;
+farkı, hedef değişince uyum sağlamaması ve bunu önceden söyleyememesidir. Ayrıntı:
+[ablasyon_guvenilirlik.md](ablasyon_guvenilirlik.md) (AB-12).
+
+## Sınırlar
+
+- Risk yalnızca **yanlış tespiti** sayar, kaçırılan nesneyi saymaz. Kaçırma mAP'te görünür.
+- Konformal garanti bozulmuş görüntüde geçerli değildir. Tek eşiğin riski 4. ve 5. seviye hareket
+  bulanıklığında 0,149 ve 0,173'e çıkarak hedefi aştı; diğer 28 bozuk koşulda aşmadı.
+- Bozulmalar yapaydır ve teker teker uygulanmıştır.
+- mAP değerleri tek koşudandır, güven aralığı hesaplanmadı. Test görüntülerinin yarısı tek dizidendir.
+- Temiz mAP50 burada 0,616, `docs/model_olcum_v3.json`'da 0,618'dir; iki ölçüm aracı farklıdır.
+
+## Yeniden üretim
+
+Ayar, tohum (42), model ve kod kimliği: `runs/experiments/h1_h2_h4/kimlik.json`. Aynı komut 12 görüntüyle
+iki kez koşuldu ve çıktı birebir aynıydı; tam koşu (99 dakika) yinelenmedi.
+
+```powershell
+.venv\Scripts\python scripts/run_experiment.py --config config/experiments/h1_h2_h4.yaml --device 0
+py scripts/plot_hypotheses.py --results runs/experiments/h1_h2_h4/sonuc.jsonl --out-dir docs
+```

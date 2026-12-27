@@ -2,114 +2,114 @@
  "egri": [
   {
    "alpha": 0.04,
-   "esik": "0.6809977293014526",
-   "risk": 0.0109,
-   "risk_alt": 0.007,
-   "risk_ust": 0.0156,
-   "cekinme": 0.6804
+   "esik": "0.6822030544281006",
+   "risk": 0.0155,
+   "risk_alt": 0.0101,
+   "risk_ust": 0.022,
+   "cekinme": 0.6378
   },
   {
    "alpha": 0.06,
-   "esik": "0.5423626899719238",
-   "risk": 0.0383,
-   "risk_alt": 0.0296,
-   "risk_ust": 0.0486,
-   "cekinme": 0.4905
+   "esik": "0.5916337966918945",
+   "risk": 0.0328,
+   "risk_alt": 0.0241,
+   "risk_ust": 0.0425,
+   "cekinme": 0.5143
   },
   {
    "alpha": 0.08,
-   "esik": "0.46677273511886597",
-   "risk": 0.0689,
-   "risk_alt": 0.056,
-   "risk_ust": 0.0829,
-   "cekinme": 0.3888
+   "esik": "0.5317695736885071",
+   "risk": 0.0515,
+   "risk_alt": 0.0402,
+   "risk_ust": 0.0635,
+   "cekinme": 0.443
   },
   {
    "alpha": 0.1,
-   "esik": "0.41315755248069763",
-   "risk": 0.0978,
-   "risk_alt": 0.0807,
-   "risk_ust": 0.1161,
-   "cekinme": 0.3111
+   "esik": "0.48006534576416016",
+   "risk": 0.0733,
+   "risk_alt": 0.0597,
+   "risk_ust": 0.0879,
+   "cekinme": 0.3774
   },
   {
    "alpha": 0.12,
-   "esik": "0.37198472023010254",
-   "risk": 0.128,
-   "risk_alt": 0.1097,
-   "risk_ust": 0.148,
-   "cekinme": 0.2481
+   "esik": "0.44317546486854553",
+   "risk": 0.0932,
+   "risk_alt": 0.0779,
+   "risk_ust": 0.1098,
+   "cekinme": 0.3329
   },
   {
    "alpha": 0.14,
-   "esik": "0.3421612083911896",
-   "risk": 0.1527,
-   "risk_alt": 0.1321,
-   "risk_ust": 0.1749,
-   "cekinme": 0.1985
+   "esik": "0.40669822692871094",
+   "risk": 0.1162,
+   "risk_alt": 0.1006,
+   "risk_ust": 0.1331,
+   "cekinme": 0.2839
   },
   {
    "alpha": 0.16,
-   "esik": "0.3162621259689331",
-   "risk": 0.1834,
-   "risk_alt": 0.1597,
-   "risk_ust": 0.2082,
-   "cekinme": 0.1455
+   "esik": "0.37303319573402405",
+   "risk": 0.139,
+   "risk_alt": 0.1213,
+   "risk_ust": 0.1579,
+   "cekinme": 0.2373
   },
   {
    "alpha": 0.18,
-   "esik": "0.29470908641815186",
-   "risk": 0.2111,
-   "risk_alt": 0.185,
-   "risk_ust": 0.2385,
-   "cekinme": 0.1049
+   "esik": "0.35121479630470276",
+   "risk": 0.1583,
+   "risk_alt": 0.1388,
+   "risk_ust": 0.1785,
+   "cekinme": 0.2044
   },
   {
    "alpha": 0.2,
-   "esik": "0.2770255208015442",
-   "risk": 0.2366,
-   "risk_alt": 0.21,
-   "risk_ust": 0.266,
-   "cekinme": 0.0662
+   "esik": "0.3278735876083374",
+   "risk": 0.1823,
+   "risk_alt": 0.1607,
+   "risk_ust": 0.2041,
+   "cekinme": 0.1678
   },
   {
    "alpha": 0.22,
-   "esik": "0.2659567892551422",
-   "risk": 0.2565,
-   "risk_alt": 0.2295,
-   "risk_ust": 0.287,
-   "cekinme": 0.0355
+   "esik": "0.30644282698631287",
+   "risk": 0.2108,
+   "risk_alt": 0.1888,
+   "risk_ust": 0.2339,
+   "cekinme": 0.1275
   },
   {
    "alpha": 0.24,
-   "esik": "0.25305214524269104",
-   "risk": 0.2753,
-   "risk_alt": 0.2446,
-   "risk_ust": 0.3068,
-   "cekinme": 0.0066
+   "esik": "0.29055055975914",
+   "risk": 0.2303,
+   "risk_alt": 0.2076,
+   "risk_ust": 0.2537,
+   "cekinme": 0.0988
   },
   {
    "alpha": 0.26,
-   "esik": "-inf",
-   "risk": 0.2794,
-   "risk_alt": 0.2488,
-   "risk_ust": 0.3123,
-   "cekinme": 0.0
+   "esik": "0.2739796042442322",
+   "risk": 0.2615,
+   "risk_alt": 0.2361,
+   "risk_ust": 0.2874,
+   "cekinme": 0.0565
   },
   {
    "alpha": 0.28,
-   "esik": "-inf",
-   "risk": 0.2794,
-   "risk_alt": 0.2484,
-   "risk_ust": 0.3124,
-   "cekinme": 0.0
+   "esik": "0.2616657316684723",
+   "risk": 0.2835,
+   "risk_alt": 0.2575,
+   "risk_ust": 0.3107,
+   "cekinme": 0.0269
   },
   {
    "alpha": 0.3,
    "esik": "-inf",
-   "risk": 0.2794,
-   "risk_alt": 0.2489,
-   "risk_ust": 0.3122,
+   "risk": 0.3041,
+   "risk_alt": 0.2762,
+   "risk_ust": 0.3334,
    "cekinme": 0.0
   }
  ],
@@ -117,23 +117,23 @@
   {
    "alpha": 0.05,
    "tekrar": 1000,
-   "ortalama_risk": 0.0186,
-   "std": 0.0048,
+   "ortalama_risk": 0.0185,
+   "std": 0.0046,
    "asma_orani": 0.0
   },
   {
    "alpha": 0.1,
    "tekrar": 1000,
-   "ortalama_risk": 0.0712,
-   "std": 0.0104,
-   "asma_orani": 0.007
+   "ortalama_risk": 0.0713,
+   "std": 0.0109,
+   "asma_orani": 0.005
   },
   {
    "alpha": 0.2,
    "tekrar": 1000,
-   "ortalama_risk": 0.1745,
-   "std": 0.0191,
-   "asma_orani": 0.091
+   "ortalama_risk": 0.174,
+   "std": 0.0197,
+   "asma_orani": 0.111
   }
  ]
 }

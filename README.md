@@ -71,7 +71,7 @@ T4 GPU) uzerinde yapiliyor:
 4. Egitilen `best.pt` indirilip `models/yolov10n.pt` olarak yerlestirilir
 
 Guncel model (2026-12-26) yerel GPU'da `scripts/train_detector.py` ile egitildi:
-`models/yolo11n_visdrone_v2.pt`. Sonuclar: `docs/model_karsilastirma.md`.
+`models/yolo11n_visdrone_v3.pt`, 1600 piksel. Sonuclar: `docs/insan_tespiti_deneyleri.md`.
 
 `scripts/prepare_yolo_dataset.py` (tek VisDrone-val alt kumesinden kendi
 ic train/val ayrimini yapan kucuk "smoke test" versiyonu) ilk boru hattini
@@ -121,8 +121,9 @@ da calistirilabilir ve calistirilmalidir.
 - Asama basina sure olcumu ve oturumun veritabanina yazilmasi (`timing.py`,
   `pipeline/persistence.py`, `scripts/timing_report.py`)
 - Y1 kanit vektoru, 13 gosterge (`docs/kanit_vektoru.md`)
-- Y2 konformal cekinme katmani, **yalnizca sentetik veriyle dogrulandi**
-  (`docs/konformal_dogrulama.md`)
+- Y2 konformal cekinme katmani: sentetik (`docs/konformal_dogrulama.md`) ve gercek veride
+  olculdu (`docs/konformal_gercek.md`); ORTA/ZAYIF gruplari icin kalibrasyon verisi yetersiz
+- Is planindaki H1, H2, H4 deneyleri (`docs/hipotez_sonuclari.md`); H3 kosulmadi
 - Sizintisiz train/val/calib/test bolme (`docs/veri_bolunmesi.md`)
 - 6 tur x 5 siddet bozulma uretici (`docs/bozulma_katalogu.md`)
 
