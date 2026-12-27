@@ -22,12 +22,12 @@ classes:
   UAI: 3
 
 detection:
-  model_path: "models/yolo11n_visdrone_v2.pt"   # NFR_001: cevrimdisi; depoda yok, bkz. models/README.md
+  model_path: "models/yolo11n_visdrone_v3.pt"   # NFR_001: cevrimdisi; depoda yok, bkz. models/README.md
   conf_threshold: 0.25
-  imgsz: 640                          # cikarim boyutu; verilmezse model egitim boyutuna duser
+  imgsz: 1600                         # val'de secildi, bkz. docs/insan_tespiti_deneyleri.md
   iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
   device: "cpu"                       # GPU varsa "cuda:0" yapin
-  max_det: 300                        # kalabalik goruntude 300 siniri doluyor, bkz. docs/insan_tespiti_deneyleri.md
+  max_det: 1000                       # kalabalik goruntude 300 siniri doluyor
   tile_inference: false               # FR_006: true ise tam goruntuye ek olarak tile_grid parcalari islenir
   tile_grid: [2, 2]                   # sutun, satir
 

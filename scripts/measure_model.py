@@ -4,8 +4,8 @@ Test kumesi ayrica en buyuk cekim dizisi ve kalan diziler olarak ikiye ayrilir: 
 yarisi tek diziden geldigi icin toplam sayi tek basina yaniltici olabilir.
 
 Kullanim:
-    python scripts/measure_model.py --model models/yolo11n_visdrone_v2.pt --device 0 \
-        --out-json docs/model_olcum.json
+    python scripts/measure_model.py --model models/yolo11n_visdrone_v3.pt --device 0 --imgsz 1600 \
+        --out-json docs/model_olcum_v3.json
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ NAMES = {0: "Tasit", 1: "Insan", 2: "UAP", 3: "UAI"}
 
 def measure(model, data: str, imgsz: int, device: str) -> dict:
     # workers=0: Windows'ta olcum icin ek surec acilmaz
-    m = model.val(data=data, imgsz=imgsz, device=device, verbose=False, plots=False, workers=0, batch=8)
+    m = model.val(data=data, imgsz=imgsz, device=device, verbose=False, plots=False, workers=0, batch=2,
+                  max_det=1000)
     counts = m.nt_per_class
     return {
         "mAP50": round(float(m.box.map50), 4),
@@ -51,7 +52,7 @@ def main() -> int:
     parser.add_argument("--manifest", default="data/splits/visdrone.json")
     parser.add_argument("--val", default="data/processed/yolo/visdrone_real/dataset.yaml")
     parser.add_argument("--test", default="data/processed/yolo/visdrone_test/dataset.yaml")
-    parser.add_argument("--synth", default="data/processed/yolo/synth_test.yaml")
+    parser.add_argument("--synth", default="data/processed/yolo/synth3_test.yaml")
     parser.add_argument("--out-json", required=True)
     args = parser.parse_args()
 
