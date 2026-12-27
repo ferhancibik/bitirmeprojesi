@@ -22,14 +22,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--resume", help="yarida kalan egitimin last.pt dosyasi; digerleri yok sayilir")
+    parser.add_argument("--resume", help="yarida kalan egitimin last.pt dosyasi; --workers disindakiler yok sayilir")
     parser.add_argument("--data", help="prepare_yolo_dataset*.py ciktisi dataset.yaml yolu")
     parser.add_argument("--model", default="yolo11n.pt", help="Baslangic agirligi (yoksa otomatik indirilir)")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--device", default="cpu", help="'cpu' veya '0' (ilk GPU)")
     parser.add_argument("--batch", type=int, default=8)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=2, help="her surec ~1,2 GB bellek ayirir; olcumde iki kati acilir")
     parser.add_argument("--patience", type=int, default=20, help="bu kadar epoch gelisme yoksa dur")
     parser.add_argument("--name", default="detector_4class")
     parser.add_argument("--project", default=str(ROOT / "logs" / "train"))
@@ -38,7 +38,7 @@ def main() -> None:
     from ultralytics import YOLO  # torch kurulu olmali
 
     if args.resume:
-        YOLO(args.resume).train(resume=True)
+        YOLO(args.resume).train(resume=True, workers=args.workers)
         return
     if not args.data:
         parser.error("--data gerekli")
