@@ -56,3 +56,28 @@ yetmediği için hiç karar vermedi, yani çekinmeyi %38'den %45'e çıkardı ve
 göstermedi. Gruplamanın yararı şimdilik yalnızca sentetik deneyde gösterildi
 (`docs/konformal_dogrulama.md`). Sınamak için calib'de grup başına en az 9 dizi gerekir. Sayılar:
 [konformal_gercek.md](konformal_gercek.md).
+
+## AB-15: Kanıt vektörü bilgi taşıyor mu? (kısmi)
+
+**Bu veride ek bilgi gösterilemedi.** Tek tek fotoğrafta 13 göstergeden yalnızca üçü ölçülebilir: netlik,
+ışık/kontrast ve ortalama tespit güveni. Geometri ve takip göstergelerinin (10 adet) sınanması için
+etiketli video gerekir; onlar hakkında bu deney **hiçbir şey söylemez**.
+
+Her görüntüye tohumla bir koşul atandı (temiz ya da 6 bozulmadan biri, seviye 1–3). Aynı lojistik
+regresyon calib'de eğitildi, test'te (31 dizi) ölçüldü. Ölçüt koşudan önce
+`scripts/ablation_evidence.py` içine yazıldı: B − A farkının %95 aralığı sıfırın üstünde olmalı.
+
+| Girdi | Tespit yanlış mı? AUC | A'dan fark (%95) | Kare kötü mü? AUC | A'dan fark (%95) |
+|---|---|---|---|---|
+| A: yalnız model güveni | **0,865** | | **0,796** | |
+| B: güven + görüntü göstergeleri | 0,853 | −0,012 (−0,023; −0,008) | 0,767 | −0,030 (−0,059; 0,010) |
+| C: güven + tek görüntü puanı | 0,863 | −0,002 (−0,003; −0,001) | 0,756 | −0,040 (−0,079; 0,043) |
+
+"Kare kötü" = karenin F1'i calib medyanının altında. B'de netlik, gürültü ve blok izi ayrı ayrı verildi.
+
+- Tespit düzeyinde göstergeler sonucu az da olsa **kötüleştirdi**. Kare düzeyinde fark belirsizdir.
+- Olası açıklama: model bozuk görüntüde zaten daha düşük güven veriyor; 30 dizilik calib'den öğrenilen
+  ek ilişkiler de yeni dizilere taşınmıyor. Bu açıklama ayrıca sınanmadı.
+- Sonuç bu sınıflandırıcı, bu model ve seviye 1–3 yapay bozulma içindir. Göstergelerin hiçbir koşulda
+  işe yaramadığını kanıtlamaz, ama raporda "kanıt vektörü hatayı daha iyi kestirir" **denemez**.
+- AB-13 ile aynı yöne işaret eder: görüntü notuna göre gruplamanın gerçek veride yararı gösterilemedi.
