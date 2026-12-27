@@ -27,6 +27,16 @@
 v2'ye göre en önemli fark boyuttur: v2 işaretleri görüntü genişliğinin %6–20'siydi, karedeki
 araçlardan çoğu kez kat kat büyüktü. v2 modelinin sentetik testteki yüksek sonucu kısmen buradan gelir.
 
+## Sonuç (yalnız sentetik test, mAP50)
+
+| Model, çıkarım | v2 testi UAP / UAİ | v3 testi UAP / UAİ |
+|---|---|---|
+| v2, 640 | 0,970 / 0,990 | **0,361 / 0,377** |
+| v3, 1600 | ölçülmedi | 0,895 / 0,962 |
+
+v2 modelinin çok yüksek görünen başarısı daha gerçekçi işaretlerde çöktü. Alt satırda hem eğitim
+verisi hem çözünürlük değişti; iyileşmenin ne kadarının veriden geldiği ayrılmadı (AB-7).
+
 ## Bilinen eksikler
 
 - Zemin türü (asfalt, çim, toprak) etiketlenmedi; yalnız ortalama zemin rengi kayıtlıdır.

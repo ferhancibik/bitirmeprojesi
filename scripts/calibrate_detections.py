@@ -11,7 +11,7 @@ Yontemler: esiksiz, tek esik, gruba kosullu (Mondrian). Bozulmus test, kalibrasy
 goruntuyle yapilip kosulun degistigi durumu gosterir; garanti orada gecerli DEGILDIR.
 
 Kullanim:
-    python scripts/calibrate_detections.py --model models/yolo11n_visdrone_v2.pt --device 0 \
+    python scripts/calibrate_detections.py --from-experiment runs/experiments/h1_h2_h4/tespitler.npz \
         --dump data/processed/konformal_tespitler.npz \
         --out-json docs/konformal_gercek.json --out-threshold config/detection_threshold.json
 """
@@ -25,6 +25,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -39,6 +40,7 @@ from uav_perception.reliability.detection_risk import (  # noqa: E402
 from uav_perception.reliability.evidence import FrameContext, collect, load_limits  # noqa: E402
 
 GRADES = ("IYI", "ORTA", "ZAYIF")
+FIELDS = ("scores", "losses", "groups", "units")
 
 
 def image_grade(score: float) -> str:
@@ -85,7 +87,8 @@ def report(data: dict, threshold, grouped: bool, mask=None) -> dict | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True)
+    parser.add_argument("--model", help="varsayilan: config/default.yaml")
+    parser.add_argument("--from-experiment", help="run_experiment.py tespitler.npz; cikarim yinelenmez")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--manifest", default="data/splits/visdrone.json")
     parser.add_argument("--raw", default="data/raw/VisDrone2019-DET-test-dev")
@@ -104,11 +107,29 @@ def main() -> int:
     splits = json.loads(Path(args.manifest).read_text(encoding="utf-8"))["splits"]
     labels = json.loads(Path(args.labels).read_text(encoding="utf-8"))
     limits = load_limits(args.limits)
-    detector = ObjectDetector(DetectorConfig(model_path=args.model, conf_threshold=0.25, device=args.device))
     raw = Path(args.raw)
     calib_items, test_items = (splits[n][: args.max_images] for n in (args.calib_split, args.test_split))
+    if args.from_experiment:
+        with np.load(args.from_experiment) as z:
+            saved = {k: z[k] for k in z.files}
 
-    calib = run(detector, calib_items, raw, labels, limits, None, 0)
+        def test_condition(kind, level):
+            return {k: saved[f"{kind or KINDS[0]}{level}/{k}"] for k in FIELDS}
+
+        calib = {k: saved[f"calib/{k}"] for k in FIELDS}
+    else:
+        system = yaml.safe_load((ROOT / "config" / "default.yaml").read_text(encoding="utf-8"))["detection"]
+        detector = ObjectDetector(DetectorConfig(
+            model_path=args.model or system["model_path"], conf_threshold=system["conf_threshold"],
+            device=args.device, imgsz=system["imgsz"], max_det=system["max_det"],
+            tile_grid=tuple(system["tile_grid"]) if system["tile_inference"] else None,
+            iou_merge_threshold=system["iou_merge_threshold"],
+        ))
+
+        def test_condition(kind, level):
+            return run(detector, test_items, raw, labels, limits, kind, level)
+
+        calib = run(detector, calib_items, raw, labels, limits, None, 0)
     single = calibrate(calib["scores"], calib["losses"], args.alpha, units=calib["units"])
     mondrian = calibrate(calib["scores"], calib["losses"], args.alpha, calib["groups"], calib["units"])
     no_threshold = calibrate([0.5], [0.0], 0.99)  # -inf: her tespiti kabul et
@@ -125,7 +146,7 @@ def main() -> int:
     conditions = [("calib", calib)]
     for kind in (None, *KINDS):
         name = "test_temiz" if kind is None else f"test_{kind}{args.level}"
-        conditions.append((name, run(detector, test_items, raw, labels, limits, kind, args.level)))
+        conditions.append((name, test_condition(kind, 0 if kind is None else args.level)))
     if args.dump:
         np.savez_compressed(args.dump, **{f"{n}/{k}": v for n, d in conditions for k, v in d.items()})
     for name, data in conditions:

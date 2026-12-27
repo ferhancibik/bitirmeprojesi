@@ -3,6 +3,8 @@
 Yeni model: `models/yolo11n_visdrone_v2.pt` (SHA-256 `4096034f41fb…`, git'te yok).
 Ölçüm: `scripts/measure_model.py`, 640 piksel, IoU 0,5. Ham sayılar: `docs/model_olcum.json`.
 
+> **Güncel model artık v3'tür**: [insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md). Bu belge v2'yi anlatır.
+
 ## Ne değişti
 
 | | Eski | Yeni |
