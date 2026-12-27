@@ -1,0 +1,52 @@
+{
+ "gurultu 0,1 px": {
+  "taban": {
+   "ortalama_m": 53.16,
+   "en_kotu_m": 53.28
+  },
+  "yukseklikten_olcek": {
+   "ortalama_m": 2.08,
+   "en_kotu_m": 3.45
+  }
+ },
+ "gurultu 0,5 px": {
+  "taban": {
+   "ortalama_m": 52.64,
+   "en_kotu_m": 54.0
+  },
+  "yukseklikten_olcek": {
+   "ortalama_m": 9.36,
+   "en_kotu_m": 11.44
+  }
+ },
+ "gurultu 1,0 px": {
+  "taban": {
+   "ortalama_m": 52.81,
+   "en_kotu_m": 53.44
+  },
+  "yukseklikten_olcek": {
+   "ortalama_m": 4.98,
+   "en_kotu_m": 5.44
+  }
+ },
+ "noktalarin yarisi bina": {
+  "taban": {
+   "ortalama_m": 53.15,
+   "en_kotu_m": 53.33
+  },
+  "yukseklikten_olcek": {
+   "ortalama_m": 2.11,
+   "en_kotu_m": 2.39
+  }
+ },
+ "kesintide yukseklik %10 yanlis": {
+  "taban": {
+   "ortalama_m": 53.16,
+   "en_kotu_m": 53.28
+  },
+  "yukseklikten_olcek": {
+   "ortalama_m": 9.9,
+   "en_kotu_m": 11.89
+  }
+ }
+}

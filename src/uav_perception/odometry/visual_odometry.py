@@ -25,6 +25,7 @@ import cv2
 import numpy as np
 
 from uav_perception.odometry.alignment import SimilarityTransform, umeyama_alignment
+from uav_perception.odometry.ground_scale import ground_distance, triangulate
 from uav_perception.schema import HealthStatus, TranslationEstimate
 
 
@@ -46,6 +47,9 @@ class VisualOdometryConfig:
     min_essential_inliers: int = 12
     realign_min_healthy_samples: int = 5
     scale_drift_window: int = 10  # olcek kaymasi kac saglikli hizalama oncesine gore olculur
+    # Kameranin zeminden yuksekligi [m]; None ise olcek kurtarma kapali (taban surum).
+    camera_height_m: float | None = None
+    ground_normal: tuple[float, float, float] = (0.0, 0.0, 1.0)  # kamera eksenlerinde zemine dogru; asagi bakan kamera
 
 
 class BaselineVisualOdometry:
@@ -64,6 +68,9 @@ class BaselineVisualOdometry:
         self._healthy_unscaled: list[np.ndarray] = []
         self._healthy_gt: list[np.ndarray] = []
         self._scale_history: list[float] = []
+        self.camera_height_m = config.camera_height_m  # ucusta degisiyorsa her kareden once guncellenir
+        self._step_length = 1.0
+        self.ground_scale_failures = 0  # zemin duzlemi bulunamayan, son adim uzunlugu kullanilan kare sayisi
         self.last_inlier_ratio: float | None = None  # ilk karede tanimsiz; iz kaybinda 0.0
 
         self._alignment: SimilarityTransform | None = None
@@ -105,6 +112,19 @@ class BaselineVisualOdometry:
         reference = self._scale_history[-1 - window]
         return abs(self._scale_history[-1] - reference) / reference
 
+    def _metric_step(self, prev_pts, curr_pts, mask, rotation, translation) -> float:
+        """Birim oteleme icin adim uzunlugu; yukseklik verilmediyse 1."""
+        if self.camera_height_m is None:
+            return 1.0
+        kept = mask.ravel().astype(bool)
+        points = triangulate(prev_pts[kept], curr_pts[kept], rotation, translation, self._camera_matrix)
+        distance = ground_distance(points, self.cfg.ground_normal)
+        if distance is None:
+            self.ground_scale_failures += 1
+        else:
+            self._step_length = self.camera_height_m / distance
+        return self._step_length
+
     # ------------------------------------------------------------- process
     def process_frame(
         self,
@@ -142,7 +162,8 @@ class BaselineVisualOdometry:
                         # FR_015 notu: t BIRIM uzunluktadir (monokuler olcek belirsizligi, yukarida belgelendi)
                         # recoverPose x2 = R x1 + t verir; ikinci kameranin birinci
                         # kamera eksenlerindeki konumu bu yuzden -R^T t'dir.
-                        self._unscaled_position = self._unscaled_position - self._global_R @ (R.T @ t.flatten())
+                        step = self._metric_step(prev_pts, curr_pts, _mask_pose, R, t)
+                        self._unscaled_position = self._unscaled_position - step * (self._global_R @ (R.T @ t.flatten()))
                         self._global_R = self._global_R @ R.T
                         self.last_inlier_ratio = inliers / len(prev_pts)
                         self._prev_points = curr_pts.reshape(-1, 1, 2)

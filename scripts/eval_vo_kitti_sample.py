@@ -13,11 +13,13 @@ sadece degerlendirme icin saklanir). Boylece kesinti sirasinda VO'nun tek
 basina ne kadar sapabildigi gercek sayilarla olculur.
 
 Kullanim:
-    python scripts/eval_vo_kitti_sample.py
+    python scripts/eval_vo_kitti_sample.py                       # taban
+    python scripts/eval_vo_kitti_sample.py --camera-height 1.65  # yukseklikten olcek (AB-16 kol B)
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -49,6 +51,9 @@ def load_poses(path: Path) -> np.ndarray:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--camera-height", type=float, help="KITTI'de kamera yerden 1,65 m; verilmezse taban surum")
+    args = parser.parse_args()
     image_paths = sorted(DATA_DIR.glob("images/*.png"))
     if not image_paths:
         raise SystemExit(f"Goruntu bulunamadi: {DATA_DIR / 'images'}")
@@ -59,7 +64,8 @@ def main() -> None:
 
     # KITTI sequence 00 resmi kalibrasyonu (CameraParams.txt'den)
     intrinsics = CameraIntrinsics(fx=718.856, fy=718.856, cx=607.1928, cy=185.2157)
-    vo = BaselineVisualOdometry(intrinsics, VisualOdometryConfig())
+    vo = BaselineVisualOdometry(intrinsics, VisualOdometryConfig(
+        camera_height_m=args.camera_height, ground_normal=(0.0, 1.0, 0.0)))  # one bakan kamera: zemin +y
 
     healthy_until = int(n * HEALTHY_FRACTION)
     preds = []
@@ -82,9 +88,12 @@ def main() -> None:
     print(f"Toplam kare: {n} (saglikli: {healthy_until}, kesinti: {n - healthy_until})")
     print(f"Saglikli bolum  - ortalama Oklid hatasi: {healthy_err:.3f} m, RMSE: {healthy_rmse:.3f} m")
     print(f"Kesinti bolumu  - ortalama Oklid hatasi: {outage_err:.3f} m, RMSE: {outage_rmse:.3f} m")
+    if args.camera_height:
+        print(f"Zemin duzlemi bulunamayan kare: {vo.ground_scale_failures}")
     print(f"Tum dizi        - ortalama Oklid hatasi: {overall_err:.3f} m")
 
-    out_path = Path(__file__).resolve().parent.parent / "docs" / "vo_kitti_sample_trajectory.png"
+    out_path = Path(__file__).resolve().parent.parent / "docs" / (
+        "vo_kitti_sample_trajectory_olcekli.png" if args.camera_height else "vo_kitti_sample_trajectory.png")
     try:
         import matplotlib
 
