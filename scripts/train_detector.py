@@ -31,6 +31,7 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--workers", type=int, default=2, help="her surec ~1,2 GB bellek ayirir; olcumde iki kati acilir")
     parser.add_argument("--patience", type=int, default=20, help="bu kadar epoch gelisme yoksa dur")
+    parser.add_argument("--seed", type=int, default=0, help="ablasyonlarda 42")
     parser.add_argument("--name", default="detector_4class")
     parser.add_argument("--project", default=str(ROOT / "logs" / "train"))
     args = parser.parse_args()
@@ -53,6 +54,7 @@ def main() -> None:
         batch=args.batch,
         workers=args.workers,
         patience=args.patience,
+        seed=args.seed,
     )
 
 
