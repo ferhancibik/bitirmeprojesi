@@ -79,3 +79,18 @@ def test_known_height_recovers_changing_speed():
 def test_height_error_is_absorbed_by_alignment():
     """Sabit oranli yukseklik hatasi saglikli bolumdeki hizalamayla giderilir."""
     assert abs(outage_error(HEIGHT * 1.2)[0] - outage_error(HEIGHT)[0]) < 0.5
+
+
+def test_ground_roi_tracks_only_inside_region():
+    import cv2
+
+    rng = np.random.default_rng(3)
+    image = cv2.GaussianBlur(rng.integers(0, 255, (200, 300), dtype=np.uint8), (0, 0), 1.5)
+    moved = np.roll(image, 3, axis=1)
+    vo = BaselineVisualOdometry(INTRINSICS, VisualOdometryConfig(camera_height_m=1.0, ground_roi=(0.25, 0.6, 0.75, 1.0)))
+    before, after = (p.reshape(-1, 2) for p in vo._ground_points(image, moved))
+    assert len(before) > 20
+    assert before[:, 1].min() >= 119 and 74 <= before[:, 0].min() and before[:, 0].max() <= 226
+    assert np.allclose(np.median(after - before, axis=0), [3, 0], atol=0.1)
+    blank = np.zeros((200, 300), np.uint8)
+    assert len(vo._ground_points(blank, blank)[0]) == 0

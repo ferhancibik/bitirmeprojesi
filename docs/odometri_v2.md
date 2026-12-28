@@ -1,7 +1,37 @@
 # Odometri v2: bilinen yükseklikten ölçek (B6, AB-16)
 
-**Durum: yöntem yazıldı, yalnızca sentetik uçuşta ölçüldü.** Gerçek veriyle sonuç yoktur; KITTI'deki
-16,66 m değerinin düştüğü **söylenemez**.
+**KITTI örneğinde GPS kesintisindeki ortalama hata 15,14 m'den 1,70 m'ye indi.** Tek, kısa bir araç
+dizisidir (151 kare); İHA uçuşunda henüz ölçülmedi.
+
+## KITTI sonucu
+
+İlk 90 karede GPS var, son 61 karede yok. Kamera yüksekliği 1,65 m (KITTI'nin sabit montajı).
+
+| Yöntem | GPS varken | Kesintide ortalama | Kesintide RMSE |
+|---|---|---|---|
+| Aralık 15 raporu (eski kod) | 0,70 m | 16,66 m | 18,06 m |
+| Taban (poz düzeltmesinden sonra) | 0,63 m | **15,14 m** | 16,25 m |
+| Yükseklikten ölçek | 0,33 m | **1,70 m** | 2,01 m |
+
+![Ölçekli yörünge](vo_kitti_sample_trajectory_olcekli.png)
+
+Araç kesintide dönerken yavaşlar; taban sürüm her adımı eşit saydığı için burada kayar.
+
+**Zemin noktaları ayrı aranmalıdır.** İlk denemede hata 9,96 m çıktı, ama 150 adımın 143'ünde zemin
+bulunamamıştı; bu sayı geçersizdir. Güçlü köşeler bina ve araçlardaydı (269 noktanın yaklaşık 2'si
+zeminde). Görüntünün alt orta bölgesinde (`ground_roi`) ayrı takip eklenince başarısız adım 2'ye indi.
+Bu düzeltme yalnızca GPS'li ilk 90 kareye bakılarak seçildi, sonra kesinti ölçüldü.
+
+Sonuç görüldükten sonra yapılan sağlamlık kontrolü (ayar seçmek için kullanılmadı):
+
+| Kesinti başlangıcı | Taban | Yükseklikten ölçek |
+|---|---|---|
+| 60. kare | 12,12 m | 3,14 m |
+| 75. kare | 13,86 m | 1,69 m |
+| 105. kare | 14,35 m | 2,04 m |
+| 120. kare | 12,34 m | 2,14 m |
+
+Üç farklı zemin bölgesinde 90. kare sonucu 1,20–1,66 m arasında kaldı.
 
 ## Sorun ve yöntem
 
@@ -33,14 +63,18 @@ yok ve araç 5 m adıma hızlanıyor. Kesintideki ortalama hata, 3 tohum:
 
 ## Eksikler
 
-- **KITTI örneği** bu makinede yok (152 görüntü, 40 MB). Taban, 2026-12-26'daki poz düzeltmesinden sonra
-  hiç ölçülmedi; tabanla yeni yöntem aynı komutla karşılaştırılmalı: `scripts/eval_vo_kitti_sample.py`
-  ve `--camera-height 1.65`.
+- Araçta yükseklik sabittir. İHA'da her karede ölçülmesi gerekir ve zemin düz olmayabilir.
+- Tek dizi olduğu için güven aralığı verilmedi.
 - **Mid-Air** (İHA uçuşu, IMU) indirilmedi; AB-16'nın IMU kolu ve H3 buna bağlıdır.
 - ORB-SLAM3 WSL2'de denenmedi.
 
 ## Yeniden üretim
 
+KITTI örneği: github.com/Transportation-Inspection/visual_odometry, commit `a27d0b43`, `src/KITTI_sample`
+(`data/raw/kitti_vo_sample`, git'te yok; KITTI lisansı CC BY-NC-SA 3.0).
+
 ```powershell
+py scripts/eval_vo_kitti_sample.py
+py scripts/eval_vo_kitti_sample.py --camera-height 1.65
 py scripts/ablation_scale.py --out runs/ablation/ab16_olcek/sonuc.json
 ```

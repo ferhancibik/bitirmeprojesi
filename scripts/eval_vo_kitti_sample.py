@@ -65,7 +65,8 @@ def main() -> None:
     # KITTI sequence 00 resmi kalibrasyonu (CameraParams.txt'den)
     intrinsics = CameraIntrinsics(fx=718.856, fy=718.856, cx=607.1928, cy=185.2157)
     vo = BaselineVisualOdometry(intrinsics, VisualOdometryConfig(
-        camera_height_m=args.camera_height, ground_normal=(0.0, 1.0, 0.0)))  # one bakan kamera: zemin +y
+        camera_height_m=args.camera_height, ground_normal=(0.0, 1.0, 0.0),
+        ground_roi=(0.25, 0.6, 0.75, 1.0)))  # one bakan kamera: zemin +y
 
     healthy_until = int(n * HEALTHY_FRACTION)
     preds = []
@@ -108,7 +109,7 @@ def main() -> None:
         plt.xlabel("x (m)")
         plt.ylabel("z (m)")
         plt.legend()
-        plt.title("Baseline VO vs KITTI ground truth (ornek dizi)")
+        plt.title(("Yukseklikten olcekli VO" if args.camera_height else "Taban VO") + " - KITTI ornek dizi")
         plt.axis("equal")
         plt.savefig(out_path, dpi=120)
         print(f"Yorunge grafigi kaydedildi: {out_path}")

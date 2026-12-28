@@ -46,9 +46,8 @@ izdusumlu sentetik 3B ucusta (`tests/test_vo_geometry.py`) kesinti hatasi:
 | 1.5 derece | 15.9 m | 0.55 m |
 
 Duzlemsel harekette (KITTI araci gibi) sentetik testte eski ve yeni arasinda anlamli fark
-cikmadi. Bu yuzden 16.66 m'nin bu hatadan kaynaklandigi SOYLENEMEZ. KITTI ornegi bu makinede
-olmadigi icin olcum yenilenmedi; rapora yazilmadan once `scripts/eval_vo_kitti_sample.py`
-yeniden calistirilmalidir.
+cikmadi. KITTI ornegi 2026-12-28'de duzeltilmis kodla yeniden olculdu: kesinti hatasi 15.14 m
+(eski 16.66 m). Yukseklikten olcekle 1.70 m'ye indi; guncel tablo: `docs/odometri_v2.md`.
 
 ## Durum
 

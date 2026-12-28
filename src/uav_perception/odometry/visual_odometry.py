@@ -50,6 +50,9 @@ class VisualOdometryConfig:
     # Kameranin zeminden yuksekligi [m]; None ise olcek kurtarma kapali (taban surum).
     camera_height_m: float | None = None
     ground_normal: tuple[float, float, float] = (0.0, 0.0, 1.0)  # kamera eksenlerinde zemine dogru; asagi bakan kamera
+    # Zemin noktalarinin arandigi bolge (x0, y0, x1, y1), goruntu orani. None: poz noktalari kullanilir.
+    # One bakan kamerada gerekir: guclu koseler zeminde degil bina ve araclardadir.
+    ground_roi: tuple[float, float, float, float] | None = None
 
 
 class BaselineVisualOdometry:
@@ -112,12 +115,34 @@ class BaselineVisualOdometry:
         reference = self._scale_history[-1 - window]
         return abs(self._scale_history[-1] - reference) / reference
 
-    def _metric_step(self, prev_pts, curr_pts, mask, rotation, translation) -> float:
+    def _ground_points(self, prev_gray: np.ndarray, gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Zemin bolgesinde ayri kose takibi; ileri-geri tutmayan noktalar atilir."""
+        height, width = prev_gray.shape[:2]
+        x0, y0, x1, y1 = self.cfg.ground_roi
+        roi = np.zeros((height, width), np.uint8)
+        roi[int(y0 * height):int(y1 * height), int(x0 * width):int(x1 * width)] = 255
+        prev_pts = cv2.goodFeaturesToTrack(prev_gray, self.cfg.max_features, 0.01, 5, mask=roi)
+        if prev_pts is None:
+            empty = np.empty((0, 1, 2), np.float32)
+            return empty, empty
+        curr_pts, forward, _ = cv2.calcOpticalFlowPyrLK(prev_gray, gray, prev_pts, None)
+        back, backward, _ = cv2.calcOpticalFlowPyrLK(gray, prev_gray, curr_pts, None)
+        kept = (forward.ravel() > 0) & (backward.ravel() > 0)
+        kept &= np.linalg.norm((back - prev_pts).reshape(-1, 2), axis=1) < 0.5
+        return prev_pts[kept], curr_pts[kept]
+
+    def _metric_step(self, prev_pts, curr_pts, mask, rotation, translation, gray) -> float:
         """Birim oteleme icin adim uzunlugu; yukseklik verilmediyse 1."""
         if self.camera_height_m is None:
             return 1.0
-        kept = mask.ravel().astype(bool)
-        points = triangulate(prev_pts[kept], curr_pts[kept], rotation, translation, self._camera_matrix)
+        if self.cfg.ground_roi is None:
+            kept = mask.ravel().astype(bool)
+            pair = prev_pts[kept], curr_pts[kept]
+        else:
+            pair = self._ground_points(self._prev_gray, gray)
+        points = np.empty((0, 3))
+        if len(pair[0]):
+            points = triangulate(*pair, rotation, translation, self._camera_matrix)
         distance = ground_distance(points, self.cfg.ground_normal)
         if distance is None:
             self.ground_scale_failures += 1
@@ -162,7 +187,7 @@ class BaselineVisualOdometry:
                         # FR_015 notu: t BIRIM uzunluktadir (monokuler olcek belirsizligi, yukarida belgelendi)
                         # recoverPose x2 = R x1 + t verir; ikinci kameranin birinci
                         # kamera eksenlerindeki konumu bu yuzden -R^T t'dir.
-                        step = self._metric_step(prev_pts, curr_pts, _mask_pose, R, t)
+                        step = self._metric_step(prev_pts, curr_pts, _mask_pose, R, t, gray_image)
                         self._unscaled_position = self._unscaled_position - step * (self._global_R @ (R.T @ t.flatten()))
                         self._global_R = self._global_R @ R.T
                         self.last_inlier_ratio = inliers / len(prev_pts)

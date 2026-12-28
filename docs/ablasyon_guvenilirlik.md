@@ -57,6 +57,16 @@ göstermedi. Gruplamanın yararı şimdilik yalnızca sentetik deneyde gösteril
 (`docs/konformal_dogrulama.md`). Sınamak için calib'de grup başına en az 9 dizi gerekir. Sayılar:
 [konformal_gercek.md](konformal_gercek.md).
 
+## AB-16: Ölçek kurtarma ne kadar işe yarıyor?
+
+| Kol | KITTI örneğinde kesinti hatası |
+|---|---|
+| A: taban, ölçek yok | 15,14 m |
+| B: bilinen yükseklikten ölçek | **1,70 m** |
+| C: IMU tümleştirme | koşulmadı, IMU verisi yok |
+
+Tek araç dizisi, 151 kare; ayrıntı ve sağlamlık kontrolü: [odometri_v2.md](odometri_v2.md).
+
 ## AB-15: Kanıt vektörü bilgi taşıyor mu? (kısmi)
 
 **Bu veride ek bilgi gösterilemedi.** Tek tek fotoğrafta 13 göstergeden yalnızca üçü ölçülebilir: netlik,
