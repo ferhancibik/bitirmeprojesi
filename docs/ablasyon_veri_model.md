@@ -27,7 +27,7 @@ tespitleri atıldı; bu seçim COCO kolunun **lehinedir**. Komut: `scripts/ablat
 
 **İddia doğrulandı:** VisDrone eğitimi 640 pikselde sonucu 3,4 katına çıkarır. Farkın bir kısmı nesnelerin
 küçüklüğündendir: büyük girdiyle COCO modeli de iki katına çıkar, ama ince ayarlı modele yetişemez.
-v2 ayrıca 400 kadar sentetik UAP/UAİ görüntüsü gördü; bunun Taşıt/İnsan'a etkisi ölçülmedi.
+v2 ayrıca 800 sentetik UAP/UAİ görüntüsü gördü; bunun Taşıt/İnsan'a etkisi ölçülmedi.
 
 ## AB-3: Neden nano?
 
