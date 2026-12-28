@@ -36,3 +36,5 @@ runs/**/weights/
 
 # deney ham kayitlari
 runs/**/*.npz
+runs/ablation/ab6_unutma/*.txt
+runs/ablation/ab6_unutma/*.yaml
