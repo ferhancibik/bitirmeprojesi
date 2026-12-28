@@ -1,0 +1,162 @@
+[
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "640",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 27.3,
+  "ms_p90": 30.0,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "960",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 29.0,
+  "ms_p90": 30.9,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "640:2x2",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 133.9,
+  "ms_p90": 143.3,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "1600",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 33.0,
+  "ms_p90": 34.4,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "640",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 27.5,
+  "ms_p90": 29.2,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "960",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 28.3,
+  "ms_p90": 30.8,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "640:2x2",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 135.7,
+  "ms_p90": 141.6,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "1600",
+  "aygit": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "goruntu": 30,
+  "ms_medyan": 50.0,
+  "ms_p90": 53.4,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "640",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 74.7,
+  "ms_p90": 82.5,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "960",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 120.0,
+  "ms_p90": 131.2,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "640:2x2",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 350.7,
+  "ms_p90": 384.5,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "ayar": "1600",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 277.9,
+  "ms_p90": 313.2,
+  "MB": 5.5,
+  "parametre": 2605612
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "640",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 129.3,
+  "ms_p90": 159.9,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "960",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 249.1,
+  "ms_p90": 277.6,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "640:2x2",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 662.3,
+  "ms_p90": 728.9,
+  "MB": 19.2,
+  "parametre": 9429340
+ },
+ {
+  "model": "yolo11s_visdrone.pt",
+  "ayar": "1600",
+  "aygit": "CPU, 8 is parcacigi",
+  "goruntu": 15,
+  "ms_medyan": 644.6,
+  "ms_p90": 676.0,
+  "MB": 19.2,
+  "parametre": 9429340
+ }
+]

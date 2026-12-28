@@ -50,7 +50,7 @@ def predict(model, image, config, device, nms_iou, max_det) -> torch.Tensor:
         x1, y1, x2, y2 = window
         found = model.predict(
             image[y1:y2, x1:x2], imgsz=imgsz, conf=MIN_CONF, iou=0.7, max_det=max_det, device=device, verbose=False
-        )[0].boxes.data.cpu()
+        )[0].boxes.data.cpu().clone()
         found[:, [0, 2]] += x1
         found[:, [1, 3]] += y1
         parts.append(found[~torch.from_numpy(cut_by_tile(found[:, :4].numpy(), window, width, height))])
