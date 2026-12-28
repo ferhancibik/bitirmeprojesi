@@ -1,16 +1,16 @@
 # Veri ve model ablasyonları (A8)
 
-**Durum: 7 deneyin 1'i tam, 3'ü kısmen koşuldu.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
-yalnız AB-7 sentetik testtedir. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
+**Durum: 7 deneyin 3'ü tam (AB-1, AB-4, AB-6), 2'si kısmen koşuldu; AB-2 ve AB-7 eğitimde.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
+yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
 
 | Deney | Soru | Sonuç | Durum |
 |---|---|---|---|
 | AB-1 | Neden VisDrone? | COCO modeli 0,136, VisDrone modeli 0,465 mAP50 | Tamam |
-| AB-2 | Neden YOLO11? | | YOLOv8n ağırlığı indirilmeli |
+| AB-2 | Neden YOLO11? | | Eğitiliyor |
 | AB-3 | Neden nano? | s, 0,03–0,04 daha doğru, işlemcide 1,7–2,3 kat yavaş | Kısmi: m yok |
-| AB-4 | Neden bu çözünürlük? | 640 → 1600, İnsan'ı 0,207'den 0,371'e çıkarır | Kısmi: yalnız çıkarım boyutu |
+| AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
 | AB-5 | Ek veri işe yarıyor mu? | | TinyPerson ve HERIDAL indirilmeli |
-| AB-6 | freeze + replay unutmayı önlüyor mu? | | Temel model eğitiliyor |
+| AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
 | AB-7 | Sentetik çeşitlilik işe yarıyor mu? | Yeni testte UAP 0,36 → 0,89 | Kısmi: tek değişken değil |
 
 ## AB-1: Neden VisDrone?
@@ -46,12 +46,39 @@ YOLO11n v2 (640 pikselde eğitildi), yalnızca **çıkarım** boyutu değişti:
 
 | Boyut | Taşıt | İnsan | İşlemci süresi |
 |---|---|---|---|
+| 512 | 0,659 | 0,156 | 47 ms* |
 | 640 | 0,723 | 0,207 | 75 ms |
 | 960 | 0,796 | 0,309 | 120 ms |
 | 1600 | 0,816 | 0,371 | 278 ms |
 
-İnsan sınıfı %79, Taşıt %13 kazanır; küçük nesne çözünürlüğe daha duyarlıdır. Plandaki 512 ölçülmedi.
+İnsan sınıfı %79, Taşıt %13 kazanır; küçük nesne çözünürlüğe daha duyarlıdır
+(yüzdeler 640 → 1600 içindir). 512'ye inmek İnsan'da dörtte bir kayıp demektir.
+\* 512'nin süresi eğitim sürerken, ayrı oturumda ölçüldü; öbür sürelerle kabaca karşılaştırılabilir.
 Eğitim boyutunun etkisi ayrı değişkendir: [insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md).
+
+## AB-6: freeze + replay unutmayı önlüyor mu?
+
+Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 görüntüyle 20 tur ince ayar gördü
+(640 piksel, SGD, tohum 42) ve son turuyla ölçüldü. Komut: `scripts/ablation_forgetting.py`.
+
+| Kol | freeze | replay | VisDrone testi | Taşıt | İnsan | UAP* | UAİ* |
+|---|---|---|---|---|---|---|---|
+| Taban | | | 0,450 | 0,702 | 0,198 | 0 | 0 |
+| A | yok | yok | 0,444 | 0,696 | 0,191 | **0,711** | **0,868** |
+| B | 10 | yok | 0,446 | 0,700 | 0,192 | 0,585 | 0,753 |
+| C | yok | var | 0,444 | 0,697 | 0,190 | 0,572 | 0,738 |
+| D (mevcut tasarım) | 10 | var | 0,446 | 0,700 | 0,192 | 0,395 | 0,574 |
+
+\* mAP50, yalnız sentetik test (v3).
+
+- **"Replay'siz Taşıt/İnsan çöker" beklentisi doğrulanmadı.** Korumasız A kolunda kayıp 0,006'dır. Dondurma
+  bunu en çok 0,003 azaltır; tek tohumla bu fark gürültüden ayrılamaz.
+- **Mevcut tasarım (D) yeni sınıfları en kötü öğrenen koldur.** Bunun bir kısmı veri miktarındandır:
+  toplam sabit tutulduğu için replay kolları 2.000 yerine 1.000 sentetik görüntü gördü.
+- **Neden unutmadı:** sentetik görüntülerin arka planı VisDrone'dur ve taşıtlarla insanlar da etiketlidir.
+  A kolu eski sınıfları görmeye devam eder. Bu deney, yalnız yeni sınıfın etiketli olduğu ya da arka planı
+  farklı olan bir veride unutma olmayacağını **göstermez**.
+- **Sonuç:** arka planı tam etiketli sentetik veriyle freeze ve replay'e gerek yoktur.
 
 ## AB-7: Sentetik veri çeşitliliği
 

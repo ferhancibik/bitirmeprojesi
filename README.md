@@ -123,7 +123,7 @@ da calistirilabilir ve calistirilmalidir.
 - Y1 kanit vektoru, 13 gosterge (`docs/kanit_vektoru.md`)
 - Y2 konformal cekinme katmani: sentetik (`docs/konformal_dogrulama.md`) ve gercek veride
   olculdu (`docs/konformal_gercek.md`); ORTA/ZAYIF gruplari icin kalibrasyon verisi yetersiz
-- Is planindaki H1, H2, H4 deneyleri (`docs/hipotez_sonuclari.md`); H3 kosulmadi
+- Is planindaki H1-H4 deneyleri (`docs/hipotez_sonuclari.md`); H3 yalniz KITTI arac verisinde
 - Sizintisiz train/val/calib/test bolme (`docs/veri_bolunmesi.md`)
 - 6 tur x 5 siddet bozulma uretici (`docs/bozulma_katalogu.md`)
 

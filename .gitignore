@@ -38,3 +38,5 @@ runs/**/weights/
 runs/**/*.npz
 runs/ablation/ab6_unutma/*.txt
 runs/ablation/ab6_unutma/*.yaml
+runs/ablation/ab7_cesitlilik/*.txt
+runs/ablation/ab7_cesitlilik/*.yaml

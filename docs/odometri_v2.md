@@ -65,7 +65,8 @@ yok ve araç 5 m adıma hızlanıyor. Kesintideki ortalama hata, 3 tohum:
 
 - Araçta yükseklik sabittir. İHA'da her karede ölçülmesi gerekir ve zemin düz olmayabilir.
 - Tek dizi olduğu için güven aralığı verilmedi.
-- **Mid-Air** (İHA uçuşu, IMU) indirilmedi; AB-16'nın IMU kolu ve H3 buna bağlıdır.
+- **Mid-Air** (İHA uçuşu, IMU) indirilmedi; AB-16'nın IMU kolu ve H3'ün İHA
+  uçuşundaki sınaması buna bağlıdır. H3 araç verisinde ölçüldü: [hipotez_sonuclari.md](hipotez_sonuclari.md).
 - ORB-SLAM3 WSL2'de denenmedi.
 
 ## Yeniden üretim

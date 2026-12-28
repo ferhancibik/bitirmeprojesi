@@ -114,10 +114,10 @@
 
 | Seçim | Neden bu | Karar tipi |
 |---|---|---|
-| **imgsz 640** (temel model) | Küçük nesne için çözünürlük kritik; YOLO'nun en ince ızgarası stride 8, 640'ta ~8 px altı nesne temsil edilemiyor | 🟢 Tercih |
+| **imgsz 640** (temel model) | Küçük nesne için çözünürlük kritik; YOLO'nun en ince ızgarası stride 8, 640'ta ~8 px altı nesne temsil edilemiyor. Ölçüm: İnsan mAP50 512'de 0,156, 640'ta 0,207, 1600'de 0,371 ([AB-4](../ablasyon_veri_model.md)) | 🟢 Tercih |
 | **imgsz 512** (ince ayar) | Bellek/süre kısıtı — ⚠️ ama bu yüzden çıkarımda ölçeği **açıkça** vermek gerekiyor | 🔴 Kısıt |
-| **freeze=10** | İlk 10 katman donduruldu — yeni sınıf öğrenirken eskisini unutmasın (catastrophic forgetting) | 🟢 Tercih |
-| **Tekrar (replay) verisi** | Sentetik UAP/UAI yanına gerçek Taşıt/İnsan konuldu; aynı sebep | 🟢 Tercih |
+| **freeze=10** | İlk 10 katman donduruldu — yeni sınıf öğrenirken eskisini unutmasın (catastrophic forgetting). ⚠️ **Ölçtük, gerek çıkmadı:** korumasız kol yalnız 0,006 mAP50 kaybetti ([AB-6](../ablasyon_veri_model.md)) | 🟢 Tercih |
+| **Tekrar (replay) verisi** | Sentetik UAP/UAI yanına gerçek Taşıt/İnsan konuldu; aynı sebep. ⚠️ AB-6'da belirgin koruma sağlamadı | 🟢 Tercih |
 | **CPU / yerel** | GPU yok | 🔴 Kısıt |
 
 ---

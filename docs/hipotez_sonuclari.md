@@ -1,14 +1,15 @@
 # Hipotez sonuçları (B5)
 
 Model `yolo11n_visdrone_v3.pt`, 1600 piksel, VisDrone test-dev: calib 573 görüntü / 30 dizi, test
-1.037 görüntü / 31 dizi. Ölçütler koşudan **önce** `config/experiments/h1_h2_h4.yaml`'a yazıldı ve
-sonradan değiştirilmedi. Kararları `scripts/plot_hypotheses.py` verir (`docs/hipotez_kararlari.json`).
+1.037 görüntü / 31 dizi. H3 ayrı veridedir (KITTI). H1, H2 ve H4 ölçütleri
+koşudan **önce** `config/experiments/h1_h2_h4.yaml`'a yazıldı ve
+sonradan değiştirilmedi. H1, H2 ve H4 kararlarını `scripts/plot_hypotheses.py` verir (`docs/hipotez_kararlari.json`).
 
 | Hipotez (iş planındaki) | Karar | Sayı |
 |---|---|---|
 | **H1** Bozulma arttıkça mAP düşer, sistem daha çok çekinir | **Kısmen doğrulandı** | mAP 6/6 türde, çekinme 4/6 türde ölçütü geçti |
 | **H2** Bozulmanın türü fark eder | **Doğrulandı** | En zararlı tür en zararsızın 5,1 katı (ölçüt: 2 kat) |
-| **H3** GPS kesintisi uzadıkça konum hatası | **Koşulmadı** | Uçuş verisi gerekiyor (B4) |
+| **H3** GPS kesintisi uzadıkça konum hatası | **Araç verisinde doğrulandı**, İHA'da sınanmadı | 1 sn'de 1,5 m, 6 sn'de 17,5 m (ortanca) |
 | **H4** Kalibrasyon hedef riski tutturur | **Doğrulandı** | α = 0,10'da risk 0,073; kalibrasyonsuz 0,304 |
 
 > **Ekip kararı gerekiyor:** Sunumdaki H1–H4 bunlardan farklıdır (`docs/sunum/anlamak_icin_slayt7.md`):
@@ -50,6 +51,24 @@ kırılgandır: 3. seviye hareket bulanıklığında Taşıt mAP50 0,835'ten 0,3
 **Sınır:** "Seviye 3 sis" ile "seviye 3 bulanıklık" eşit şiddette olmak zorunda değildir. Sıralama
 `docs/bozulma_katalogu.md`'deki seviye tanımlarına bağlıdır, doğadaki genel sıralama olarak okunmamalıdır.
 
+## H3: GPS kesintisinin süresi
+
+![H3](hipotez_h3.png)
+
+KITTI örneğinde (araç, 151 kare, 10 Hz) kesinti 7 farklı karede başlatıldı. Ölçüt: tabanda
+Spearman(süre, ortanca hata) ≥ 0,9; bu koşudan önce `config/experiments/h3_kitti.yaml`'a yazıldı.
+
+| Kesinti süresi | 1 sn | 2 sn | 3 sn | 4 sn | 5 sn | 6 sn | ρ |
+|---|---|---|---|---|---|---|---|
+| Taban, ortanca hata | 1,5 m | 2,8 m | 4,0 m | 8,4 m | 13,5 m | 17,5 m | 1,00 |
+| Yükseklikten ölçek, ortanca hata | 0,6 m | 0,9 m | 1,3 m | 1,8 m | 2,2 m | 3,1 m | 1,00 |
+
+- Hata iki yöntemde de süreyle artar; bilinen yükseklik 6. saniyedeki hatayı yaklaşık altıda birine indirir.
+- **Her tek kesintide artış düzenli değildir.** 30. karede başlayan kesintide tabanın hatası 4. saniyede
+  4,4 m, 6. saniyede 2,0 m'dir: ölçek hatası yön değişince kısmen geri kapanabilir.
+- **Sınır:** tek araç dizisidir, 7 parça birbiriyle örtüşür ve bağımsız sayılmaz. Ölçüt kör değildir: aynı
+  dizide başka kesinti ortalamaları önceden görülmüştü. İHA uçuşunda H3 hâlâ açıktır (Mid-Air ya da B4).
+
 ## H4: Kalibrasyon
 
 ![H4](hipotez_h4.png)
@@ -82,5 +101,6 @@ iki kez koşuldu ve çıktı birebir aynıydı; tam koşu (99 dakika) yinelenmed
 
 ```powershell
 .venv\Scripts\python scripts/run_experiment.py --config config/experiments/h1_h2_h4.yaml --device 0
+py scripts/experiment_h3.py --config config/experiments/h3_kitti.yaml --out runs/experiments/h3_kitti/sonuc.json --plot docs/hipotez_h3.png
 py scripts/plot_hypotheses.py --results runs/experiments/h1_h2_h4/sonuc.jsonl --out-dir docs
 ```

@@ -1,0 +1,27 @@
+[
+ {
+  "model": "yolo11n_visdrone_v2.pt",
+  "veri": "data/processed/yolo/visdrone_test/dataset.yaml",
+  "goruntu": 1037,
+  "ayar": "512",
+  "nms_iou": 0.5,
+  "max_det": 1000,
+  "mAP50": 0.4079,
+  "mAP50_95": 0.2177,
+  "siniflar": {
+   "Tasit": {
+    "mAP50": 0.6594,
+    "mAP50_95": 0.3773,
+    "P": 0.7046,
+    "R": 0.631
+   },
+   "Insan": {
+    "mAP50": 0.1563,
+    "mAP50_95": 0.058,
+    "P": 0.5606,
+    "R": 0.1405
+   }
+  },
+  "ms_goruntu": 46.9
+ }
+]
