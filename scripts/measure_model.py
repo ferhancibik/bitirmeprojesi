@@ -53,6 +53,7 @@ def main() -> int:
     parser.add_argument("--val", default="data/processed/yolo/visdrone_real/dataset.yaml")
     parser.add_argument("--test", default="data/processed/yolo/visdrone_test/dataset.yaml")
     parser.add_argument("--synth", default="data/processed/yolo/synth3_test.yaml")
+    parser.add_argument("--extra", nargs="*", default=[], help="ek kumeler: ad=dataset.yaml")
     parser.add_argument("--out-json", required=True)
     args = parser.parse_args()
 
@@ -65,6 +66,7 @@ def main() -> int:
     result = {"model": args.model, "imgsz": args.imgsz, "en_buyuk_dizi": [largest, count, len(items)]}
     with tempfile.TemporaryDirectory() as tmp:
         datasets = {"val": args.val, "test": args.test, "sentetik_test": args.synth}
+        datasets.update(item.split("=", 1) for item in args.extra)
         for name, keep in (("test_en_buyuk_dizi", True), ("test_kalan_diziler", False)):
             files = [str(image_dir / i["file"]) for i in items if (i["sequence"] == largest) is keep]
             listing = Path(tmp) / f"{name}.txt"
