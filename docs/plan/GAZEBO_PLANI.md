@@ -162,3 +162,46 @@ Simülasyon **gerçek uçuş değildir.** Raporda böyle yazılacak:
 > gerçek lenste bulunan bozulma, titreşim ve haberleşme gecikmesi yoktur."*
 
 Bu cümle jürinin soracağı soruyu baştan cevaplar.
+
+---
+
+# 10. K1 ve K2 SONUÇLARI (31 Aralık 2026, akşam)
+
+## ✅ K1 — Kurulum
+
+`gz-jetty 1.0.0-2~resolute`, **gz-sim 10.8.0**, Ubuntu 26.04 (resolute).
+Resmî OSRF deposundan tek `apt install` ile geldi; kaynaktan derleme gerekmedi.
+
+## ✅ K2 — GEÇİT AŞILDI
+
+Aşağı bakan kamera 640×480 görüntü üretti ve diske yazdı. Örnek kare:
+`sim/k2_kareler/asagi_kamera_0.png` — zemin, kutu ve gölgesi doğru görünüyor.
+
+### Kare üretim hızı
+
+| Çizim yolu | Hız | Karar |
+|---|---|---|
+| **Yazılımsal (`kms_swrast`)** | **24,6 kare/sn** | ✅ kullanılacak |
+| `GALLIUM_DRIVER=d3d12` | 4,4 kare/sn | ❌ 5,5 kat yavaş |
+
+> Beklentinin tersi çıktı: `/dev/dxg` olmasına rağmen donanım yolu yazılımsaldan
+> **yavaş.** Ölçtüm, yazılımsal çizimde kaldım. K4'ün ihtiyacı 3 senaryo × ~500 kare
+> = 1.500 kare; bu hızda yaklaşık **1 dakika.** Darboğaz değil.
+
+### Yol boyunca çıkan üç tuzak
+
+| Tuzak | Belirti | Çözüm |
+|---|---|---|
+| **Abone olmadan çizim yok** | `--iterations` ile koşuda 0 PNG, log temiz | Kamera konusuna abone olunca kareler akmaya başladı. `<always_on>1</always_on>` tek başına yetmiyor. |
+| **`::` içeren dosya adları** | `/mnt/c`'ye kopyalanan kareler okunamadı | Sensörün kapsamlı adı dosya adına giriyor; Windows `:` kabul etmediği için `U+F03A`'ya dönüşüyor. Kareler `/tmp`'de üretilip kopyalarken yeniden adlandırılacak. |
+| **CRLF satır sonları** | `set: pipefail: invalid option name` | Betikler LF ile yazılıyor; `.gitattributes`'a `*.sh text eol=lf` eklendi. |
+
+### Hâlâ açık
+
+`libEGL warning: egl: failed to create dri2 screen` uyarısı sürüyor ama zararsız —
+çizim yazılımsal yoldan tamamlanıyor. Performans yettiği için kovalanmadı.
+
+## Sıradaki: K3
+
+Dokulu zemin hazır (`scripts/make_sim_ground.py`, 4096×4096, **5.000 izlenebilir köşe**,
+gerçek VisDrone karelerinden). Sırada aşağı bakan kameralı gövde ve yörünge betiği var.

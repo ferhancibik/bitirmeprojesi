@@ -1,0 +1,86 @@
+<?xml version="1.0" ?>
+<!-- K2 geciti: WSL'de Gazebo kamerasi gercekten goruntu uretebiliyor mu?
+     Basari olcutu: /tmp/gz_kamera_sinamasi altinda en az bir PNG olusmasi.
+     Calistirma: gz sim (kurulum sonrasi betikten) sim/worlds/kamera_sinamasi.sdf -->
+<sdf version="1.10">
+  <world name="kamera_sinamasi">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="gunes">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+
+    <!-- Yer: kameranin bakacagi desenli bir zemin -->
+    <model name="zemin">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <material>
+            <ambient>0.3 0.35 0.3 1</ambient>
+            <diffuse>0.4 0.5 0.4 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Kamerasiz goruntude her kare ayni cikar; bu yuzden renkli bir hedef koyuyoruz -->
+    <model name="hedef_kutu">
+      <static>true</static>
+      <pose>0 0 0.5 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 2 1</size></box></geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.9 0.25 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Asagi bakan kamera: 10 m yukseklikte, pitch -90 derece -->
+    <model name="kamera_direk">
+      <static>true</static>
+      <pose>0 0 10 0 1.5708 0</pose>
+      <link name="link">
+        <sensor name="asagi_kamera" type="camera">
+          <pose>0 0 0 0 0 0</pose>
+          <always_on>1</always_on>
+          <update_rate>10</update_rate>
+          <topic>asagi_kamera</topic>
+          <camera>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>200</far></clip>
+            <!-- ASIL SINAMA: kareler diske yaziliyor mu -->
+            <save enabled="true">
+              <path>/tmp/gz_kamera_sinamasi</path>
+            </save>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>
