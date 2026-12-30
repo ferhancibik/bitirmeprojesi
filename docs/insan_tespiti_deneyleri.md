@@ -59,5 +59,6 @@ RTX 3050'de 1600'de 24 ms. Gerçek zamanlı kullanım GPU ister.
 
 ## Denenmeyenler
 
-TinyPerson, HERIDAL ve SeaDronesSee indirilmedi (lisansları önce incelenmeli). P2 başlığı ve
+HERIDAL indirilip hazırlandı ama eğitimde henüz kullanılmadı ([AB-5](ablasyon_veri_model.md)). TinyPerson ve
+SeaDronesSee indirilmedi (lisansları önce incelenmeli). P2 başlığı ve
 copy-paste artırma denenmedi. En küçük yayalar için sıradaki en mantıklı adım P2 başlığıdır.

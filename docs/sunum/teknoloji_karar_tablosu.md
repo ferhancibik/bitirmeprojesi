@@ -24,7 +24,7 @@
 |---|---|---|---|---|
 | **YOLO (tek aşamalı)** | Gerçek zamanlı çalışması şart — İHA üzerinde kare kare karar üretiliyor | Faster R-CNN (iki aşamalı) | Daha doğru ama çok yavaş; bölge önerisi + sınıflandırma iki geçiş demek | 🟢 Tercih |
 | | | DETR / RT-DETR | Transformer tabanlı, çok veri ve uzun eğitim istiyor; küçük nesnede YOLO kadar olgun değil | 🟢 Tercih |
-| **YOLO11** | Ultralytics'in o an **resmî ve bakımı yapılan** sürümü; belgelenmiş, tekrarlanabilir | YOLOv8 | Daha eski; YOLO11 aynı boyutta daha iyi mAP veriyor | 🟢 Tercih |
+| **YOLO11** | Ultralytics'in o an **resmî ve bakımı yapılan** sürümü; belgelenmiş, tekrarlanabilir | YOLOv8 | Daha eski. ⚠️ **Doğruluk gerekçe değil:** aynı eğitimde test mAP50 0,449, YOLO11n 0,452 ([AB-2](../ablasyon_veri_model.md)) | 🟢 Tercih |
 | | | YOLOv10 | Araştırma kodu olarak çıktı, ultralytics entegrasyonu YOLO11 kadar oturmuş değil | 🟢 Tercih |
 | | | YOLOv12+ | Proje başladığında henüz yoktu / olgunlaşmamıştı | 🟡 Zamanlama |
 | **nano (n)** | CPU'da çalışabilmesi gerekiyordu; yerel cihazda GPU yok. Taban çizgisi kurmak için yeterli | s / m / l / x | Daha doğru ama CPU'da kare hızı kabul edilemez; bu makinede eğitim süresi de katlanır | 🔴 **Kısıt** |

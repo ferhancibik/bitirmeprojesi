@@ -35,9 +35,25 @@ doğrulama kümesinde türlere göre yakalama oranı (güven 0,25):
 | Bisiklet | 1.287 | 0,251 | 10,0 piksel |
 
 Eski ağırlık bu bilgisayarda olmadığı için iki model aynı etiketlerle ölçülemedi. Bu yüzden
-**"yeni model daha iyi" ya da "daha kötü" denemez.** Plandaki "Taşıt mAP'ı yükselir" beklentisi
-doğrulanmadı. Eski dosya bulunursa `scripts/measure_model.py --model models/eski/yolov10n.pt`
+**bu iki sütundan "yeni model daha iyi" ya da "daha kötü" denemez.** Etiketin etkisi aşağıda ayrıca
+ölçüldü. Eski dosya bulunursa `scripts/measure_model.py --model models/eski/yolov10n.pt`
 kesin cevabı verir.
+
+## Etiket düzeltmesinin etkisi: denetimli yineleme (30 Aralık 2026)
+
+Eski ağırlık elde olmadığı için aynı model iki etiketle yeniden eğitildi: YOLO11n, 50 tur, 640 piksel, toplu
+iş 8, tohum 42. Eski kural `scripts/make_old_label_dataset.py` ile kuruldu (train 295.020, val 31.009 kutu).
+İkisi de **düzeltilmiş** etiketlerle ölçüldü. Ham sonuç: `runs/ablation/a1_etiket/`, `runs/ablation/ab2_surum/yolo11n.json`.
+
+| Test mAP50 | Eski etiketle | Düzeltilmiş etiketle | Fark |
+|---|---|---|---|
+| Taşıt | 0,650 | 0,705 | **+0,055** |
+| İnsan | 0,218 | 0,198 | −0,019 |
+| Ortalama | 0,434 | 0,452 | +0,018 |
+
+**"Taşıt mAP'ı yükselir" beklentisi böylece doğrulandı.** Kazanç, `9999938` dışındaki 30
+dizidedir (0,546 → 0,643); o büyük dizide fark yoktur. İnsan'daki küçük düşüşün nedeni sınanmadı.
+Tek tohumdur.
 
 ## Test kümesi (rapora yazılacak sonuç)
 

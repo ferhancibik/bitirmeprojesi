@@ -1,17 +1,17 @@
 # Veri ve model ablasyonları (A8)
 
-**Durum: 7 deneyin 3'ü tam (AB-1, AB-4, AB-6), 2'si kısmen koşuldu; AB-2 ve AB-7 eğitimde.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
+**Durum (30 Aralık 2026): 7 deneyin 3'ü tam (AB-1, AB-4, AB-6), 3'ü kısmi (AB-2, AB-3, AB-7). AB-5'in verisi hazır, eğitimi yapılmadı.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
 yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
 
 | Deney | Soru | Sonuç | Durum |
 |---|---|---|---|
 | AB-1 | Neden VisDrone? | COCO modeli 0,136, VisDrone modeli 0,465 mAP50 | Tamam |
-| AB-2 | Neden YOLO11? | | Eğitiliyor |
+| AB-2 | Neden YOLO11? | YOLO11n 0,452, YOLOv8n 0,449: ayırt edilemiyor | Kısmi: s aynı ayarla eğitilmedi |
 | AB-3 | Neden nano? | s, 0,03–0,04 daha doğru, işlemcide 1,7–2,3 kat yavaş | Kısmi: m yok |
 | AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
-| AB-5 | Ek veri işe yarıyor mu? | | TinyPerson ve HERIDAL indirilmeli |
+| AB-5 | Ek veri işe yarıyor mu? | HERIDAL testinin 75/101 görüntüsü eğitiminde de var | Veri hazır, eğitim yok; TinyPerson indirilmedi |
 | AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
-| AB-7 | Sentetik çeşitlilik işe yarıyor mu? | Yeni testte UAP 0,36 → 0,89 | Kısmi: tek değişken değil |
+| AB-7 | Sentetik çeşitlilik işe yarıyor mu? | Tek değişkenli ilk tohumda v3 testinde UAP 0,35 → 0,51 | Kısmi: 6 eğitimin 3'ü bitti |
 
 ## AB-1: Neden VisDrone?
 
@@ -28,6 +28,19 @@ tespitleri atıldı; bu seçim COCO kolunun **lehinedir**. Komut: `scripts/ablat
 **İddia doğrulandı:** VisDrone eğitimi 640 pikselde sonucu 3,4 katına çıkarır. Farkın bir kısmı nesnelerin
 küçüklüğündendir: büyük girdiyle COCO modeli de iki katına çıkar, ama ince ayarlı modele yetişemez.
 v2 ayrıca 800 sentetik UAP/UAİ görüntüsü gördü; bunun Taşıt/İnsan'a etkisi ölçülmedi.
+
+## AB-2: Neden YOLO11?
+
+Aynı veri (`visdrone_real`), 50 tur, 640 piksel, toplu iş 8, tohum 42. Ham sonuç: `runs/ablation/ab2_surum/`.
+
+| Model | Test mAP50 | Test mAP50-95 | Taşıt | İnsan | Val mAP50 |
+|---|---|---|---|---|---|
+| YOLOv8n | 0,449 | 0,245 | 0,703 | 0,195 | 0,525 |
+| YOLO11n | 0,452 | 0,246 | 0,705 | 0,198 | 0,524 |
+
+**"YOLO11 daha doğru" iddiası doğrulanmadı.** Fark 0,003'tür ve val'de yön değiştirir. YOLO11 seçimi bakım
+ve güncellik gerekçesiyle savunulmalıdır, doğrulukla değil. YOLOv8n eğitimi iki kez durdurulup kaldığı
+yerden sürdürüldü. Planın üçüncü kolu (YOLO11s, aynı ayar) eğitilmedi.
 
 ## AB-3: Neden nano?
 
@@ -56,6 +69,19 @@ YOLO11n v2 (640 pikselde eğitildi), yalnızca **çıkarım** boyutu değişti:
 \* 512'nin süresi eğitim sürerken, ayrı oturumda ölçüldü; öbür sürelerle kabaca karşılaştırılabilir.
 Eğitim boyutunun etkisi ayrı değişkendir: [insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md).
 
+## AB-5: Ek veri işe yarıyor mu? (eğitim yapılmadı)
+
+HERIDAL (Zenodo 5662351, CC BY 3.0) indirildi, MD5 özeti doğrulandı. `scripts/prepare_heridal.py`
+görüntüleri 3×3 parçaya böler ve yalnız İnsan sınıfını yazar.
+
+**Bu sürümde eğitim ile test ayrık değildir:** 101 test görüntüsünün 75'inin eğitimde neredeyse aynısı
+vardır (65'i bayt bayt aynı). Test korundu, benzeyen 168 eğitim görüntüsü atıldı.
+
+| Bölüm | Görüntü | Parça | İnsan kutusu |
+|---|---|---|---|
+| train (ayıklanmış) | 1.378 | 2.865 | 2.522 |
+| test | 101 | 909 | 337 |
+
 ## AB-6: freeze + replay unutmayı önlüyor mu?
 
 Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 görüntüyle 20 tur ince ayar gördü
@@ -82,7 +108,19 @@ Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 gör�
 
 ## AB-7: Sentetik veri çeşitliliği
 
-Daha gerçekçi sentetik testte (v3) UAP/UAİ mAP50: eski veriyle eğitilen model 0,36 / 0,38, yeni veriyle
+**Tek değişkenli deney (yarım).** Taban `ab_visdrone_n50`, iki kolda da 800 görüntü ve 20 tur; yalnız sentetik
+üreteç farklıdır. Planlanan 3 tohumdan yalnız 42 iki kolda da bitti; hücreler UAP / UAİ mAP50'dir.
+
+| Eğitim verisi | Tohum | v2 testi | v3 testi |
+|---|---|---|---|
+| v2 (düz yapıştırma) | 42 | 0,947 / 0,978 | 0,352 / 0,416 |
+| v2 (düz yapıştırma) | 43 | 0,950 / 0,979 | 0,353 / 0,414 |
+| v3 (çeşitli) | 42 | 0,548 / 0,543 | **0,508 / 0,740** |
+
+Çeşitli veri zor testte daha iyi, kendi üretecine ait olmayan kolay testte daha kötüdür: her model kendi
+üretecinin görüntüsünde güçlüdür. Kalan üç eğitim bitmeden kesin sonuç yazılmamalıdır.
+
+**Önceki gözlem.** Daha gerçekçi sentetik testte (v3) UAP/UAİ mAP50: eski veriyle eğitilen model 0,36 / 0,38, yeni veriyle
 eğitilen 0,89 / 0,96. **Bu tek değişkenli bir deney değildir:** iki modelin eğitim boyutu, tur sayısı ve
 çıkarım boyutu da farklıdır. Sonuç sentetiktir, saha başarısı sayılmaz.
 Ayrıntı: [uap_uai_veri_karti.md](uap_uai_veri_karti.md).

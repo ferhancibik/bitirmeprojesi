@@ -54,13 +54,24 @@ Sayılar diskteki etiket dosyalarından sayıldı. Hukukî görüş değildir.
 İşaretler düz bir çizimin yapıştırılmasıdır: gölge, kumaş dokusu ve örtülme yoktur. Eğitim ve test
 aynı üreteçten çıkar. Sonuçları gerçek başarı olarak sunulamaz.
 
+### HERIDAL (yalnız AB-5 deneyi için)
+
+| Alan | Değer |
+|---|---|
+| Kaynak | Zenodo 5662351, "HERIDAL dataset in keras-retinanet PASCAL VOC format" |
+| Lisans | CC BY 3.0 (Zenodo kaydından) |
+| Kullanım | hazırlandı, henüz hiçbir modelin eğitiminde kullanılmadı |
+| Görüntü | listelerde 1.546 eğitim+doğrulama, 101 test (4000×3000) |
+| Sınıf eşlemesi | `person` → İnsan; taşıtlar etiketli değildir |
+| Bilinen sorun | Test görüntülerinin 75'i eğitimde de var; 168 eğitim görüntüsü bu yüzden atıldı |
+
 ### KITTI Odometry örneği
 
 | Alan | Değer |
 |---|---|
 | Kaynak | KITTI sequence 00'ın ilk 151 karesi, github.com/Transportation-Inspection/visual_odometry üzerinden |
 | Lisans | KITTI verisi: CC BY-NC-SA 3.0. Aracı deponun MIT lisansı veriyi kapsamaz |
-| Kullanım | eski odometri ölçümü (0,70 m / 16,66 m); bu bilgisayarda yok |
+| Kullanım | odometri ölçümleri (B6, H3) |
 | Bilinen yanlılık | Yerdeki otomobil kamerası, İHA değil |
 
 ### COCO (dolaylı)
@@ -71,7 +82,7 @@ Ağırlık dosyası Ultralytics'in AGPL-3.0 lisansı altındadır.
 
 ### Kullanılmayanlar
 
-TinyPerson, HERIDAL, SeaDronesSee, UAVDT ve Mid-Air indirilmedi. İndirilmeden önce lisansları
+TinyPerson, SeaDronesSee, UAVDT ve Mid-Air indirilmedi. İndirilmeden önce lisansları
 kaynağından okunup buraya eklenmelidir.
 
 ## Yazılım lisansları

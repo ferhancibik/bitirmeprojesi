@@ -21,7 +21,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    BaseDocTemplate, Frame, HRFlowable, KeepTogether, PageBreak, PageTemplate,
+    BaseDocTemplate, Frame, HRFlowable, Image, KeepTogether, PageBreak, PageTemplate,
     Paragraph, Preformatted, Spacer, Table, TableStyle,
 )
 
@@ -108,7 +108,7 @@ def _stiller() -> dict[str, ParagraphStyle]:
         "p": ParagraphStyle("p", t, fontSize=9.6, leading=14.2, alignment=TA_LEFT,
                             spaceAfter=5, **ortak),
         "li": ParagraphStyle("li", t, fontSize=9.6, leading=14.2, leftIndent=12,
-                             bulletIndent=3, spaceAfter=2.5, **ortak),
+                             bulletIndent=3, spaceAfter=2.5, bulletFontName="Ana", **ortak),
         "quote": ParagraphStyle("quote", t, fontSize=9.4, leading=14,
                                 leftIndent=11, rightIndent=6,
                                 spaceBefore=5, spaceAfter=6,
@@ -127,7 +127,7 @@ def _stiller() -> dict[str, ParagraphStyle]:
         "kapakb": ParagraphStyle("kapakb", t, fontName="Ana-B", fontSize=25,
                                  leading=31, textColor=colors.HexColor("#14365c"),
                                  spaceAfter=10),
-        "kapakalt": ParagraphStyle("kapakalt", t, fontSize=12.5, leading=18,
+        "kapakalt": ParagraphStyle("kapakalt", t, fontName="Ana", fontSize=12.5, leading=18,
                                    textColor=colors.HexColor("#4a5a6a")),
     }
 
@@ -145,14 +145,12 @@ def _tablo(satirlar: list[str], st: dict, genislik: float):
     veri = [[Paragraph(_satir_ici(c), st["hucreb"]) for c in basliklar]]
     veri += [[Paragraph(_satir_ici(c), st["hucre"]) for c in r] for r in govde]
 
-    # ilk sutun biraz genis, kalanlar esit
-    if n == 1:
-        w = [genislik]
-    else:
-        ilk = genislik * min(0.40, max(0.22, 1.6 / n))
-        w = [ilk] + [(genislik - ilk) / (n - 1)] * (n - 1)
+    # sutun genisligi en uzun hucreye gore, asiri uclar kirpilarak
+    uzun = [min(38, max(7, max(len(re.sub(r"[*`]", "", r[k])) for r in [basliklar] + govde)))
+            for k in range(n)]
+    w = [genislik * u / sum(uzun) for u in uzun]
 
-    t = Table(veri, colWidths=w, repeatRows=1, hAlign="LEFT")
+    t = Table(veri, colWidths=w, repeatRows=1, hAlign="LEFT", spaceBefore=3)
     stil = [
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -162,6 +160,8 @@ def _tablo(satirlar: list[str], st: dict, genislik: float):
         ("TOPPADDING", (0, 0), (-1, -1), 3.5),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
     ]
+    if len(veri) <= 10:  # kisa tablo sayfa ortasinda bolunmesin
+        stil.append(("NOSPLIT", (0, 0), (-1, -1)))
     for i in range(1, len(veri)):
         if i % 2 == 0:
             stil.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#f5f8fb")))
@@ -186,8 +186,8 @@ def olustur(md_yolu: Path, pdf_yolu: Path, baslik: str, altbaslik: str) -> None:
                         color=colors.HexColor("#1f4e79"), spaceAfter=11),
              Paragraph(_temizle(_kacis(altbaslik)), st["kapakalt"]),
              Spacer(1, 16 * mm),
-             Paragraph('<font color="#666666">Hava Araci Goruntulerinden Cok Gorevli '
-                       'Algilama ve Konum Kestirimi</font>', st["p"]),
+             Paragraph('<font color="#666666">Hava Aracı Görüntülerinden Çok Görevli '
+                       'Algılama ve Konum Kestirimi</font>', st["p"]),
              Paragraph('<link href="https://github.com/ferhancibik/bitirmeprojesi" '
                        'color="#1f4e79">github.com/ferhancibik/bitirmeprojesi</link>',
                        st["p"]),
@@ -223,7 +223,17 @@ def olustur(md_yolu: Path, pdf_yolu: Path, baslik: str, altbaslik: str) -> None:
                 blok.append(ham[i])
                 i += 1
             if len(blok) >= 2:
-                akis += [Spacer(1, 3), _tablo(blok, st, icerik_g), Spacer(1, 7)]
+                akis += [_tablo(blok, st, icerik_g - 12), Spacer(1, 7)]
+            continue
+
+        # gorsel (yol, md dosyasina goredir)
+        m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", s)
+        if m:
+            gorsel = Image(str(md_yolu.parent / m.group(2)))
+            oran = min(icerik_g / gorsel.drawWidth, 95 * mm / gorsel.drawHeight)
+            gorsel.drawWidth, gorsel.drawHeight = gorsel.drawWidth * oran, gorsel.drawHeight * oran
+            akis.append(KeepTogether([gorsel, Paragraph(_satir_ici(m.group(1)), st["p"])]))
+            i += 1
             continue
 
         # yatay cizgi
@@ -239,11 +249,13 @@ def olustur(md_yolu: Path, pdf_yolu: Path, baslik: str, altbaslik: str) -> None:
         if m:
             dzy = min(len(m.group(1)), 4)
             p = Paragraph(_satir_ici(m.group(2)), st[f"h{dzy}"])
-            akis.append(p if dzy > 1 else KeepTogether([p]))
+            p.keepWithNext = True  # baslik sayfa sonunda yalniz kalmasin
+            akis.append(p)
             if dzy == 1:
-                akis.append(HRFlowable(width="100%", thickness=1.1,
-                                       color=colors.HexColor("#1f4e79"),
-                                       spaceAfter=7))
+                cizgi = HRFlowable(width="100%", thickness=1.1,
+                                   color=colors.HexColor("#1f4e79"), spaceAfter=7)
+                cizgi.keepWithNext = True
+                akis.append(cizgi)
             i += 1
             continue
 
@@ -261,6 +273,9 @@ def olustur(md_yolu: Path, pdf_yolu: Path, baslik: str, altbaslik: str) -> None:
         m = re.match(r"^([-*+]|\d+\.)\s+(.*)$", s)
         if m:
             govde = m.group(2)
+            while i + 1 < n and re.match(r"^\s{2,}[^\s\-*+|>#]", ham[i + 1]):  # devam satiri
+                i += 1
+                govde += " " + ham[i].strip()
             im = re.match(r"^\[([ xX])\]\s*(.*)$", govde)
             if im:
                 isaret = "\u25a0" if im.group(1).lower() == "x" else "\u25a1"
