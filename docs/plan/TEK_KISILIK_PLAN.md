@@ -128,10 +128,10 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 
 | # | İş | Makine | Değeri |
 |---|---|---|---|
-| M1 | AB-7 kalan 3 eğitim | 30 dk | sentetik çeşitlilik gerekçesi |
-| M2 | AB-2 / AB-3: **YOLO11s** | ~1,5 saat | "neden nano?" cevabı |
+| M1 | AB-7 kalan 3 eğitim | ⛔ engelli | temel ağırlık ve sentetik kümeler bu kopyada yok; 30 dk tahmini geçersiz, önce ~1,5 saatlik temel eğitim gerekiyor |
+| M2 | AB-2 / AB-3: **YOLO11s** | ✅ bitti (1,9 saat) | test mAP50 0,511; n ile fark 0,060 → [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 | M3 | **AB-5 HERIDAL** eğitimi | ~1,5 saat + indirme | alan kayması gerekçesi |
-| M4 | AB-3: **YOLO11m** | ~4 saat | model matrisini tamamlar |
+| M4 | AB-3: **YOLO11m** | 🔄 koşuyor | 4,94 GB'a sığdı (`--batch 8` bozulmadı), 80 °C, ~4 saat |
 | M5 | İnsan sınıfı için ek ince ayar denemesi | ~2 saat | 0,398'i yükseltme şansı |
 
 **Toplam ~10 saat makine, 2 gece.** İnsan saati: başlat ve bak, ~1 saat.
@@ -220,7 +220,7 @@ py -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.c
 |---|---|---|
 | 33 commit tek bilgisayarda, yedeksiz | **yüksek** | **Z1, bugün** |
 | CUDA kurulumu `torch`'u bozar | düşük | Sürüm numaraları sabit; bozulursa `+cpu`'ya dönülür |
-| 6 GB bellek YOLO11m'e yetmez | orta | `--batch 4` ve 640 px; yetmezse M4 bırakılır |
+| 6 GB bellek YOLO11m'e yetmez | ✅ gerçekleşmedi | m 640 pikselde ve `--batch 8` ile 4,94 GB kullandı; tarif bozulmadan sığdı |
 | Rapor deneyler bitmeden yazılamaz | **kesin** | Z5–Z8 ilk 4 güne alındı, sen 7. günde başlarsın |
 | Gerçek UAP/UAİ çekimi atlanır | orta | D2 sadece 2 saat — **atlama** |
 | Tek kişiyiz, hastalanırsın | orta | Kademe 1 bitince proje zaten savunulabilir |
