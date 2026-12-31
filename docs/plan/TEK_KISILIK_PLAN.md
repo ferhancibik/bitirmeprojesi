@@ -111,7 +111,7 @@ Artık ekip üç kişi değil; **sen, ben ve makine.**
 | D4 | **Etiketli video** — 1 dk çek, 100 kare elle etiketle | **sen** | 3 saat | — |
 | D5 | ✅ Takip nicel ölçümü (MOTA / IDF1) | ben | bitti | [takip_olcumu.md](../takip_olcumu.md) — kutu gürültüsü tespit kaybından beter |
 | D6 | **FR_021 inceleme arayüzü** | ✅ bitti | — | [inceleme_arayuzu.md](../inceleme_arayuzu.md) |
-| D7 | CI'ya ruff + mypy | ben | 1 saat | — |
+| D7 | CI'ya ruff + mypy | ✅ bitti | — | `.github/workflows/test.yml`: ruff + iki işletim sisteminde pytest + uçtan uca demo koşusu. **mypy bilerek yok**, gerekçesi dosyanın içinde |
 | D8 | ✅ `docs/simulasyon_karari.md` | ben | bitti | neden gerekti / nasıl yapıldı / neyi karşılamıyor |
 | D9 | ✅ Veri kartına 24 dizi ortaklığı işlendi | ben | zaten yapılmış | `veri_karti.md:41`, `veri_bolunmesi.md:31` |
 
