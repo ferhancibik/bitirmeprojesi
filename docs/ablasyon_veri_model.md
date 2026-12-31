@@ -31,11 +31,23 @@ yeniden ölçüldü:
 Fark yalnız dördüncü hanede. Böylece etiket dönüştürme, bölünme manifesti,
 küme kurulumu ve ölçüm yolu — dördü birden doğrulanmış oldu.
 
-> **Yeni eğitimler eski tabloya yazılamaz.** AB-2 ve AB-3'ün aşağıdaki
-> satırları `visdrone_real` kümesinde ölçülmüştür; o küme bu kopyada **yok**
-> (`logs/` ve ara veri kümeleri depoya konmuyor). 31 Aralık'ta eğitilen
-> YOLO11n/s/m koşuları `visdrone_4sinif` kümesindedir ve kendi içinde
-> tutarlı AYRI bir karşılaştırma oluşturur. İki tablo karıştırılmamalıdır.
+### İki veri kümesi arasında köprü ölçüldü
+
+AB-2'nin eski satırları `visdrone_real` kümesinde ölçülmüştü ve o küme bu
+kopyada **yok** (`logs/` ve ara veri kümeleri depoya konmuyor). 31 Aralık'ta
+eğitilen koşular ise `visdrone_4sinif` kümesinde. Bu yüzden önce iki tablonun
+karıştırılamayacağı varsayıldı; sonra **ortak kol yeniden eğitilip ölçülerek
+sınandı**:
+
+| YOLO11n | Test mAP50 | Taşıt | İnsan | Val mAP50 |
+|---|---|---|---|---|
+| Eski (`visdrone_real`) | 0,452 | 0,705 | 0,198 | 0,524 |
+| Yeni (`visdrone_4sinif`) | 0,4512 | 0,7058 | 0,1965 | 0,5234 |
+
+Dördü de üçüncü hanede uyuşuyor. `visdrone_4sinif`, `visdrone_real`'in üzerine
+gerçek örneği bulunmayan iki sınıf (UAP, UAİ) eklenmiş hâlidir; boş sınıflar
+mAP ortalamasına girmediği için sonuç değişmiyor. Böylece yeni kollar eski
+tabloya **varsayımla değil, ölçülmüş bir köprüyle** eklenebiliyor.
 
 ## AB-1: Neden VisDrone?
 
@@ -55,16 +67,35 @@ v2 ayrıca 800 sentetik UAP/UAİ görüntüsü gördü; bunun Taşıt/İnsan'a e
 
 ## AB-2: Neden YOLO11?
 
-Aynı veri (`visdrone_real`), 50 tur, 640 piksel, toplu iş 8, tohum 42. Ham sonuç: `runs/ablation/ab2_surum/`.
+50 tur, 640 piksel, toplu iş 8, tohum 42. İlk iki satır `visdrone_real` kümesinde ölçüldü
+(ham sonuç: `runs/ablation/ab2_surum/`), son iki satır 31 Aralık 2026'da `visdrone_4sinif`
+kümesinde (ham sonuç: `runs/experiments/model_boyutu/`). İki kümenin aynı sonucu verdiği
+yukarıdaki köprü ölçümüyle gösterildi.
 
 | Model | Test mAP50 | Test mAP50-95 | Taşıt | İnsan | Val mAP50 |
 |---|---|---|---|---|---|
 | YOLOv8n | 0,449 | 0,245 | 0,703 | 0,195 | 0,525 |
 | YOLO11n | 0,452 | 0,246 | 0,705 | 0,198 | 0,524 |
+| YOLO11n (yeniden) | 0,4512 | 0,2460 | 0,7058 | 0,1965 | 0,5234 |
+| **YOLO11s** | **0,5110** | **0,2874** | **0,7655** | **0,2564** | **0,5988** |
 
 **"YOLO11 daha doğru" iddiası doğrulanmadı.** Fark 0,003'tür ve val'de yön değiştirir. YOLO11 seçimi bakım
 ve güncellik gerekçesiyle savunulmalıdır, doğrulukla değil. YOLOv8n eğitimi iki kez durdurulup kaldığı
-yerden sürdürüldü. Planın üçüncü kolu (YOLO11s, aynı ayar) eğitilmedi.
+yerden sürdürüldü.
+
+**Asıl bulgu sürüm değil, boyut.** Aynı veri ve aynı tarifte sürüm değiştirmek
+(v8n → 11n) 0,003 kazandırıyor; boyut değiştirmek (11n → 11s) **0,060**
+kazandırıyor, yani yirmi kat fazlası. İnsan sınıfında kazanç 0,1965 → 0,2564
+(bağıl olarak +%30). Dolayısıyla "neden nano?" sorusunun cevabı doğruluktan
+kurulamaz; hızdan kurulmak zorundadır ve bu seçimin bedeli artık sayıyla
+bellidir: **0,060 mAP50**.
+
+Kolların tek farkı mimaridir; `args.yaml` dosyaları karşılaştırıldı ve veri,
+tur (50), sabır (50), toplu iş (8), girdi (640), tohum (42), lr0 (0,01) ve
+ön eğitim aynı çıktı. `optimizer: auto` ayarının model boyutuna göre farklı
+seçim yapıp yapmadığı da kurulu ultralytics kaynağından denetlendi: seçim
+yalnız yineleme sayısına bakıyor (`iterations > 10000`), model boyutuna değil,
+ve iki kolun yineleme sayısı aynı. Ham sayılar: `runs/experiments/model_boyutu/`.
 
 ## AB-3: Neden nano?
 
