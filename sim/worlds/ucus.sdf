@@ -36,17 +36,21 @@
       <background>0.6 0.7 0.85 1</background>
     </scene>
 
-    <!-- Zemin: 60x60 m, ustune gercek havadan goruntu mozaigi serilmis.
-         Duz renkli olsaydi gorsel odometri takip edecek kose bulamazdi. -->
+    <!-- Zemin: 150x150 m, ustune gercek havadan goruntu mozaigi serilmis.
+         Duz renkli olsaydi gorsel odometri takip edecek kose bulamazdi.
+         Neden 150 m: 60x60 m'de 12 ucusun ayak izleri birbirine %46 ortalamayla
+         biniyordu (bir cift %100), yani "bagimsiz ucus" denemezdi. 150 m'de her
+         ucus kendi koridorunda kaliyor. Doku 8192 piksel, yani 54.6 piksel/m;
+         kamera en alcak ucusta (12 m) 46 piksel/m gorduguden doku bulaniklasmiyor. -->
     <model name="zemin">
       <static>true</static>
       <pose>0 0 -0.1 0 0 0</pose>
       <link name="link">
         <collision name="collision">
-          <geometry><box><size>60 60 0.2</size></box></geometry>
+          <geometry><box><size>150 150 0.2</size></box></geometry>
         </collision>
         <visual name="visual">
-          <geometry><box><size>60 60 0.2</size></box></geometry>
+          <geometry><box><size>150 150 0.2</size></box></geometry>
           <material>
             <ambient>1 1 1 1</ambient>
             <diffuse>1 1 1 1</diffuse>
@@ -64,7 +68,7 @@
 
     <!-- Hava araci: kucuk bir govde, altinda asagi bakan kamera -->
     <model name="iha">
-      <pose>-20 0 15 0 0 0</pose>
+      <pose>-20 0 15 0 0 0</pose> <!-- IHA_BASLANGIC -->
       <link name="govde">
         <inertial>
           <mass>1.0</mass>

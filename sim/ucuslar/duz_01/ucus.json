@@ -1,9 +1,9 @@
 {
   "ad": "duz_01",
-  "vx": 2.0, "vy": 0, "vz": 0, "wz": 0,
+  "vx": 1.5, "vy": 0, "vz": 0, "wz": 0,
   "sure_sn": 20,
-  "baslangic_pose": [-20, 0, 15],
+  "baslangic_pose": [-62, -56, 15],
   "kamera": {"genislik": 640, "yukseklik": 480, "hfov_rad": 1.047, "hz": 10},
   "yercekimi": 0,
-  "kare_sayisi": 220
+  "kare_sayisi": 211
 }

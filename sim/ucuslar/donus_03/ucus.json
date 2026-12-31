@@ -1,0 +1,9 @@
+{
+  "ad": "donus_03",
+  "vx": 2.0, "vy": 0, "vz": 0, "wz": 0.25,
+  "sure_sn": 20,
+  "baslangic_pose": [-55, 19, 16],
+  "kamera": {"genislik": 640, "yukseklik": 480, "hfov_rad": 1.047, "hz": 10},
+  "yercekimi": 0,
+  "kare_sayisi": 210
+}

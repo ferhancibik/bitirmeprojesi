@@ -8,6 +8,10 @@ hem gercekci doku yogunlugu hem de tekrarlanabilir bir zemin saglar.
 Sinir: VisDrone kareleri egik cekimdir, tam dik (nadir) degildir. Doku olarak
 kullanilmasi gorunum gercekciligi saglar, geometrik gercekcilik iddiasi tasimaz.
 Bu sinir rapora yazilacaktir.
+
+Karolar bindirmeli yerlestirilip harmanlaniyor: bitisik yerlestirilseydi karo
+sinirlarinda dogada bulunmayan dumduz cizgiler olusuyordu. Gorsel odometri o
+cizgileri de kose sayip takip ederdi, yani olcum yapay bir ipucundan beslenirdi.
 """
 from __future__ import annotations
 
@@ -25,6 +29,8 @@ def main() -> None:
     ap.add_argument("--out", default="sim/materials/zemin.png")
     ap.add_argument("--grid", type=int, default=4, help="grid x grid kare mozaik")
     ap.add_argument("--tile", type=int, default=1024, help="her karenin piksel kenari")
+    ap.add_argument("--bindirme", type=int, default=96,
+                    help="komsu karolarin harmanlandigi bant (piksel); 0 = harmanlama yok")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -36,8 +42,26 @@ def main() -> None:
     rng = random.Random(args.seed)
     secilen = rng.sample(files, min(args.grid * args.grid, len(files)))
 
-    n, t = args.grid, args.tile
-    mosaic = np.zeros((n * t, n * t, 3), dtype=np.uint8)
+    n, t, ov = args.grid, args.tile, args.bindirme
+    kenar = t + 2 * ov
+
+    # Agirlikli birikim: her karo kendi agirlik maskesiyle ekleniyor, sonda
+    # toplam agirliga bolunuyor. Boylece bindirme bandinda iki karo yumusak
+    # gecisle karisiyor, sert cizgi kalmiyor.
+    tuval = np.zeros((n * t + 2 * ov, n * t + 2 * ov, 3), np.float32)
+    agirlik = np.zeros(tuval.shape[:2], np.float32)
+
+    def _rampa(uzunluk: int, bant: int) -> np.ndarray:
+        """Kenarlarda 0'dan 1'e kosinus rampasi."""
+        w = np.ones(uzunluk, np.float32)
+        if bant > 0:
+            r = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, bant, dtype=np.float32))
+            w[:bant] = r
+            w[-bant:] = r[::-1]
+        return w
+
+    maske = np.outer(_rampa(kenar, ov), _rampa(kenar, ov))[:, :, None]
+
     for i, f in enumerate(secilen):
         img = cv2.imread(str(f))
         if img is None:
@@ -46,9 +70,18 @@ def main() -> None:
         h, w = img.shape[:2]
         k = min(h, w)
         y0, x0 = (h - k) // 2, (w - k) // 2
-        kare = cv2.resize(img[y0 : y0 + k, x0 : x0 + k], (t, t), interpolation=cv2.INTER_AREA)
+        kare = cv2.resize(img[y0 : y0 + k, x0 : x0 + k], (kenar, kenar),
+                          interpolation=cv2.INTER_AREA).astype(np.float32)
         r, c = divmod(i, n)
-        mosaic[r * t : (r + 1) * t, c * t : (c + 1) * t] = kare
+        y, x = r * t, c * t
+        tuval[y : y + kenar, x : x + kenar] += kare * maske
+        agirlik[y : y + kenar, x : x + kenar] += maske[:, :, 0]
+
+    # Kenar seridinde komsu olmadigi icin agirlik dusuk kalir; bolme bunu
+    # duzeltiyor, agirligin sifir oldugu disa tasan serit kirpiliyor.
+    agirlik[agirlik < 1e-6] = 1.0
+    mosaic = (tuval / agirlik[:, :, None]).clip(0, 255).astype(np.uint8)
+    mosaic = mosaic[ov : ov + n * t, ov : ov + n * t]
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

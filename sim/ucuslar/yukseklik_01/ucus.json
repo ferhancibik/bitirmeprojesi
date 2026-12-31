@@ -1,0 +1,9 @@
+{
+  "ad": "yukseklik_01",
+  "vx": 1.5, "vy": 0, "vz": -0.25, "wz": 0,
+  "sure_sn": 20,
+  "baslangic_pose": [32, 19, 20],
+  "kamera": {"genislik": 640, "yukseklik": 480, "hfov_rad": 1.047, "hz": 10},
+  "yercekimi": 0,
+  "kare_sayisi": 214
+}

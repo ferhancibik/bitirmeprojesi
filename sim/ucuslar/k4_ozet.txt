@@ -1,0 +1,72 @@
+### duz_01
+202 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/duz_01/gercek_konum.csv
+  baslangic: (-60.50, -56.00, 15.00)
+  bitis    : (-30.35, -56.00, 15.00)
+  kat edilen yol: 30.15 m   yer degistirme: 30.15 m   sure: 20.1 sn
+
+### duz_02
+203 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/duz_02/gercek_konum.csv
+  baslangic: (-13.50, -56.00, 15.00)
+  bitis    : (16.95, -56.00, 15.00)
+  kat edilen yol: 30.45 m   yer degistirme: 30.45 m   sure: 20.3 sn
+
+### duz_03
+207 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/duz_03/gercek_konum.csv
+  baslangic: (33.50, -56.00, 15.00)
+  bitis    : (64.40, -56.00, 15.00)
+  kat edilen yol: 30.90 m   yer degistirme: 30.90 m   sure: 20.6 sn
+
+### duz_04
+206 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/duz_04/gercek_konum.csv
+  baslangic: (-60.50, -19.00, 18.00)
+  bitis    : (-29.75, -19.00, 18.00)
+  kat edilen yol: 30.75 m   yer degistirme: 30.75 m   sure: 20.5 sn
+
+### donus_01
+206 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/donus_01/gercek_konum.csv
+  baslangic: (-4.52, -18.81, 15.00)
+  bitis    : (-10.73, -16.69, 15.00)
+  kat edilen yol: 30.75 m   yer degistirme: 6.57 m   sure: 20.5 sn
+
+### donus_02
+201 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/donus_02/gercek_konum.csv
+  baslangic: (42.48, -19.19, 15.00)
+  bitis    : (35.85, -21.93, 15.00)
+  kat edilen yol: 30.00 m   yer degistirme: 7.18 m   sure: 20.0 sn
+
+### donus_03
+201 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/donus_03/gercek_konum.csv
+  baslangic: (-53.02, 19.25, 16.00)
+  bitis    : (-61.87, 22.91, 16.00)
+  kat edilen yol: 40.00 m   yer degistirme: 9.58 m   sure: 20.0 sn
+
+### donus_04
+204 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/donus_04/gercek_konum.csv
+  baslangic: (-6.41, 18.84, 14.00)
+  bitis    : (-15.26, 7.65, 14.00)
+  kat edilen yol: 32.64 m   yer degistirme: 14.27 m   sure: 20.4 sn
+
+### yukseklik_01
+205 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/yukseklik_01/gercek_konum.csv
+  baslangic: (33.50, 19.00, 19.75)
+  bitis    : (64.25, 19.00, 14.63)
+  kat edilen yol: 31.17 m   yer degistirme: 31.17 m   sure: 20.5 sn
+
+### yukseklik_02
+207 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/yukseklik_02/gercek_konum.csv
+  baslangic: (-60.50, 56.00, 12.25)
+  bitis    : (-29.60, 56.00, 17.40)
+  kat edilen yol: 31.33 m   yer degistirme: 31.33 m   sure: 20.6 sn
+
+### yukseklik_03
+203 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/yukseklik_03/gercek_konum.csv
+  baslangic: (-13.50, 56.00, 21.70)
+  bitis    : (16.80, 56.00, 15.64)
+  kat edilen yol: 30.90 m   yer degistirme: 30.90 m   sure: 20.2 sn
+
+### yukseklik_04
+204 kare eslestirildi -> /mnt/c/Users/ferhan/Desktop/bitirme-projesi/sim/ucuslar/yukseklik_04/gercek_konum.csv
+  baslangic: (33.40, 56.00, 13.20)
+  bitis    : (61.82, 56.00, 17.26)
+  kat edilen yol: 28.71 m   yer degistirme: 28.71 m   sure: 20.3 sn
+

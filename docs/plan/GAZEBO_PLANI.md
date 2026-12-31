@@ -223,11 +223,13 @@ yalnız kamera hareketi ve kesin konum üretiliyor.
 
 Örnek kare: `sim/ornek/k3_ucus_karesi.png` — araçlar, yollar, ağaçlar görünüyor.
 
-### Bilinen sınır
+### Bilinen sınır — K4'te giderildi
 
-Mozaik karolarının birleşme yerlerinde **yapay düz çizgiler** var (2×2 ızgara).
-Görsel odometri için zararsız (köşe köşedir) ama doğal bir görüntü değil.
-Rapora yazılacak; gerekirse daha ince ızgara ya da karışımlı geçiş yapılır.
+Mozaik karolarının birleşme yerlerinde **yapay düz çizgiler** vardı (2×2 ızgara).
+K4'te karolar bindirmeli yerleştirilip kosinüs rampasıyla harmanlandı; ölçüm,
+karo sınırlarındaki yatay değişimin artık genel ortalamanın **0,42–0,70 katı**
+olduğunu, yani o sütunların en keskin değil en yumuşak sütunlar hâline geldiğini
+gösteriyor. En keskin sütun karo içinde, yani gerçek görüntü içeriği.
 
 ### Kare–konum eşleştirmesi
 
@@ -235,7 +237,88 @@ Kareler diske sıralı adla yazılıyor, zaman damgası taşımıyor. `camera_in
 her kareyle aynı damgayı yayınladığı için kare sırasını zamana bağlayan köprü o.
 `scripts/parse_sim_odom.py` ikisini eşleştirip `gercek_konum.csv` üretiyor.
 
-## Sıradaki: K4 — 10+ bağımsız uçuş
+## K4 — 12 bağımsız uçuş ✅
 
-Vize raporunun istediği eşli bootstrap için gereken kayıtlar.
-3 senaryo: düz uçuş, dönüş, yükseklik değişimi.
+Vize raporunun eşli bootstrap protokolü en az 10 bağımsız uçuş istiyor.
+**12 uçuş kaydedildi**, üç senaryoda dörder tane: düz uçuş, dönüş,
+yükseklik değişimi. Betikler: `scripts/k4_tum_ucuslar.sh` (kayıt),
+`scripts/k4_dogrula.py` (denetim), `scripts/k4_ortusme.py` (bağımsızlık).
+
+### Yol boyunca çözülen üç sorun
+
+Hiçbiri kareler gözle bakıldığında görünmüyordu; üçü de ölçümle çıktı.
+
+**1. Uçuş süresi tekrarlanabilir değildi.** Simülasyon serbest koşuyor, makine
+yüküne göre aynı 20 duvar saniyesinde 20 ile 234 saniye arası sim zamanı
+geçiyordu. Yörüngenin nereye varacağı belirsizdi. Önce `gz service multi_step`
+denendi; dünyayı adım adım yürütmek yerine serbest bıraktı. Çözüm: dünya
+duraklatılmış başlatılıyor, abone ve hız komutu hazır olunca açılıyor, süre
+odometrinin kendi zaman damgasından okunuyor. Sonuç: her uçuş **20,0–20,6 sn**.
+
+**2. "Taşma" ölçütü fazla katıydı.** Geometrik hesap kameranın geniş kenarını
+her iki dünya eksenine birden uyguluyordu ve 6 uçuşu kaldı sayıyordu. Oysa
+varsayım yapmadan ölçülebilirdi: zemin dışında gökyüzü görünür, arka plan rengi
+dokuda bulunmayan açık mavidir. Ölçüm, en kötü karede bile gökyüzü oranının
+**%0,12** olduğunu gösterdi — zemin kenarı hiçbir karede görünmüyor. Ölçüt
+piksel sayımına bağlandı, geometrik pay yalnız bilgi olarak raporlanıyor.
+
+**3. Uçuşlar bağımsız değildi.** İlk tur 60×60 m zeminde yapıldı. Ayak izlerinin
+toplamı 10.571 m², zemin ise 3.600 m²: ortalama ikili örtüşme **%46**, bir çift
+**%100** (aynı koridor). Bu haliyle eşli bootstrap'in "bağımsız gözlem" şartı
+karşılanmıyordu. Zemin 150×150 m'ye, doku 8192 piksele (54,6 piksel/m) çıkarıldı
+ve uçuşlar 4×3 ızgaraya dağıtıldı. Satır arası 37 m, kameranın en geniş hâli
+±12,7 m, yani satırlar birbirine hiç binmiyor.
+
+| | İlk tur (60 m) | Son tur (150 m) |
+|---|---|---|
+| Ortalama ikili örtüşme | %46 | **%0,3** |
+| En yüksek çift | %100 | **%13** |
+| %10'u aşan çift | çoğu | **1 / 66** |
+| Tekrar sayılan alan | 6.971 m² | **161 m²** |
+
+Koridor haritası: `sim/ornek/k4_koridorlar.png` (beyaz = birden fazla uçuşun
+geçtiği yer; yalnız iki küçük leke var).
+
+### Kayıtların denetimi
+
+12/12 uçuş geçti, **2.449 kare**. Her uçuşta ölçülenler:
+
+| Ölçü | Aralık | Neden bakılıyor |
+|---|---|---|
+| Kare sayısı | 201 – 207 | 10 Hz × 20 sn ≈ 200 beklenir |
+| Süre | 20,0 – 20,6 sn | komut edilen süreyle uyum |
+| Kat edilen yol | hız × süreye %15 içinde | hız komutu gerçekten uygulanmış mı |
+| Kare başına köşe | **872 – 2.000** | VO'nun aradığı asgari: 100 |
+| Ardışık kare farkı | 8,2 – 17,0 | 0 olsaydı görüntü donmuş olurdu |
+| Gökyüzü oranı | %0,00 – %0,12 | görüntü zeminden taşmış mı |
+
+Örnek kare: `sim/ornek/k4_ucus_karesi.png`.
+
+### Her uçuşun yanında ne var
+
+| Dosya | İçerik |
+|---|---|
+| `gercek_konum.csv` | kare başına kesin konum ve yönelim (kare, t, x, y, z, q) |
+| `kamera.json` | fx 554,38 · fy 554,38 · cx 320 · cy 240 · bozulma 0 |
+| `ucus.json` | komut edilen hız, süre, başlangıç konumu, kare sayısı |
+
+`kamera.json` elle hesaplanmıyor, simülasyonun kendi bildirdiği değerlerden
+çıkarılıyor: görsel odometri yanlış odak uzaklığıyla beslenirse ölçek hatası
+doğar ve hatanın kaynağı kamera mı yöntem mi, ayırt edilemez.
+
+Kareler depoya girmiyor (~1,2 GB, `.gitignore`); `scripts/k4_tum_ucuslar.sh`
+ile yeniden üretilebiliyor.
+
+### Duran sınırlar
+
+- VisDrone kareleri eğik çekim, tam dik (nadir) değil. Doku görünüm
+  gerçekçiliği sağlar, **geometrik gerçekçilik iddiası taşımaz**.
+- Yerçekimi kapalı, uçuş dinamiği benzetilmiyor: gövde hız komutuyla
+  sürülüyor. Amaç kamera hareketi ve kesin konum üretmek.
+- Kayıt, dünya açıldıktan ~1 sn sonra başlıyor; İHA kayda girmeden önce
+  ~2 m yol alıyor. Başlangıç konumları bu kaymaya pay bırakacak şekilde seçildi.
+
+## Sıradaki: K5 — kareleri VO hattına vermek
+
+`BaselineVisualOdometry` gri kare + `CameraIntrinsics` + `camera_height_m`
+bekliyor; üçü de elde. Kesinti hatası ölçülüp H3 tablosu çıkarılacak.

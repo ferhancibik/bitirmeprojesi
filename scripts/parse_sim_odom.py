@@ -5,6 +5,7 @@ Girdi:
   camera_info.txt  her karenin zaman damgasi (ayni hizda yayinlanir)
 Cikti:
   gercek_konum.csv  kare, t, x, y, z, qw, qx, qy, qz
+  kamera.json       fx, fy, cx, cy, bozulma  (gorsel odometrinin ihtiyaci)
 
 Neden eslestirme gerekiyor: kareler diske sirali adla yaziliyor, zaman damgasi
 tasimiyor. camera_info her kareyle ayni damgayi yayinladigi icin kare sirasini
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 from pathlib import Path
 
@@ -41,6 +43,31 @@ def _alan(blok: str, bolum: str, ad: str, varsayilan: float = 0.0) -> float:
     return float(m2.group(1)) if m2 else varsayilan
 
 
+def _ic_parametreler(blok: str) -> dict | None:
+    """camera_info'dan fx, fy, cx, cy ve bozulma katsayilarini cikarir.
+
+    Elle hesaplamak yerine simulasyonun kendi bildirdigi degerler aliniyor:
+    gorsel odometri yanlis odak uzakligiyla beslenirse olcek hatasi dogar ve
+    hata kaynagi kameranin kendisi mi yoksa yontem mi, ayirt edilemez.
+    """
+    m = re.search(r"intrinsics \{(.*?)\n\}", blok, re.S)
+    if not m:
+        return None
+    k = [float(x) for x in re.findall(rf"k:\s*({_SAYI})", m.group(1))]
+    if len(k) < 9:
+        return None
+    b = re.search(r"distortion \{(.*?)\n\}", blok, re.S)
+    bozulma = [float(x) for x in re.findall(rf"k:\s*({_SAYI})", b.group(1))] if b else []
+    en = re.search(rf"^width:\s*({_SAYI})", blok, re.M)
+    boy = re.search(rf"^height:\s*({_SAYI})", blok, re.M)
+    return {
+        "fx": k[0], "fy": k[4], "cx": k[2], "cy": k[5],
+        "bozulma": bozulma,
+        "genislik": int(float(en.group(1))) if en else None,
+        "yukseklik": int(float(boy.group(1))) if boy else None,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("ucus_dizini")
@@ -63,8 +90,14 @@ def main() -> None:
 
     ci = d / "camera_info.txt"
     if ci.exists():
-        kare_t = [t for t in (_zaman(b) for b in _mesajlara_bol(ci.read_text(errors="ignore"))) if t]
-        kare_t.sort()
+        bloklar = _mesajlara_bol(ci.read_text(errors="ignore"))
+        kare_t = sorted(t for t in (_zaman(b) for b in bloklar) if t)
+        for b in bloklar:
+            ic = _ic_parametreler(b)
+            if ic:
+                (d / "kamera.json").write_text(
+                    json.dumps(ic, indent=2, ensure_ascii=False), encoding="utf-8")
+                break
     else:
         kare_t = [t for t, *_ in kayit]
 
@@ -81,11 +114,18 @@ def main() -> None:
 
     if n:
         ilk, son = kayit[0], kayit[-1]
-        mesafe = sum((son[i] - ilk[i]) ** 2 for i in (1, 2, 3)) ** 0.5
+        # Iki olcu ayri ayri gerekiyor: donusli ucusta yer degistirme yoldan
+        # kisadir, sadece birine bakmak yanlis sonuc verir.
+        yer_degistirme = sum((son[i] - ilk[i]) ** 2 for i in (1, 2, 3)) ** 0.5
+        yol = sum(
+            sum((b[i] - a[i]) ** 2 for i in (1, 2, 3)) ** 0.5
+            for a, b in zip(kayit, kayit[1:])
+        )
         print(f"{n} kare eslestirildi -> {d / 'gercek_konum.csv'}")
         print(f"  baslangic: ({ilk[1]:.2f}, {ilk[2]:.2f}, {ilk[3]:.2f})")
         print(f"  bitis    : ({son[1]:.2f}, {son[2]:.2f}, {son[3]:.2f})")
-        print(f"  kat edilen yol: {mesafe:.2f} m   sure: {son[0] - ilk[0]:.1f} sn")
+        print(f"  kat edilen yol: {yol:.2f} m   yer degistirme: {yer_degistirme:.2f} m"
+              f"   sure: {son[0] - ilk[0]:.1f} sn")
     else:
         print("UYARI: eslestirilecek kare bulunamadi")
 
