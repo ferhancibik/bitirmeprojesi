@@ -102,6 +102,12 @@ ve iki kolun yineleme sayısı aynı. Ham sayılar: `runs/experiments/model_boyu
 ![Doğruluk ve süre](ablasyon_pareto.png)
 
 - Aynı eğitim ve ayarda s testte 0,03–0,04 daha doğrudur, işlemcide 1,7–2,3 kat yavaştır.
+  ([model_matrisi.md](model_matrisi.md); en çok 100 tur, sabır 20 — s 64. turda erken durdu.)
+- **Sabit bütçeyle yeniden ölçüldü (31 Aralık 2026): fark 0,060.** Yukarıdaki AB-2 tablosundaki
+  n ve s kolları 50 turun tamamını, erken durma olmadan koştu. İki ölçüm yönde ve büyüklük
+  mertebesinde uyuşuyor (0,041 ve 0,060); aradaki açıklık, eski karşılaştırmada s'nin erken
+  durup n'den daha az tur görmesinden geliyor — yani eski sayı s'nin üstünlüğünü bir miktar
+  **eksik** gösteriyordu. Sabit bütçeli ölçüm bu yüzden daha dürüst olanıdır.
 - **"33 ms bütçeye yalnız n sığıyor" denemez:** işlemcide hiçbiri sığmaz (en hızlısı 75 ms).
 - Aynı süreye iki yoldan ulaşılır: n 1600 pikselde (278 ms, 0,594) ve s 960 pikselde (249 ms, 0,587).
   Yani n'yi büyük girdiyle kullanmak, s'ye geçmekle yaklaşık aynı değerdedir.
