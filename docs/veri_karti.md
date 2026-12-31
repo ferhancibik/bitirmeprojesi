@@ -67,7 +67,8 @@ aynı üreteçten çıkar. Sonuçları gerçek başarı olarak sunulamaz.
 |---|---|
 | Kaynak | Zenodo 5662351, "HERIDAL dataset in keras-retinanet PASCAL VOC format" |
 | Lisans | CC BY 3.0 (Zenodo kaydından) |
-| Kullanım | hazırlandı, henüz hiçbir modelin eğitiminde kullanılmadı |
+| Kullanım | **hazırlama betiği** yazıldı ve test edildi (`scripts/prepare_heridal.py`); veri bu kopyada yoktu, 31 Aralık 2026'da indirildi; hiçbir modelin eğitiminde henüz kullanılmadı |
+| İndirme | 8,31 GB tek zip (Zenodo 5662351) |
 | Görüntü | listelerde 1.546 eğitim+doğrulama, 101 test (4000×3000) |
 | Sınıf eşlemesi | `person` → İnsan; taşıtlar etiketli değildir |
 | Bilinen sorun | Test görüntülerinin 75'i eğitimde de var; 168 eğitim görüntüsü bu yüzden atıldı |
