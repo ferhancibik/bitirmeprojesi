@@ -65,26 +65,34 @@ def process_split(labels_path: Path, images_dir: Path, out_dir: Path, split: str
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--train-labels", required=True)
-    parser.add_argument("--train-images", required=True)
+    # Egitim bolumu istege bagli: yalniz OLCUM icin bir kume kurmak
+    # gerektiginde (ornegin test-dev) egitim kumesini bosuna kopyalamamak ve
+    # "train" diye test kumesini gosteren yaniltici bir yapilandirma
+    # birakmamak icin. Verilmezse yaml'da train satiri olmaz; ultralytics'in
+    # val kipi onu istemez.
+    parser.add_argument("--train-labels")
+    parser.add_argument("--train-images")
     parser.add_argument("--val-labels", required=True)
     parser.add_argument("--val-images", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
+    if bool(args.train_labels) != bool(args.train_images):
+        parser.error("--train-labels ve --train-images birlikte verilmeli")
+
     out_dir = Path(args.out)
-    for split, labels_arg, images_arg in (
-        ("train", args.train_labels, args.train_images),
-        ("val", args.val_labels, args.val_images),
-    ):
+    bolumler = [("val", args.val_labels, args.val_images)]
+    if args.train_labels:
+        bolumler.insert(0, ("train", args.train_labels, args.train_images))
+    for split, labels_arg, images_arg in bolumler:
         n_images, n_boxes, n_empty = process_split(Path(labels_arg), Path(images_arg), out_dir, split)
         print(f"{split}: {n_images} goruntu, {n_boxes} kutu, {n_empty} bos (arka plan) etiket")
 
     yaml_text = (
         "# scripts/prepare_yolo_dataset_real.py tarafindan uretildi - elle duzenlemeyin\n"
         f"path: {out_dir.resolve()}\n"
-        "train: images/train\n"
-        "val: images/val\n"
+        + ("train: images/train\n" if args.train_labels else "")
+        + "val: images/val\n"
         "names:\n" + "".join(f"  {i}: {name}\n" for i, name in enumerate(CLASS_NAMES))
     )
     (out_dir / "dataset.yaml").write_text(yaml_text, encoding="utf-8")
