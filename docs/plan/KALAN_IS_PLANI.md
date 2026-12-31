@@ -525,7 +525,7 @@ Final raporu. A ve B'nin ürettiği her sonuç buraya işlenecek.
 sona bırakma.
 
 ### Rapora mutlaka girecek dürüstlük maddeleri
-- [ ] Etiket hatası bulundu ve düzeltildi (**KUSUR-1** — bu bir güç göstergesi) ⛔ **BULUNAMADI** — tarama yapildi, raporlanacak bir etiket hatasi cikmadi; yoklugu da bir sonuctur
+- [x] Etiket hatası bulundu ve düzeltildi (**KUSUR-1** — bu bir güç göstergesi) → **BULUNDU**: VisDrone'da 1 dejenere + 8 kopya kutu; donusturucu sertlestirildi ([veri_karti.md](../veri_karti.md))
 - [x] UAP/UAI verisi sentetik, gerçek örnek sayısı belirtildi
 - [x] Hangi hipotezler doğrulandı, hangileri **reddedildi**
 - [x] ORB-SLAM3 neden kullanılamadı
@@ -696,7 +696,7 @@ Proje şunların **hepsi** sağlandığında biter:
 
 ## Belge
 - [ ] Rapor bitti ⛔ **KULLANICIDA**
-- [ ] Lisans envanteri bitti 🟡 envanter `veri_karti.md`'de **var**, ama depoda **LICENSE dosyasi yok** (karar bekliyor)
+- [x] Lisans envanteri bitti → envanter `veri_karti.md`'de; **LICENSE eklendi** (AGPL-3.0, ultralytics zorunlu kiliyor)
 - [x] Veri kartı bitti
 - [ ] Sunum provası yapıldı ⛔ **YAPILMADI**
 

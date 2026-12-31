@@ -134,3 +134,32 @@ da calistirilabilir ve calistirilmalidir.
 Asagidakiler bu ortamda (zaman, veri indirme boyutu, donanim egitimi,
 yarisma kimlik bilgisi gibi nedenlerle) tamamlanamadi. Sohbetin sonundaki
 mesajda bunlar ayrica ve acikca listelenmistir.
+
+## Lisans
+
+Bu proje **GNU AGPL-3.0** ile lisanslanmistir (`LICENSE`).
+
+Telif hakki (c) 2026-2027 Ferhan Cibik.
+
+Secim serbest degildi: proje `ultralytics` (YOLO11) kullaniyor ve o da
+AGPL-3.0. AGPL'li bir kutuphaneyi kullanan ve dagitilan bir calisma da
+AGPL-3.0 uyumlu olmak zorundadir. Lisans dosyasi olmayan acik bir depo ise
+varsayilan olarak "tum haklari sakli" sayilir; bu, AGPL'in yukumlulukleriyle
+celisir. Yani lisanssiz birakmak bir secenek degil, bir hataydi.
+
+AGPL haklari guclu sekilde korur: bu kodu kullanan herkes -- yalnizca
+dagitirken degil, **ag uzerinden hizmet olarak sunarken de** -- kendi kaynak
+kodunu ayni lisansla acmak zorundadir. Kapali kaynak bir urune sessizce
+alinamaz.
+
+**Veri kumeleri bu lisansin disindadir.** VisDrone, HERIDAL ve digerlerinin
+kendi kosullari vardir; lisans envanteri `docs/veri_karti.md` icindedir.
+Depodaki VisDrone turevi ornek goruntuler yeniden dagitima acik degildir.
+
+### Atif
+
+Akademik calismada kullanirsaniz lutfen atif yapin:
+
+> Cibik, F. (2027). *Hava Araci Goruntulerinden Cok Gorevli Algilama ve Konum
+> Kestirimi.* Bitirme Projesi, Isparta Uygulamali Bilimler Universitesi,
+> Bilgisayar Muhendisligi.

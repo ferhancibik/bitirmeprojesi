@@ -47,19 +47,40 @@ def process_split(labels_path: Path, images_dir: Path, out_dir: Path, split: str
     n_images = 0
     n_boxes = 0
     n_empty = 0
+    n_dejenere = 0  # KUSUR-1: sifir en/boylu kutular
+    n_kopya = 0     # KUSUR-1: birebir ayni kutu iki kez
     for img_path in sorted(images_dir.glob("*.jpg")):
         shutil.copy2(img_path, img_out_dir / img_path.name)
         boxes = labels_by_image.get(img_path.stem, [])
         if boxes:
             img = cv2.imread(str(img_path))
             h, w = img.shape[:2]
-            lines = [to_yolo_line(b["cls"], b, w, h) for b in boxes]
+            # KUSUR-1 (1 Ocak 2027, scripts/etiket_saglik_taramasi.py ile bulundu):
+            # VisDrone'un kendi etiketlerinde sifir en/boylu kutular ve birebir
+            # kopyalar var (ornek: 9999985_00000_d_0000020 -> "611,158,4,0,...",
+            # yukseklik 0). Onceki surum bunlari suzmeden geciriyordu. Dejenere
+            # kutu egitimde tanimsiz IoU uretir, kopya kutu ise o nesneye iki kat
+            # agirlik verir; ikisi de sessiz bozulmadir.
+            lines = []
+            gorulen = set()
+            for b in boxes:
+                if b["w"] <= 0 or b["h"] <= 0:
+                    n_dejenere += 1
+                    continue
+                satir = to_yolo_line(b["cls"], b, w, h)
+                if satir in gorulen:
+                    n_kopya += 1
+                    continue
+                gorulen.add(satir)
+                lines.append(satir)
         else:
             lines = []
             n_empty += 1
         (lbl_out_dir / f"{img_path.stem}.txt").write_text("".join(lines), encoding="utf-8")
         n_images += 1
         n_boxes += len(lines)
+    if n_dejenere or n_kopya:
+        print(f"  KUSUR-1 suzuldu: {n_dejenere} dejenere kutu, {n_kopya} kopya kutu")
     return n_images, n_boxes, n_empty
 
 

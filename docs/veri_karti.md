@@ -9,17 +9,18 @@ Sayılar diskteki etiket dosyalarından sayıldı. Hukukî görüş değildir.
    sitenin ana, indirme ve yarışma sayfalarında kullanım şartı metni bulunamadı. "Akademik kullanıma
    açık" ifadesi yaygındır ama kaynağından doğrulanamadı. Görüntüler yeniden dağıtılmamalı, raporda
    kaynak gösterilmeli, gerekirse veri sahibine yazılmalıdır.
-2. **Ultralytics AGPL-3.0'dır.** Ultralytics bu lisansı yazılım ve modelleri için kullanıyor. Kod ya
-   da model dağıtılacaksa AGPL koşulları değerlendirilmelidir. Bu deponun kendi lisans dosyası yok;
-   ekip karar vermelidir.
+2. **Ultralytics AGPL-3.0'dır.** Ultralytics bu lisansı yazılım ve modelleri için kullanıyor.
+   ✅ **Karara bağlandı (1 Ocak 2027):** depo AGPL-3.0 ile lisanslandı (`LICENSE`), gerekçesi
+   `README.md` içinde. Seçim serbest değildi — AGPL'li bir kütüphaneyi kullanan ve dağıtılan
+   çalışma da AGPL uyumlu olmak zorundadır.
 3. **KITTI ticarî kullanıma kapalıdır** (CC BY-NC-SA 3.0).
 4. **Herkese açık depoda VisDrone türevi görüntü var.** `sim/ornek/k3_ucus_karesi.png` ve
    `k4_ucus_karesi.png`, benzetimin VisDrone mozaiğinden kurulu zeminini tanınabilir biçimde
    gösteriyor ve GitHub'da yayında. Bu, bu belgenin "görüntüler yeniden dağıtılmamalı"
    ilkesiyle çelişiyor. Seçenekler: dosyaları izlemeden çıkarmak, VisDrone içermeyen bir
    dokuyla yeniden üretmek, ya da bilinçli istisna olarak gerekçesiyle burada bırakmak.
-5. **Deponun kendi lisans dosyası yok.** Ultralytics AGPL-3.0 olduğundan, kod dağıtılacaksa
-   bu seçim boşta bırakılamaz.
+5. ~~**Deponun kendi lisans dosyası yok.**~~ ✅ **Kapandı (1 Ocak 2027):** `LICENSE` eklendi
+   (AGPL-3.0). Veri kümeleri bu lisansın dışındadır, kendi koşulları geçerlidir.
 
 ## Veri kümeleri
 
@@ -142,3 +143,49 @@ kaynağından okunup buraya eklenmelidir.
 - COCO: https://github.com/cocodataset/cocodataset.github.io (`dataset/termsofuse.htm`)
 - Ultralytics: https://github.com/ultralytics/ultralytics
 - Gazebo: https://gazebosim.org
+
+---
+
+## KUSUR-1 — etiket sağlık taraması (1 Ocak 2027)
+
+**Bulgu: VisDrone'un kendi etiketlerinde bozuk kutular var ve bizim
+dönüştürücümüz onları süzmeden geçiriyordu.**
+
+`scripts/etiket_saglik_taramasi.py` yazıldı ve `visdrone_4sinif` kümesinin
+7.019 etiket dosyası tarandı. Aranan: biçim hataları, dejenere kutular,
+kare sınırını aşan kutular, birebir kopyalar, kare alanının %90'ından büyük
+kutular, boş dosyalar.
+
+| Bulunan | Adet |
+|---|---|
+| Birebir kopya kutu | 8 |
+| Dejenere kutu (sıfır en ya da boy) | 1 |
+
+Dejenere örnek: `9999985_00000_d_0000020`, kaynaktaki satır
+`611,158,4,0,1,4,0,0` — **yükseklik sıfır**. Kusur VisDrone'da; biz onu
+aynen aktarmışız.
+
+**Neden önemli:** sıfır alanlı kutu eğitimde tanımsız IoU üretir; birebir
+kopya kutu ise o nesneye iki kat ağırlık verir. İkisi de sessiz bozulmadır —
+hata vermez, sadece sonucu azıcık kaydırır.
+
+### Ne yapıldı
+
+1. **Dönüştürücü sertleştirildi.** `scripts/prepare_yolo_dataset_real.py`
+   artık dejenere ve kopya kutuları yazmıyor, kaç tane süzdüğünü bildiriyor.
+   Asıl düzeltme budur: elle temizlik tekrarlanamaz, kuralın üretim
+   noktasında olması gerekir.
+2. **Diskteki etiketler aynı kuralla temizlendi** (9 dosya). Tarama tekrar
+   koşuldu: *hiçbir sorun bulunamadı*.
+
+### Dürüst sınır
+
+Modeller bu düzeltmeden **önce** eğitildi. Etkisi 38.759 kutuda 9 kutudur
+(**%0,023**); ölçülebilir bir fark yaratmaz, bu yüzden yeniden eğitilmedi.
+
+Temizlik yalnız `visdrone_4sinif` içinde kutu buldu (1 + 8 = 9, toplamla
+birebir aynı). **Test kümesine dokunulmadı**, dolayısıyla bu belgedeki ve
+ablasyon belgesindeki bütün test ölçümleri geçerliliğini korur.
+
+Sentetik kümeler (`synth_train`, `synth3_train`, `synthetic_uap_uai_v3`) ve
+`visdrone_test` ayrıca tarandı: **temiz**.
