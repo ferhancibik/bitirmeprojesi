@@ -65,7 +65,7 @@ notlara bakin.
 |---|---|---|
 | Daha fazla egitim (fine-tune, daha buyuk imgsz) | Bilincli olarak ertelendi | Son 10 epoch'ta mAP50-95 artisi duzlesti (+0.001-0.002/epoch) - zaman/kazanc orani bugun icin uygun degil |
 | UAP/UAI (inis alani) resmi veri | YOK (ilk SENTETIK veri var, yukarida) | Resmi TEKNOFEST ornek veri seti takim kaydi uzerinden paylasilinca entegre edilmeli |
-| Model, bicycle/motor/tricycle + UAP/UAI (sentetik) ile yeniden egitim | YAPILDI (2026-12-26) | `models/yolo11n_visdrone_v3.pt`, 1600 piksel; test kumesinde Tasit mAP50 0.838, Insan 0.398 (hedef 0.55 tutmadi). Bkz. docs/insan_tespiti_deneyleri.md |
+| Model, bicycle/motor/tricycle + UAP/UAI (sentetik) ile yeniden egitim | YAPILDI (2026-12-26) | `models/yolo11n_visdrone_v3.pt`, 1600 piksel; test kumesinde Tasit mAP50 0.838, Insan 0.398 (hedef 0.55 tutmadi). Insan icin tek sayi yaniltici: test goruntulerinin %49,8'i tek dizidendir (9999938, 516/1037) ve Insan mAP50 o dizide 0,231, kalan 30 dizide 0,601. Bkz. docs/insan_tespiti_deneyleri.md |
 | Odometri - gercek UAV ucus verisiyle genis test | Yapilmadi | Su ana kadarki test KITTI'nin (arac, yer) kucuk bir orneginde - Mid-Air/UAVDT ile UAV-spesifik ve daha uzun dizilerle tekrarlanmali |
 | ORB-SLAM3 (nihai odometri yontemi) | Baslanmadi | Gercek veride de hata buyuk oldugu simdi KANITLANDI (yukarida) - bu bir sonraki is paketi icin daha da gerekceli, bkz. docs/odometry_notes.md |
 | TEKNOFEST canli sunucu testi | Yapilamaz | Takim bilgisi/sunucu adresi yarisma gununde verilir |

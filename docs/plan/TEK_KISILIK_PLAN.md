@@ -84,13 +84,13 @@ Artık ekip üç kişi değil; **sen, ben ve makine.**
 | Z2 | **CUDA'lı torch kur**, GPU'yu doğrula | ben | 15 dk | — |
 | Z3 | VisDrone train + test-dev indir | ben | 10 dk | 25 dk bekleme |
 | Z4 | Veriyi yeniden üret (etiket, bölünme, sentetik) | ben | 20 dk | 30 dk |
-| Z5 | **Slayt H1** = AB-11 homografi telafisi (Makro F1) | ben | 4 saat | — |
+| Z5 | ✅ **Slayt H1** = AB-11 homografi telafisi (Makro F1) | ben | bitti | [h1_hareket_telafisi.md](../h1_hareket_telafisi.md) |
 | Z6 | **Slayt H4** = AB-10 RANSAC + AB-9 SIFT/ORB (yanlış kabul) | ben | 6 saat | — |
-| Z7 | **Slayt H2** = kalite bilgisi → yanlış "inişe uygun" oranı | ben | 3 saat | — |
-| Z8 | **Slayt H3** = var; sınırıyla yazılacak (araç verisi) | ben | 1 saat | — |
-| Z9 | B'nin H1–H4'ünü **D1–D4** diye yeniden adlandır | ben | 2 saat | — |
-| Z10 | Demoyu güncelle (4 bayat sayı + yayındaki artifact) | ben | 30 dk | — |
-| Z11 | İnsan mAP'ı dizi aralığıyla raporla | ben | 2 saat | — |
+| Z7 | ✅ **Slayt H2** = yanlış "inişe uygun" oranı | ben | bitti | [h2_inis_uygunlugu.md](../h2_inis_uygunlugu.md) — güvenlik freni tutmadı |
+| Z8 | ✅ **Slayt H3** = 12 bağımsız İHA uçuşu, eşli bootstrap | ben | bitti | [h3_benzetim.md](../h3_benzetim.md) — KITTI yerine gerçek uçuş |
+| Z9 | ✅ İki ayrı H1–H4 karışıklığı giderildi | ben | bitti | [hipotez_eslemesi.md](../hipotez_eslemesi.md) — dosyadaki adlar teslim edilmiş PDF'lere atıf olduğu için değiştirilmedi |
+| Z10 | Demoyu güncelle | ben | yerel dosya bitti | 4 bayat sayı düzeltildi; **yayındaki artifact bekliyor** (senin onayınla) |
+| Z11 | ✅ İnsan mAP'ı dizi aralığıyla raporlandı | ben | bitti | baskın dizide 0,231 / kalan 30 dizide 0,601 |
 | Z12 | **Rapor** | **sen** | 3–4 gün | — |
 | Z13 | **Sunum provası** + savunma notları | **sen** | 1 gün | — |
 
