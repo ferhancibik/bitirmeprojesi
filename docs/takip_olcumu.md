@@ -87,7 +87,7 @@ harcanmalı, eşik düşürüp daha çok tespit almaya değil.
 - Nesneler kareye **bindirilmiyor**; bu betik saf geometriyle çalışır, görüntü
   okumaz. Yani görünüm temelli ilişkilendirme (ReID) sınanmıyor — ByteTrack
   zaten görünüm kullanmaz, ama BoT-SORT gibi kullananlarda sonuç farklı olurdu.
-- Tek takipçi ölçüldü. ByteTrack ↔ SORT karşılaştırması (AB-8 / D1) ayrı iştir.
+- Tek takipçi ölçüldü. ByteTrack ↔ SORT karşılaştırması (AB-8 / D1) **bilinçli olarak bırakıldı**; gerekçe [TEK_KISILIK_PLAN.md](plan/TEK_KISILIK_PLAN.md) §6.
 - Okluzyon yok: araçlar birbirinin üstünden geçmiyor.
 
 ## Yeniden üretim

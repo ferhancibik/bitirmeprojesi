@@ -147,8 +147,26 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 | **Mid-Air veri seti** | Başvuru + onay dış tarafa bağlı, süresi belirsiz | Başvuru yapılır; gelirse bonus, gelmezse H3 araç verisiyle savunulur |
 | **ORB-SLAM3** | Derlemesi günler alır, kapsamda değildi | "Karşılaştırma yapılmadı; ölçek kurtarma ile 1,70 m'ye inildi" |
 | **IMU tümleştirme (AB-16 B kolu)** | Mid-Air'e bağlı | "Veri bulunamadı" |
+| **AB-8 / D1: ByteTrack ↔ SORT** | Yöntem gerekçesi, aşağıda | "Karşılaştırma yapılmadı; gerekçe bu tabloda" |
 
 > Bırakmak ayıp değil — **sessizce bırakmak** ayıp. Her biri için gerekçe yazılacak.
+
+### AB-8 neden bırakıldı (31 Aralık 2026)
+
+Kurulu `supervision` 0.24.0 yalnız **ByteTrack** içeriyor; SORT için `filterpy`
+gerekiyor ve kurulu değil. Geriye SORT'u kendim yazmak kalıyordu.
+
+Bırakma gerekçesi teknik değil, **yöntemsel**: kendi yazdığım, kendi
+ayarladığım bir SORT'u kütüphane olgunluğundaki bir ByteTrack'le
+karşılaştırmak adil bir karşılaştırma olmaz. Üstelik asimetri bizim **zaten
+kullandığımız** takipçinin lehine çalışır — yani çıkacak sonuç, kendi
+seçimimizi doğrulayan bir sonuç olurdu. Böyle bir sayıyı rapora koymak,
+hiç ölçmemekten daha kötüdür.
+
+Takip zaten ölçülmemiş değil: [takip_olcumu.md](../takip_olcumu.md) ByteTrack'i
+MOTA/IDF1 ile iki bozulma taramasında ölçüyor (12 uçuş, uçuş başına 8 araç,
+kimlikler kuruluş gereği kesin). Eksik olan tek şey ikinci bir takipçiyle
+karşılaştırmadır.
 > Jüri "niye yapmadınız" diye sorduğunda cevabın hazır olacak.
 
 ---
