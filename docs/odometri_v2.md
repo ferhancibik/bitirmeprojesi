@@ -1,7 +1,13 @@
 # Odometri v2: bilinen yükseklikten ölçek (B6, AB-16)
 
 **KITTI örneğinde GPS kesintisindeki ortalama hata 15,14 m'den 1,70 m'ye indi.** Tek, kısa bir araç
-dizisidir (151 kare); İHA uçuşunda henüz ölçülmedi.
+dizisidir (151 kare).
+
+**Sonradan not (31 Aralık 2026):** "İHA uçuşunda ölçülmedi" ifadesi artık
+eksiktir. Odometri, 12 bağımsız Gazebo uçuşunda nadir kamerayla ölçüldü
+(H3, [simulasyon_karari.md](simulasyon_karari.md)). Hâlâ ölçülmemiş olan
+şey **gerçek** bir İHA uçuşudur; benzetimde uçuş dinamiği yok, yerçekimi
+kapalı ve zemin tam düzlem.
 
 ## KITTI sonucu
 

@@ -46,5 +46,15 @@ verisi hem çözünürlük değişti; iyileşmenin ne kadarının veriden geldi�
 
 ## Gerçek çekim
 
-**Yapılmadı.** Fiziksel işaret, çekim yeri ve drone ya da yüksek nokta gerekir; bunu ekip yapmalıdır.
-En ucuz yol: A0 boyutunda iki işaret bastırıp yüksek bir binadan farklı açı ve ışıkta en az 50 kare.
+**Henüz yapılmadı, ama artık hazır.** Yöntem ve gereçler
+[cekim_talimati.md](cekim_talimati.md) içinde.
+
+Buradaki eski öneri ("A0 boyutunda iki işaret bastırıp yüksek bir binadan")
+**gereksiz pahalı ve zordu.** Önemli olan işaretin metre cinsinden boyu değil,
+kameraya düşen **açısal** boyudur: 4,5 m'lik işaret 24 m'den nasıl görünüyorsa,
+19 cm'lik bir baskı 1 m'den aynı görünür. Yani A4 baskı ve yerden bir metre
+yeter; yüksek bina ya da drone gerekmiyor.
+
+Gereçler: `docs/baski/uap_uai_isaretleri.pdf` (A4, 4 farklı çap),
+ekrandan çekim için `ekran_uap.png` / `ekran_uai.png`, ve etiketlemeyi
+otomatik yapan `scripts/etiketle_isaret_fotograflari.py`.

@@ -61,8 +61,14 @@ Raporda **FR_001–021** + **NFR_001–010** tanımlı. Kodda atıf bulunanlar:
 
 | Durum | Gereksinimler |
 |---|---|
-| ✅ Kodda var | FR_001–020, NFR_001–005, NFR_008, NFR_009 |
-| ❌ Kodda yok | **FR_021** (inceleme arayüzü), **NFR_006** (veri ayrımı), **NFR_007** (izlenebilirlik), **NFR_010** (lisans envanteri) |
+| ✅ Kodda var | FR_001–021, NFR_001–010 |
+
+> **31 Aralık 2026 güncellemesi.** Bu satır daha önce FR_021, NFR_006, NFR_007
+> ve NFR_010'u "kodda yok" diye gösteriyordu; dördü de kapandı:
+> FR_021 → [inceleme_arayuzu.md](../inceleme_arayuzu.md);
+> NFR_006 → `tests/test_veri_ayrimi.py` (9 test, künyedeki dizi kimliği ve sha256 denetleniyor);
+> NFR_007 → [izlenebilirlik.md](../izlenebilirlik.md) + `tests/test_traceability.py` (5 test);
+> NFR_010 → [veri_karti.md](../veri_karti.md).
 
 ## 1.3 Veri envanteri (birebir sayıldı)
 

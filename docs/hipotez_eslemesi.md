@@ -19,10 +19,27 @@ deneyi. Bu ayrım bu belgeyle başlar.
 
 | # | Konu | Ana ölçüt | Karşılaştırma tabanı | Durum |
 |---|---|---|---|---|
-| **H1** | Taşıt hareketi, kamera telafisi | Makro F1 + karışıklık matrisi | Aynı izler, telafi **kapalı** | ölçülmedi (Z5) |
-| **H2** | İniş uygunluğu | Yanlış uygun oranı + alanı bulma oranı | **Yalnız** insan/taşıt tespiti | ölçülmedi (Z7) |
-| **H3** | Konum kesintisi | Kesintide Öklid hatası **+ RMSE** | Aynı odometri, ilk hizalama | **ölçüldü** (Z8) |
-| **H4** | Referans eşleştirme | Yanlış kabul + IoU 0,25 **ve** 0,50 | Geometrik doğrulama **kapalı** | ölçülmedi (Z6) |
+| **H1** | Taşıt hareketi, kamera telafisi | Makro F1 + karışıklık matrisi | Aynı izler, telafi **kapalı** | **ölçüldü** ([h1](h1_hareket_telafisi.md)) |
+| **H2** | İniş uygunluğu | Yanlış uygun oranı + alanı bulma oranı | **Yalnız** insan/taşıt tespiti | **ölçüldü** ([h2](h2_inis_uygunlugu.md)) |
+| **H3** | Konum kesintisi | Kesintide Öklid hatası **+ RMSE** | Aynı odometri, ilk hizalama | **ölçüldü** ([benzetim](simulasyon_karari.md)) |
+| **H4** | Referans eşleştirme | Yanlış kabul + IoU 0,25 **ve** 0,50 | Geometrik doğrulama **kapalı** | **ölçüldü** ([h4](h4_referans_esleme.md)) |
+
+### Dördünün sonucu
+
+| # | Taban | Tam sistem | Karar sayısı |
+|---|---|---|---|
+| **H1** | makro F1 **0,160** (telafi kapalı) | **1,000** | 6.366 |
+| **H2** | yanlış uygun **0,749** / alanı bulma 1,000 | **0,314** / 0,448 | 12.373 |
+| **H4** | hedef yokken kabul **0,0272** | **0,0039** | 1.842 |
+
+H1 ve H4 bedelsiz kazanç. **H2 değil:** yanlış uygun oranı yarıdan aşağı
+inerken alanı bulma oranı 1,000'den 0,448'e düşüyor. Yani sistem daha az
+hata yapıyor ama daha çok alanı da kaçırıyor. Bu bir ayar tercihidir ve
+savunmada böyle sunulmalıdır — "H2 doğrulandı" demek eksik olur.
+
+H3'ün sayıları [simulasyon_karari.md](simulasyon_karari.md) ve
+`runs/experiments/h3_sim/sonuc.json` içinde (12 bağımsız uçuş, eşli
+bootstrap, %98,75 güven).
 
 ## Güvenilirlik deneyleri — eski adıyla H1–H4
 

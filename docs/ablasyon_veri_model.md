@@ -1,12 +1,12 @@
 # Veri ve model ablasyonları (A8)
 
-**Durum (30 Aralık 2026): 7 deneyin 3'ü tam (AB-1, AB-4, AB-6), 3'ü kısmi (AB-2, AB-3, AB-7). AB-5'in verisi hazır, eğitimi yapılmadı.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
+**Durum (31 Aralık 2026): 7 deneyin 4'ü tam (AB-1, AB-2, AB-4, AB-6). AB-3'ün YOLO11m eğitimi sürüyor. AB-5'in verisi hazır, eğitimi yapılmadı. AB-7 engelli: temel ağırlık ve sentetik kümeler bu kopyada yok.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
 yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
 
 | Deney | Soru | Sonuç | Durum |
 |---|---|---|---|
 | AB-1 | Neden VisDrone? | COCO modeli 0,136, VisDrone modeli 0,465 mAP50 | Tamam |
-| AB-2 | Neden YOLO11? | YOLO11n 0,452, YOLOv8n 0,449: ayırt edilemiyor | Kısmi: s aynı ayarla eğitilmedi |
+| AB-2 | Neden YOLO11? | Sürüm değişimi (v8n→11n) +0,003; **boyut değişimi (11n→11s) +0,060** — 20 katı | Tam |
 | AB-3 | Neden nano? | s, 0,03–0,04 daha doğru, işlemcide 1,7–2,3 kat yavaş | Kısmi: m yok |
 | AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
 | AB-5 | Ek veri işe yarıyor mu? | HERIDAL testinin 75/101 görüntüsü eğitiminde de var | Veri hazır, eğitim yok; TinyPerson indirilmedi |
