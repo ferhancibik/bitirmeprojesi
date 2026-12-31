@@ -292,6 +292,58 @@ def sekil_esik(cikti: Path) -> None:
     kaydet(f, cikti / "sekil6_guven_esigi.png")
 
 
+# ---------------------------------------------------------------- sekil 7
+def sekil_sahi(cikti: Path) -> None:
+    """SAHI'nin gercek takasi. Iki olcu iki ayri panelde: tek eksen kurali."""
+    d = json.loads((KOK / "runs" / "degerlendirme" / "sahi_olcumu.json")
+                   .read_text(encoding="utf-8"))
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(7.2, 3.8), dpi=200)
+    for a in (s1, s2):
+        a.grid(True, axis="y", color=SILIK, alpha=0.25, linewidth=0.6)
+        a.set_axisbelow(True)
+        for k in ("top", "right"):
+            a.spines[k].set_visible(False)
+        for k in ("left", "bottom"):
+            a.spines[k].set_color(SILIK)
+            a.spines[k].set_linewidth(0.8)
+        a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+
+    adlar = ["Duz\ncikarim", "SAHI\ndilimleme"]
+    renkler = [MAVI, TURUNCU]
+
+    sure = [d["duz"]["ortalama_ms"], d["sahi"]["ortalama_ms"]]
+    s1.bar([0, 1], sure, 0.5, color=renkler, zorder=3)
+    for i, v in enumerate(sure):
+        s1.text(i, v + 35, f"{v:.0f} ms", ha="center", fontsize=10,
+                color=MUREKKEP, fontweight="bold")
+    s1.set_xticks([0, 1], adlar, fontsize=9.5)
+    s1.set_ylabel("Kare basina sure (ms)", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylim(0, max(sure) * 1.22)
+    s1.set_title(f"Bedel: {d['sure_carpani']:.1f} kat sure", color=MUREKKEP,
+                 fontsize=10.5, fontweight="bold", loc="left", pad=8)
+
+    rec = [d["duz"]["recall"], d["sahi"]["recall"]]
+    s2.bar([0, 1], rec, 0.5, color=renkler, zorder=3)
+    for i, v in enumerate(rec):
+        s2.text(i, v + 0.012, f"{v:.3f}", ha="center", fontsize=10,
+                color=MUREKKEP, fontweight="bold")
+    s2.set_xticks([0, 1], adlar, fontsize=9.5)
+    s2.set_ylabel("Yakalanan gercek kutu orani", color=MUREKKEP, fontsize=9.5)
+    s2.set_ylim(0, max(rec) * 1.25)
+    s2.set_title(f"Kazanc: {d['recall_farki']:+.3f} recall", color=MUREKKEP,
+                 fontsize=10.5, fontweight="bold", loc="left", pad=8)
+
+    f.suptitle("SAHI dilimleme: gercekten ise yariyor, ama bedeli agir",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.14)
+    f.text(0.02, 1.02, f"{d['goruntu']} goruntu, {d['toplam_gercek_kutu']:,} gercek "
+           f"kutu, CPU. Mutlak sureler es zamanli egitim yuzunden siskin; "
+           "gecerli olan oran.".replace(",", "."),
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil7_sahi_takasi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -303,6 +355,7 @@ def main() -> int:
     sekil_boyut(a.cikti)
     sekil_boyut_kirilimi(a.cikti)
     sekil_esik(a.cikti)
+    sekil_sahi(a.cikti)
     return 0
 
 

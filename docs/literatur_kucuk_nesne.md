@@ -42,11 +42,29 @@ Nesne, parçanın içinde göreli olarak büyüdüğü için yakalanıyor.
 - Kazanç: recall'da ciddi artış, **model parametresi değişmeden**.
 - Bedel: her parça için ayrı ileri geçiş, yani süre kat kat artıyor.
 
-**Bizim için değerlendirme:** Sistemimiz zaten 1600 pikselde ve CPU'da 273 ms.
-Tam kareyi dilimlemek bunu birkaç katına çıkarır, gerçek zamanlı hedefi
-öldürür. Uygulanabilir hâli **seçici dilimleme**: yalnızca ilgi bölgelerinde
-(örneğin iniş alanı adayının çevresinde) 2×2 dilim. Bu henüz denenmedi,
-somut bir sonraki iş.
+**Bizim için değerlendirme — tahmin etmedik, ÖLÇTÜK.** Bu satırda önce
+"SAHI bütçeyi öldürür" yazmıştık; bu akıl yürütmeydi, ölçüm değildi.
+`scripts/sahi_olcumu.py` ile aynı 40 görüntüde düz çıkarım ile SAHI yan yana
+koşuldu (640×640 dilim, %20 örtüşme, güven 0,35, CPU):
+
+| | Süre | Recall |
+|---|---|---|
+| Düz çıkarım | 485 ms | 0,545 |
+| SAHI dilimleme | 1.591 ms | **0,601** |
+| | **×3,3** | **+0,056** |
+
+**Sonuç iki yönlü.** SAHI gerçekten işe yarıyor: recall +0,056, göreli olarak
+yaklaşık %10. Bu küçümsenecek bir kazanç değil. Ama bedeli 3,3 kat süre, ve
+bizim hedefimiz CPU'da gerçek zamanlı çalışmak. Bu yüzden **tam kare SAHI
+reddedildi, ama gerekçesi artık ölçüye dayanıyor.**
+
+*Ölçüm notu:* buradaki mutlak süreler, ölçüm sırasında aynı makinede GPU
+eğitimi koştuğu için şişkin (düz çıkarım başka koşulda 273 ms ölçülmüştü).
+Geçerli olan **oran**, çünkü iki kol da aynı anda, aynı yük altında ölçüldü.
+
+Uygulanabilir hâli **seçici dilimleme**: yalnızca ilgi bölgelerinde (örneğin
+iniş alanı adayının çevresinde) dilimlemek. O zaman 3,3 kat bedel bütün kareye
+değil, karenin küçük bir kısmına ödenir. Bu henüz denenmedi.
 
 ### (b) Kayıp fonksiyonu ve etiket ataması — NWD
 
@@ -129,7 +147,9 @@ derlemesi (2025)](https://link.springer.com/article/10.1007/s10462-025-11150-9),
 
 1. **NWD kaybı (AB-8 adayı).** Çıkarım maliyeti sıfır, yalnız eğitim değişir.
    Literatürdeki en uygun eşleşme. ~70 dakikalık bir eğitim.
-2. **Seçici SAHI.** Yalnız ilgi bölgesinde dilimleme. Çıkarım hattında yeni
-   kod demek, sunuma bir hafta kala risk taşıyor.
+2. **Seçici SAHI.** Ölçtük: tam kare SAHI +0,056 recall veriyor ama 3,3 kat
+   süre istiyor. Yalnız ilgi bölgesinde uygulanırsa bedel karenin küçük bir
+   kısmına düşer. Çıkarım hattında yeni kod demek, sunuma bir hafta kala
+   risk taşıyor.
 3. **TinyPerson erişimi.** Kıyas kümesi olarak değerli, erişimi araştırılmalı.
 4. Süper çözünürlük ve ağır mimari değişiklikleri: bu bütçede dışarıda.
