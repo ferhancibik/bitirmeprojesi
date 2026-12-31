@@ -213,6 +213,26 @@ Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 gör�
 Çeşitli veri zor testte daha iyi, kendi üretecine ait olmayan kolay testte daha kötüdür: her model kendi
 üretecinin görüntüsünde güçlüdür. Kalan üç eğitim bitmeden kesin sonuç yazılmamalıdır.
 
+### Kalan üç eğitim neden koşulamıyor (31 Aralık 2026'da bakıldı)
+
+Plan belgesi bunu "30 dk" diye tahmin ediyordu; o tahmin geçersiz. Bu kopyada
+eksik olanlar:
+
+| Gereken | Durum |
+|---|---|
+| Taban ağırlık `logs/train/ab_visdrone_n50/weights/best.pt` | **yok** (`.gitignore` altında) |
+| v3 sentetik küme (kol başına 800 görüntü) | **hiç yok** |
+| v2 sentetik küme (kol başına 800 görüntü) | 400 görüntü var, eksik |
+
+Asıl engel üretim süresi değil, **karşılaştırılabilirlik**: yukarıdaki üç satır
+elde olmayan bir taban ağırlıktan eğitildi. Yeni bir taban eğitirsem kalan üç
+koşu o üç satırla karşılaştırılamaz; tutarlı olmak için **altısını da** yeniden
+koşmak gerekir (taban ~1,5 saat + 6 × ~20 dk ≈ 3,5 saat GPU).
+
+Bu yüzden AB-7, AB-5'in (HERIDAL) arkasına alındı: AB-5 hiç başlamamış ve
+ablasyon tablosunda söz verilmiş bir deney, AB-7'nin ise yönü zaten ölçülmüş
+durumda — eksik olan tohum varyansıdır.
+
 **Önceki gözlem.** Daha gerçekçi sentetik testte (v3) UAP/UAİ mAP50: eski veriyle eğitilen model 0,36 / 0,38, yeni veriyle
 eğitilen 0,89 / 0,96. **Bu tek değişkenli bir deney değildir:** iki modelin eğitim boyutu, tur sayısı ve
 çıkarım boyutu da farklıdır. Sonuç sentetiktir, saha başarısı sayılmaz.
