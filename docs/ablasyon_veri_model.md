@@ -163,9 +163,56 @@ bütçesiyle bakıldığında s (138 sn) hem daha hızlı hem daha doğrudur.
 
 Pratik sıralama 640 pikselde: **m > s > n+P2 > n.**
 
+### Asıl bulgu: parayı kapasiteye değil, girdi çözünürlüğüne harca
+
+P2 sonucu bir soru açtı — P2'nin avantajı çözünürlükle büyür mü? Dört ayar aynı
+test kümesinde ölçüldü, süreler bu makinenin işlemcisinde 30 kare üzerinden:
+
+| Ayar | CPU ms | test mAP50 | İnsan | **En zor dizide İnsan** |
+|---|---|---|---|---|
+| n @640 | **32** | 0,4512 | 0,1965 | 0,0640 |
+| n+P2 @640 | 47 | 0,4715 | 0,2270 | 0,0828 |
+| **n @1280** | **85** | **0,5755** | **0,3388** | **0,1860** |
+| n+P2 @1280 | 143 | 0,5794 | 0,3549 | **0,2116** |
+| m @640 | 159 | 0,5531 | 0,3030 | 0,1314 |
+
+**Nano'yu 1280'de çalıştırmak, medium'u 640'ta çalıştırmaktan hem daha hızlı
+(85 ms'ye karşı 159 ms) hem daha doğrudur (0,5755'e karşı 0,5531).** En zor
+dizide fark daha da büyük: 0,186'ya karşı 0,131, yani **%42 daha iyi** —
+7,7 kat daha az parametreyle ve yarı sürede.
+
+Girdi çözünürlüğünü ikiye katlamak (640 → 1280) nano'ya **+0,124** kazandırıyor.
+Modeli 7,7 katına büyütmek yalnızca **+0,102** kazandırıyordu. Çözünürlük hem
+daha çok veriyor hem daha ucuz.
+
+**P2'nin yeri de netleşti.** Avantajı çözünürlükle *küçülüyor*:
+
+| | mAP50 farkı | İnsan farkı | En zor dizide |
+|---|---|---|---|
+| @640 | +0,0203 | +0,0305 | +0,0188 |
+| @1280 | +0,0039 | +0,0161 | **+0,0256** |
+
+Genel kazanç neredeyse kayboluyor çünkü çözünürlük artırmak P2'nin yaptığı işi
+zaten yapıyor — ikisi birbirinin yerine geçiyor. Ama **en küçük yayalarda P2'nin
+katkısı 1280'de bile sürüyor, hatta artıyor.** Yani P2 ile yüksek çözünürlük
+tam ikame değil; en uç durumda birikiyorlar.
+
+### Pratik öneri
+
+| Amaç | Ayar | Gerekçe |
+|---|---|---|
+| **En iyi değer** | **n @1280** | 85 ms, 0,5755 — m @640'ı hem hızda hem doğrulukta geçiyor |
+| En küçük yaya kritikse | n+P2 @1280 | en zor dizide 0,2116, en iyisi; bedeli 143 ms |
+| En sıkı bütçe | n @640 | 32 ms |
+
+Not: buradaki süreler 30 kare üzerinden bu makinede ölçüldü ve
+[model_matrisi.md](model_matrisi.md)'deki eski tabloyla **doğrudan
+karşılaştırılamaz** (farklı model sürümü, farklı ölçüm yordamı).
+
 En ucuz müdahale hâlâ eğitim değil, çıkarım tarafında:
 [insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md) parçalayarak çıkarımla
-İnsan'ı 0,392'den 0,576'ya çıkardı — hiç yeniden eğitmeden.
+İnsan'ı 0,392'den 0,576'ya çıkardı — hiç yeniden eğitmeden. Bu bölüm o bulguyu
+bağımsız olarak doğruluyor.
 
 Not: m'nin toplam eğitim süresi makinenin 4 saat uykuya geçmesiyle kirlendi;
 yukarıdaki tur başı süre ortancadır, toplam süre değil.
