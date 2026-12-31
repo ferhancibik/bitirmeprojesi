@@ -223,6 +223,75 @@ def sekil_boyut(cikti: Path) -> None:
     kaydet(f, cikti / "sekil4_model_boyutu_azalan_getiri.png")
 
 
+# ---------------------------------------------------------------- sekil 5
+def sekil_boyut_kirilimi(cikti: Path) -> None:
+    """Asil sorun "insan" degil, KUCUK insan. Raporun en onemli sekli."""
+    d = json.loads((KOK / "runs" / "degerlendirme" / "boyut_esik.json")
+                   .read_text(encoding="utf-8"))
+    kovalar = ["kucuk", "orta", "buyuk"]
+    ad = {"kucuk": "Kucuk\n(<32x32 px)", "orta": "Orta\n(32-96 px)",
+          "buyuk": "Buyuk\n(>96x96 px)"}
+    f, a = tuval(7.2, 4.6)
+    gen, yer = 0.34, list(range(3))
+    for i, (sinif, renk) in enumerate([("Tasit", MAVI), ("Insan", TURUNCU)]):
+        kayit = {r["kova"]: r for r in d["boyut"] if r["sinif"] == sinif}
+        x = [k + (i - 0.5) * gen for k in yer]
+        y = [kayit[k]["recall"] for k in kovalar]
+        a.bar(x, y, gen - 0.03, color=renk, label=sinif, zorder=3)
+        for xi, yi, k in zip(x, y, kovalar):
+            a.text(xi, yi + 0.016, f"{yi:.3f}", ha="center", fontsize=9,
+                   color=MUREKKEP, fontweight="bold")
+            n = f"{kayit[k]['gercek']:,}".replace(",", ".")
+            a.text(xi, 0.02, f"n={n}", ha="center", fontsize=8, color="white",
+                   rotation=90, va="bottom")
+    a.set_xticks(yer, [ad[k] for k in kovalar], fontsize=9.5)
+    yaz(a, "Sorun insan tespiti degil, KUCUK nesne tespiti",
+        f"IoU 0,5, guven esigi {d['en_iyi_f1_esigi']} (F1'in tepe yaptigi esik). "
+        "Cubuk icindeki n = gercek kutu sayisi.",
+        "", "Yakalanan gercek kutu orani (recall)")
+    a.set_ylim(0, 1.08)
+    a.legend(loc="upper left", frameon=False, fontsize=9.5, labelcolor=MUREKKEP)
+    # Not, cubuklarin olmadigi bos banda konur. Iki ayri satir olarak
+    # yazilir; tek satirda kacis karakteri kullanmaya gerek kalmasin.
+    for ky, metin in [(0.80, "Insan kutularinin %90'i kucuk kovada."),
+                      (0.74, "Model insani degil, KUCUK insani kaciriyor.")]:
+        a.text(0.02, ky, metin, transform=a.transAxes, fontsize=9.5,
+               color=TURUNCU, fontweight="bold", ha="left", va="top")
+    kaydet(f, cikti / "sekil5_boyut_kirilimi.png")
+
+
+# ---------------------------------------------------------------- sekil 6
+def sekil_esik(cikti: Path) -> None:
+    """Guven esigi secimi: precision ile recall arasindaki takas."""
+    d = json.loads((KOK / "runs" / "degerlendirme" / "boyut_esik.json")
+                   .read_text(encoding="utf-8"))
+    t = d["tarama"]
+    x = [r["esik"] for r in t]
+    f, a = tuval(7.2, 4.2)
+    for anahtar, etiket, renk, im in [("precision", "Precision", MAVI, "o"),
+                                      ("recall", "Recall", TURUNCU, "s"),
+                                      ("f1", "F1", TEAL, "^")]:
+        a.plot(x, [r[anahtar] for r in t], "-", color=renk, linewidth=2,
+               marker=im, markersize=6, markevery=3, label=etiket, zorder=3)
+    en_iyi = max(t, key=lambda r: r["f1"])
+    a.axvline(en_iyi["esik"], color=MUREKKEP, linewidth=1.2, linestyle=":",
+              alpha=0.7, zorder=2)
+    a.plot(en_iyi["esik"], en_iyi["f1"], "*", color=TEAL, markersize=18,
+           markeredgecolor="white", markeredgewidth=1.5, zorder=4)
+    a.annotate(f"F1 tepe noktasi: esik {en_iyi['esik']}\nF1 {en_iyi['f1']:.3f}   "
+               f"P {en_iyi['precision']:.3f} / R {en_iyi['recall']:.3f}",
+               (en_iyi["esik"], en_iyi["f1"]), textcoords="offset points",
+               xytext=(16, 8), fontsize=9.5, color=MUREKKEP, fontweight="bold")
+    yaz(a, "Guven esigi: precision ile recall arasindaki takas",
+        "Yuksek esik neredeyse hic yanlis alarm vermiyor ama gercek "
+        "nesnelerin cogunu kaciriyor.",
+        "Guven esigi", "Deger")
+    a.set_xlim(0, 0.95)
+    a.set_ylim(0, 1.08)
+    a.legend(loc="lower left", frameon=False, fontsize=9.5, labelcolor=MUREKKEP)
+    kaydet(f, cikti / "sekil6_guven_esigi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -232,6 +301,8 @@ def main() -> int:
     sekil_enzor(a.cikti)
     sekil_ab7(a.cikti)
     sekil_boyut(a.cikti)
+    sekil_boyut_kirilimi(a.cikti)
+    sekil_esik(a.cikti)
     return 0
 
 
