@@ -13,6 +13,30 @@ yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimde
 | AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
 | AB-7 | Sentetik çeşitlilik işe yarıyor mu? | Tek değişkenli ilk tohumda v3 testinde UAP 0,35 → 0,51 | Kısmi: 6 eğitimin 3'ü bitti |
 
+## Ölçüm hattı bağımsız olarak doğrulandı (31 Aralık 2026)
+
+Bu belgedeki bütün sayılar tek bir ölçüm hattına dayanıyor. O hat yeniden
+kuruldu ve sonuçları **birebir** çıktı. Test kümesi ham VisDrone'dan ve
+`data/splits/visdrone.json` manifestinden sıfırdan kuruldu (1.037 görüntü,
+kalan 573 kalibrasyona ayrıldı), sonra `yolo11n_visdrone_v3.pt` 1600 pikselde
+yeniden ölçüldü:
+
+| | Belgelerde yazan | Bağımsız yeniden ölçüm |
+|---|---|---|
+| Test mAP50 | 0,6181 | **0,6181** |
+| Test Taşıt / İnsan | 0,8381 / 0,3981 | 0,8380 / 0,3982 |
+| En büyük dizi mAP50 | 0,5617 | **0,5617** |
+| Kalan diziler mAP50 | 0,6942 | **0,6942** |
+
+Fark yalnız dördüncü hanede. Böylece etiket dönüştürme, bölünme manifesti,
+küme kurulumu ve ölçüm yolu — dördü birden doğrulanmış oldu.
+
+> **Yeni eğitimler eski tabloya yazılamaz.** AB-2 ve AB-3'ün aşağıdaki
+> satırları `visdrone_real` kümesinde ölçülmüştür; o küme bu kopyada **yok**
+> (`logs/` ve ara veri kümeleri depoya konmuyor). 31 Aralık'ta eğitilen
+> YOLO11n/s/m koşuları `visdrone_4sinif` kümesindedir ve kendi içinde
+> tutarlı AYRI bir karşılaştırma oluşturur. İki tablo karıştırılmamalıdır.
+
 ## AB-1: Neden VisDrone?
 
 Mimari aynıdır (YOLO11n). COCO'nun insan ve taşıt sınıfları bizimkilere eşlendi, diğer sınıflardaki
