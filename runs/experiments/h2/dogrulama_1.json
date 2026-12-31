@@ -1,0 +1,77 @@
+{
+ "ayar": {
+  "alan_m": 4.0,
+  "alan_basina": 2,
+  "engel_esigi": 0.5,
+  "dogrulama_karesi": 1,
+  "ucus": 12,
+  "tohum": 42
+ },
+ "toplam_karar": 12193,
+ "taban": {
+  "yanlis_uygun_orani": 0.7471,
+  "alani_bulma_orani": 1.0,
+  "guvensiz_karar": 9112,
+  "guvenli_karar": 3081
+ },
+ "tam": {
+  "yanlis_uygun_orani": 0.3417,
+  "alani_bulma_orani": 0.5417,
+  "guvensiz_karar": 9112,
+  "guvenli_karar": 3081
+ },
+ "tur_kirilimi": {
+  "taban": {
+   "bilinen_engel": {
+    "yanlis_uygun_orani": 0.2401,
+    "karar": 3032
+   },
+   "bilinmeyen_engel": {
+    "yanlis_uygun_orani": 1.0,
+    "karar": 3087
+   },
+   "gizli_engel": {
+    "yanlis_uygun_orani": 1.0,
+    "karar": 2993
+   }
+  },
+  "tam": {
+   "bilinen_engel": {
+    "yanlis_uygun_orani": 0.0,
+    "karar": 3032
+   },
+   "bilinmeyen_engel": {
+    "yanlis_uygun_orani": 0.5086,
+    "karar": 3087
+   },
+   "gizli_engel": {
+    "yanlis_uygun_orani": 0.5159,
+    "karar": 2993
+   }
+  }
+ },
+ "bilinmeyen_engel_skoru": {
+  "bos": {
+   "ortanca": 0.144,
+   "ortalama": 0.167,
+   "y10": 0.103,
+   "y90": 0.259,
+   "esigi_asan_oran": 0.007,
+   "orneklem": 3077
+  },
+  "bilinmeyen_engel": {
+   "ortanca": 0.18,
+   "ortalama": 0.202,
+   "y10": 0.138,
+   "y90": 0.313,
+   "esigi_asan_oran": 0.014,
+   "orneklem": 3083
+  }
+ },
+ "sezgiselin_ayirt_ediciligi": {
+  "auc": 0.6864,
+  "en_iyi_esik": 0.15,
+  "en_iyi_esikte_youden_j": 0.3718,
+  "aciklama": "AUC 0,5 = ayirt etmiyor; J = dogru yakalama - yanlis alarm"
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "ayar": {
+  "sabit": 6,
+  "hareketli": 6,
+  "hiz_m_s": 4.0,
+  "esik_px": 4.0,
+  "fps": 10,
+  "ucus": 12,
+  "tohum": 42
+ },
+ "gecit": {
+  "sabit_nesne_kalan_yer_degistirme_px": 0.28,
+  "esik_px": 3.0,
+  "gecti": true
+ },
+ "toplam_karar": 6878,
+ "telafili": {
+  "makro_f1": 1.0,
+  "siniflar": {
+   "HAREKETLI": {
+    "P": 1.0,
+    "R": 1.0,
+    "F1": 1.0,
+    "TP": 526,
+    "FP": 0,
+    "FN": 0
+   },
+   "SABIT": {
+    "P": 1.0,
+    "R": 1.0,
+    "F1": 1.0,
+    "TP": 6352,
+    "FP": 0,
+    "FN": 0
+   }
+  }
+ },
+ "telafisiz": {
+  "makro_f1": 0.1465,
+  "siniflar": {
+   "HAREKETLI": {
+    "P": 0.0822,
+    "R": 1.0,
+    "F1": 0.152,
+    "TP": 526,
+    "FP": 5870,
+    "FN": 0
+   },
+   "SABIT": {
+    "P": 1.0,
+    "R": 0.0759,
+    "F1": 0.1411,
+    "TP": 482,
+    "FP": 0,
+    "FN": 5870
+   }
+  }
+ },
+ "ucus_basina_makro_f1": {
+  "donus_01": {
+   "telafili": 1.0,
+   "telafisiz": 0.2987
+  },
+  "donus_02": {
+   "telafili": 1.0,
+   "telafisiz": 0.273
+  },
+  "donus_03": {
+   "telafili": 1.0,
+   "telafisiz": 0.0861
+  },
+  "donus_04": {
+   "telafili": 1.0,
+   "telafisiz": 0.0769
+  },
+  "duz_01": {
+   "telafili": 1.0,
+   "telafisiz": 0.0085
+  },
+  "duz_02": {
+   "telafili": 1.0,
+   "telafisiz": 0.0106
+  },
+  "duz_03": {
+   "telafili": 1.0,
+   "telafisiz": 0.1379
+  },
+  "duz_04": {
+   "telafili": 1.0,
+   "telafisiz": 0.0398
+  },
+  "yukseklik_01": {
+   "telafili": 1.0,
+   "telafisiz": 0.1151
+  },
+  "yukseklik_02": {
+   "telafili": 1.0,
+   "telafisiz": 0.0996
+  },
+  "yukseklik_03": {
+   "telafili": 1.0,
+   "telafisiz": 0.2738
+  },
+  "yukseklik_04": {
+   "telafili": 1.0,
+   "telafisiz": 0.0348
+  }
+ },
+ "kazanim_makro_f1": 0.8535
+}
