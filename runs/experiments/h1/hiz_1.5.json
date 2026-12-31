@@ -13,98 +13,98 @@
   "esik_px": 3.0,
   "gecti": true
  },
- "toplam_karar": 7707,
+ "toplam_karar": 7380,
  "telafili": {
-  "makro_f1": 0.9926,
+  "makro_f1": 0.9838,
   "siniflar": {
    "HAREKETLI": {
     "P": 1.0,
-    "R": 0.9754,
-    "F1": 0.9875,
-    "TP": 1228,
+    "R": 0.9483,
+    "F1": 0.9735,
+    "TP": 1302,
     "FP": 0,
-    "FN": 31
+    "FN": 71
    },
    "SABIT": {
-    "P": 0.9952,
+    "P": 0.9883,
     "R": 1.0,
-    "F1": 0.9976,
-    "TP": 6448,
-    "FP": 31,
+    "F1": 0.9941,
+    "TP": 6007,
+    "FP": 71,
     "FN": 0
    }
   }
  },
  "telafisiz": {
-  "makro_f1": 0.2144,
+  "makro_f1": 0.2419,
   "siniflar": {
    "HAREKETLI": {
-    "P": 0.162,
-    "R": 0.9063,
-    "F1": 0.2749,
-    "TP": 1141,
-    "FP": 5901,
-    "FN": 118
+    "P": 0.1752,
+    "R": 0.8252,
+    "F1": 0.2891,
+    "TP": 1133,
+    "FP": 5333,
+    "FN": 240
    },
    "SABIT": {
-    "P": 0.8226,
-    "R": 0.0848,
-    "F1": 0.1538,
-    "TP": 547,
-    "FP": 118,
-    "FN": 5901
+    "P": 0.7374,
+    "R": 0.1122,
+    "F1": 0.1948,
+    "TP": 674,
+    "FP": 240,
+    "FN": 5333
    }
   }
  },
  "ucus_basina_makro_f1": {
   "donus_01": {
    "telafili": 1.0,
-   "telafisiz": 0.2904
+   "telafisiz": 0.4151
   },
   "donus_02": {
    "telafili": 1.0,
-   "telafisiz": 0.4086
+   "telafisiz": 0.5052
   },
   "donus_03": {
    "telafili": 1.0,
-   "telafisiz": 0.1598
+   "telafisiz": 0.1518
   },
   "donus_04": {
    "telafili": 1.0,
-   "telafisiz": 0.1159
+   "telafisiz": 0.1831
   },
   "duz_01": {
    "telafili": 1.0,
-   "telafisiz": 0.1137
+   "telafisiz": 0.155
   },
   "duz_02": {
    "telafili": 1.0,
-   "telafisiz": 0.1537
+   "telafisiz": 0.1719
   },
   "duz_03": {
    "telafili": 1.0,
-   "telafisiz": 0.173
+   "telafisiz": 0.1949
   },
   "duz_04": {
-   "telafili": 1.0,
-   "telafisiz": 0.1963
+   "telafili": 0.9913,
+   "telafisiz": 0.1352
   },
   "yukseklik_01": {
-   "telafili": 0.9696,
-   "telafisiz": 0.1437
+   "telafili": 0.9821,
+   "telafisiz": 0.0758
   },
   "yukseklik_02": {
    "telafili": 1.0,
-   "telafisiz": 0.0018
+   "telafisiz": 0.0701
   },
   "yukseklik_03": {
-   "telafili": 0.9362,
-   "telafisiz": 0.3216
+   "telafili": 0.9147,
+   "telafisiz": 0.2304
   },
   "yukseklik_04": {
    "telafili": 1.0,
-   "telafisiz": 0.1075
+   "telafisiz": 0.1349
   }
  },
- "kazanim_makro_f1": 0.7782
+ "kazanim_makro_f1": 0.7419
 }

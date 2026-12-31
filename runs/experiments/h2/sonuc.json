@@ -7,61 +7,71 @@
   "ucus": 12,
   "tohum": 42
  },
- "toplam_karar": 11907,
+ "toplam_karar": 12373,
  "taban": {
-  "yanlis_uygun_orani": 0.756,
+  "yanlis_uygun_orani": 0.7491,
   "alani_bulma_orani": 1.0,
-  "guvensiz_karar": 8958,
-  "guvenli_karar": 2949
+  "guvensiz_karar": 9262,
+  "guvenli_karar": 3111
  },
  "tam": {
-  "yanlis_uygun_orani": 0.3089,
-  "alani_bulma_orani": 0.432,
-  "guvensiz_karar": 8958,
-  "guvenli_karar": 2949
+  "yanlis_uygun_orani": 0.3139,
+  "alani_bulma_orani": 0.4481,
+  "guvensiz_karar": 9262,
+  "guvenli_karar": 3111
  },
  "tur_kirilimi": {
   "taban": {
    "bilinen_engel": {
-    "yanlis_uygun_orani": 0.2465,
-    "karar": 2901
+    "yanlis_uygun_orani": 0.2498,
+    "karar": 3098
    },
    "bilinmeyen_engel": {
     "yanlis_uygun_orani": 1.0,
-    "karar": 3060
+    "karar": 3168
    },
    "gizli_engel": {
     "yanlis_uygun_orani": 1.0,
-    "karar": 2997
+    "karar": 2996
    }
   },
   "tam": {
    "bilinen_engel": {
     "yanlis_uygun_orani": 0.0,
-    "karar": 2901
+    "karar": 3098
    },
    "bilinmeyen_engel": {
-    "yanlis_uygun_orani": 0.4533,
-    "karar": 3060
+    "yanlis_uygun_orani": 0.4798,
+    "karar": 3168
    },
    "gizli_engel": {
-    "yanlis_uygun_orani": 0.4605,
-    "karar": 2997
+    "yanlis_uygun_orani": 0.463,
+    "karar": 2996
    }
   }
  },
  "bilinmeyen_engel_skoru": {
   "bos": {
-   "ortanca": 0.146,
-   "ortalama": 0.166,
-   "esigi_asan_oran": 0.007,
-   "orneklem": 2942
+   "ortanca": 0.162,
+   "ortalama": 0.173,
+   "y10": 0.103,
+   "y90": 0.262,
+   "esigi_asan_oran": 0.006,
+   "orneklem": 3108
   },
   "bilinmeyen_engel": {
-   "ortanca": 0.202,
-   "ortalama": 0.203,
-   "esigi_asan_oran": 0.008,
-   "orneklem": 3054
+   "ortanca": 0.187,
+   "ortalama": 0.201,
+   "y10": 0.145,
+   "y90": 0.273,
+   "esigi_asan_oran": 0.012,
+   "orneklem": 3163
   }
+ },
+ "sezgiselin_ayirt_ediciligi": {
+  "auc": 0.6377,
+  "en_iyi_esik": 0.14,
+  "en_iyi_esikte_youden_j": 0.3409,
+  "aciklama": "AUC 0,5 = ayirt etmiyor; J = dogru yakalama - yanlis alarm"
  }
 }

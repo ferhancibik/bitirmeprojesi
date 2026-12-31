@@ -9,102 +9,102 @@
   "tohum": 42
  },
  "gecit": {
-  "sabit_nesne_kalan_yer_degistirme_px": 0.23,
+  "sabit_nesne_kalan_yer_degistirme_px": 0.24,
   "esik_px": 3.0,
   "gecti": true
  },
- "toplam_karar": 10208,
+ "toplam_karar": 10216,
  "telafili": {
-  "makro_f1": 0.3791,
+  "makro_f1": 0.3752,
   "siniflar": {
    "HAREKETLI": {
-    "P": 0.8276,
-    "R": 0.0058,
-    "F1": 0.0115,
-    "TP": 24,
-    "FP": 5,
-    "FN": 4111
+    "P": 1.0,
+    "R": 0.0045,
+    "F1": 0.009,
+    "TP": 19,
+    "FP": 0,
+    "FN": 4190
    },
    "SABIT": {
-    "P": 0.5961,
-    "R": 0.9992,
-    "F1": 0.7467,
-    "TP": 6068,
-    "FP": 4111,
-    "FN": 5
+    "P": 0.5891,
+    "R": 1.0,
+    "F1": 0.7414,
+    "TP": 6007,
+    "FP": 4190,
+    "FN": 0
    }
   }
  },
  "telafisiz": {
-  "makro_f1": 0.2617,
+  "makro_f1": 0.3,
   "siniflar": {
    "HAREKETLI": {
-    "P": 0.3355,
-    "R": 0.7103,
-    "F1": 0.4557,
-    "TP": 2937,
-    "FP": 5818,
-    "FN": 1198
+    "P": 0.3329,
+    "R": 0.6322,
+    "F1": 0.4361,
+    "TP": 2661,
+    "FP": 5333,
+    "FN": 1548
    },
    "SABIT": {
-    "P": 0.1755,
-    "R": 0.042,
-    "F1": 0.0678,
-    "TP": 255,
-    "FP": 1198,
-    "FN": 5818
+    "P": 0.3033,
+    "R": 0.1122,
+    "F1": 0.1638,
+    "TP": 674,
+    "FP": 1548,
+    "FN": 5333
    }
   }
  },
  "ucus_basina_makro_f1": {
   "donus_01": {
-   "telafili": 0.4459,
-   "telafisiz": 0.1923
+   "telafili": 0.4254,
+   "telafisiz": 0.5863
   },
   "donus_02": {
-   "telafili": 0.3549,
-   "telafisiz": 0.2875
+   "telafili": 0.3691,
+   "telafisiz": 0.5355
   },
   "donus_03": {
-   "telafili": 0.3262,
-   "telafisiz": 0.1957
+   "telafili": 0.3522,
+   "telafisiz": 0.301
   },
   "donus_04": {
-   "telafili": 0.4166,
-   "telafisiz": 0.3632
+   "telafili": 0.4178,
+   "telafisiz": 0.2201
   },
   "duz_01": {
-   "telafili": 0.3629,
-   "telafisiz": 0.128
+   "telafili": 0.3734,
+   "telafisiz": 0.2046
   },
   "duz_02": {
-   "telafili": 0.4016,
-   "telafisiz": 0.2475
+   "telafili": 0.3156,
+   "telafisiz": 0.1429
   },
   "duz_03": {
-   "telafili": 0.3745,
-   "telafisiz": 0.2984
+   "telafili": 0.4066,
+   "telafisiz": 0.2699
   },
   "duz_04": {
-   "telafili": 0.3974,
-   "telafisiz": 0.223
+   "telafili": 0.368,
+   "telafisiz": 0.2075
   },
   "yukseklik_01": {
-   "telafili": 0.3686,
-   "telafisiz": 0.2844
+   "telafili": 0.3718,
+   "telafisiz": 0.1299
   },
   "yukseklik_02": {
-   "telafili": 0.4029,
-   "telafisiz": 0.2527
+   "telafili": 0.404,
+   "telafisiz": 0.273
   },
   "yukseklik_03": {
-   "telafili": 0.3265,
-   "telafisiz": 0.2634
+   "telafili": 0.3368,
+   "telafisiz": 0.2352
   },
   "yukseklik_04": {
-   "telafili": 0.4083,
-   "telafisiz": 0.2366
+   "telafili": 0.3873,
+   "telafisiz": 0.2271
   }
  },
- "kazanim_makro_f1": 0.1174
+ "kazanim_makro_f1": 0.0752
 }

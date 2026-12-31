@@ -35,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import zlib
 from pathlib import Path
 
 import cv2
@@ -194,6 +195,17 @@ def tur_kirilimi(kayit: dict, kol: str) -> dict:
     return out
 
 
+def _kararli_tohum(taban: int, ad: str) -> int:
+    """Ucus adindan KARARLI tohum.
+
+    Burada once hash(ad) kullanilmisti ve bu bir kusurdu: Python'da dize
+    hash'i surec basina rastgelelestirilir (PYTHONHASHSEED), yani ayni komut
+    her kosuda FARKLI yerlesim uretiyordu ve belgelerdeki sayilar yeniden
+    uretilemiyordu. crc32 surecten bagimsizdir.
+    """
+    return taban + zlib.crc32(ad.encode("utf-8")) % 1000
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ucuslar", default="sim/ucuslar")
@@ -213,7 +225,7 @@ def main() -> int:
 
     for d in dizinler:
         u = ucus_oku(d)
-        alanlar = alanlari_kur(u, args.alan_basina, args.tohum + hash(d.name) % 1000)
+        alanlar = alanlari_kur(u, args.alan_basina, _kararli_tohum(args.tohum, d.name))
         r = ucusu_kos(u, alanlar, cfg)
         for k in toplam:
             toplam[k].extend(r["kayit"][k])

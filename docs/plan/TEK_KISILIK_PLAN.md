@@ -85,7 +85,7 @@ Artık ekip üç kişi değil; **sen, ben ve makine.**
 | Z3 | VisDrone train + test-dev indir | ben | 10 dk | 25 dk bekleme |
 | Z4 | Veriyi yeniden üret (etiket, bölünme, sentetik) | ben | 20 dk | 30 dk |
 | Z5 | ✅ **Slayt H1** = AB-11 homografi telafisi (Makro F1) | ben | bitti | [h1_hareket_telafisi.md](../h1_hareket_telafisi.md) |
-| Z6 | **Slayt H4** = AB-10 RANSAC + AB-9 SIFT/ORB (yanlış kabul) | ben | 6 saat | — |
+| Z6 | ✅ **Slayt H4** = AB-10 RANSAC + AB-9 SIFT/ORB | ben | bitti | [h4_referans_esleme.md](../h4_referans_esleme.md) — yanlış kabul 0,260 → 0,040, bulma 0,761 → 0,964 |
 | Z7 | ✅ **Slayt H2** = yanlış "inişe uygun" oranı | ben | bitti | [h2_inis_uygunlugu.md](../h2_inis_uygunlugu.md) — güvenlik freni tutmadı |
 | Z8 | ✅ **Slayt H3** = 12 bağımsız İHA uçuşu, eşli bootstrap | ben | bitti | [h3_benzetim.md](../h3_benzetim.md) — KITTI yerine gerçek uçuş |
 | Z9 | ✅ İki ayrı H1–H4 karışıklığı giderildi | ben | bitti | [hipotez_eslemesi.md](../hipotez_eslemesi.md) — dosyadaki adlar teslim edilmiş PDF'lere atıf olduğu için değiştirilmedi |
@@ -109,7 +109,7 @@ Artık ekip üç kişi değil; **sen, ben ve makine.**
 | D2 | **UAP/UAİ gerçek çekim** — A4 çıktı + telefon, 50+ kare | **sen** | 2 saat | — |
 | D3 | Gerçek çekimle ince ayar ve ölçüm | ben + makine | 1 saat | 1 saat |
 | D4 | **Etiketli video** — 1 dk çek, 100 kare elle etiketle | **sen** | 3 saat | — |
-| D5 | Takip nicel ölçümü (MOTA / IDF1) — 7 numaralı eski kusur | ben | 4 saat | — |
+| D5 | ✅ Takip nicel ölçümü (MOTA / IDF1) | ben | bitti | [takip_olcumu.md](../takip_olcumu.md) — kutu gürültüsü tespit kaybından beter |
 | D6 | **FR_021 inceleme arayüzü** | ben | 1 gün | — |
 | D7 | CI'ya ruff + mypy | ben | 1 saat | — |
 | D8 | ✅ `docs/simulasyon_karari.md` | ben | bitti | neden gerekti / nasıl yapıldı / neyi karşılamıyor |

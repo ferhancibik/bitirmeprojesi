@@ -12,7 +12,7 @@ tutmadı.** Yanlış uygun oranı yarıdan fazla düştü, ancak alanı bulma or
 ## Kuruluş
 
 12 K4 uçuşu, her uçuşta dört türden ikişer iniş alanı (4 m × 4 m), toplam
-**11.907 karar**. Gerçek etiket kuruluş gereği kesin: alanın üzerinde engel
+**12.373 karar**. Gerçek etiket kuruluş gereği kesin: alanın üzerinde engel
 varsa alan güvensizdir.
 
 | Tür | Ne var | Beklenen |
@@ -31,44 +31,48 @@ kuralın değil **fiziğin** ölçüldüğü gerçek bir yanlış kabuldür.
 
 | | Taban (yalnız tespit) | Tam sistem |
 |---|---|---|
-| **Yanlış uygun oranı** | **0,756** | **0,309** |
-| Alanı bulma oranı | 1,000 | 0,432 |
+| **Yanlış uygun oranı** | **0,749** | **0,314** |
+| Alanı bulma oranı | 1,000 | 0,448 |
 
 Tür kırılımı (yanlış uygun oranı):
 
 | Tür | Taban | Tam sistem |
 |---|---|---|
-| `bilinen_engel` | 0,247 | **0,000** |
-| `bilinmeyen_engel` | **1,000** | 0,453 |
-| `gizli_engel` | **1,000** | 0,461 |
+| `bilinen_engel` | 0,250 | **0,000** |
+| `bilinmeyen_engel` | **1,000** | 0,480 |
+| `gizli_engel` | **1,000** | 0,463 |
 
 Okunuşu:
 
 - Tam sistem **bilinen engeli hiç kaçırmıyor** (0,000). Taban kol bile
-  bunların çoğunu yakalıyor (0,247), çünkü taban zaten insan/taşıt
-  örtüşmesine bakıyor; kalan 0,247 engelin kare dışına çıktığı karelerden
+  bunların çoğunu yakalıyor (0,250), çünkü taban zaten insan/taşıt
+  örtüşmesine bakıyor; kalan 0,250 engelin kare dışına çıktığı karelerden
   geliyor.
 - Bilinmeyen ve gizli engelde taban **her seferinde** yanılıyor (1,000).
   Tanım gereği öyle: taban yalnız insan/taşıt sınıflarına bakar.
-- Tam sistem bunları yarıya indiriyor (1,000 → ~0,45) ama bitirmiyor.
+- Tam sistem bunları yarıya indiriyor (1,000 → ~0,47) ama bitirmiyor.
 
 ## Güvenlik freni tutmadı
 
 Vize raporu şunu taahhüt ediyor: *olumlu örnekleri bulma oranı 5 puandan
-fazla düşerse iyileşme sayılmaz.* Alanı bulma oranı 1,000'den 0,432'ye,
-yani **56,8 puan** düştü. Bu fren tutmadı ve öyle yazılmalı.
+fazla düşerse iyileşme sayılmaz.* Alanı bulma oranı 1,000'den 0,448'e,
+yani **55,2 puan** düştü. Bu fren tutmadı ve öyle yazılmalı.
 
 Kaybın nereden geldiği ölçüldü — zamansal doğrulama penceresi taranarak:
 
-| Ardışık boş kare şartı | Alanı bulma oranı |
-|---|---|
-| 1 (zamansal doğrulama yok) | 0,542 |
-| 3 | 0,511 |
-| 5 | 0,495 |
-| 10 (mevcut ayar) | 0,432 |
+| Ardışık boş kare şartı | Yanlış uygun | Alanı bulma |
+|---|---|---|
+| 1 (zamansal doğrulama yok) | 0,361 | 0,518 |
+| 3 | 0,350 | 0,502 |
+| 5 | 0,340 | 0,487 |
+| 10 (mevcut ayar) | 0,314 | 0,448 |
 
-Yani zamansal doğrulama 11 puan tutuyor; geri kalan **46 puan tam
-görünürlük kuralından** geliyor (FR_010: alanın bir bölümü kare dışındaysa
+Tablo iki yönlü okunur: pencereyi büyütmek yanlış uygun oranını 0,361'den
+0,314'e indiriyor ama alanı bulma oranını 0,518'den 0,448'e düşürüyor —
+güvenlikle kullanılabilirlik arasında doğrudan takas.
+
+Zamansal doğrulamanın payı 7 puan; geri kalan **48 puan tam görünürlük
+kuralından** geliyor (FR_010: alanın bir bölümü kare dışındaysa
 inilemez). Alan uçuş boyunca karenin kenarından girip çıktığı için
 karelerin büyük bölümünde kısmi görünür kalıyor.
 
@@ -85,16 +89,16 @@ karşılamadığı sayıldı:
 
 | | Ortanca | %10–%90 aralığı |
 |---|---|---|
-| Boş alan | 0,157 | 0,098 – 0,216 |
-| Üzerinde sınıfsız cisim | 0,186 | 0,137 – 0,265 |
+| Boş alan | 0,162 | 0,103 – 0,262 |
+| Üzerinde sınıfsız cisim | 0,187 | 0,145 – 0,273 |
 
-- **AUC = 0,682** (0,5 = yazı tura)
-- En iyi eşik 0,16, orada **Youden J = 0,287**
+- **AUC = 0,638** (0,5 = yazı tura)
+- En iyi eşik 0,14, orada **Youden J = 0,341**
 
 Yani "eşik yanlış seçilmişti" itirazı geçerli değil: **hiçbir eşik** bu iki
 dağılımı ayıramıyor. Üstelik kurulu eşik 0,50; skorların neredeyse hiçbiri
 oraya ulaşmıyor, dolayısıyla sezgisel pratikte **hiç çalışmıyor**. Tam
-sistemin bilinmeyen engeldeki 1,000 → 0,453 kazanımı sezgiselden değil,
+sistemin bilinmeyen engeldeki 1,000 → 0,480 kazanımı sezgiselden değil,
 tam görünürlük kuralından geliyor.
 
 Bu, gereksinim raporunun çekirdek-sonrası işi olarak planladığı PatchCore
@@ -117,3 +121,8 @@ sayısal gerekçesidir.
 py -I scripts/experiment_h2.py --out runs/experiments/h2/sonuc.json
 py -I scripts/experiment_h2.py --dogrulama-karesi 1 --out runs/experiments/h2/dogrulama_1.json
 ```
+
+Bu komutlar yukarıdaki sayıları **gerçekten** yeniden üretir; dört koşunun
+dördünde de karar sayısı 12.373 çıkıyor. İlk sürümde üretmiyorlardı: tohum
+`hash(ucus_adi)` ile türetiliyordu ve Python'da dize karması süreç başına
+rastgeleleştirilir. `zlib.crc32` ile değiştirildi.
