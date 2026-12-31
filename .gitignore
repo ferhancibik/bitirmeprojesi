@@ -50,3 +50,6 @@ sim/ucuslar/*/kareler/
 sim/ucuslar/*/odom.txt
 sim/ucuslar/*/camera_info.txt
 sim/k2_kareler/
+
+# Ultralytics dogrulama ciktilari (gorseller; yeniden uretilebilir)
+runs/detect/
