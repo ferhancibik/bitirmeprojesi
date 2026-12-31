@@ -205,6 +205,22 @@ tam ikame değil; en uç durumda birikiyorlar.
 | En küçük yaya kritikse | n+P2 @1280 | en zor dizide 0,2116, en iyisi; bedeli 143 ms |
 | En sıkı bütçe | n @640 | 32 ms |
 
+### Bu bulgu sistemin mevcut ayarını doğruluyor
+
+Sistem zaten **nano @1600** kullanıyor (`config/default.yaml`, `imgsz: 1600`).
+O seçim doğrulama kümesindeki bir çözünürlük taramasından gelmişti
+([insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md)) — yani "hangi
+çözünürlük en iyi" sorusuna cevaptı.
+
+Buradaki deney farklı bir soru soruyor: **hesabı kapasiteye mi çözünürlüğe mi
+harcamalı?** Cevap aynı yönü gösteriyor. İki bağımsız kanıt hattı aynı ayara
+çıkıyor, yani 1600 keyfî değil.
+
+Savunmada bunun değeri şu: "neden küçük model?" sorusunun cevabı artık
+"donanım kısıtı" değil. Ölçülmüş cevap: **aynı hesapla büyük modele geçmek,
+küçük modeli yüksek çözünürlükte çalıştırmaktan daha az kazandırıyor.**
+Bu bir mazeret değil, gerekçeli bir tasarım kararıdır.
+
 Not: buradaki süreler 30 kare üzerinden bu makinede ölçüldü ve
 [model_matrisi.md](model_matrisi.md)'deki eski tabloyla **doğrudan
 karşılaştırılamaz** (farklı model sürümü, farklı ölçüm yordamı).
