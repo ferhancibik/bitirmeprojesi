@@ -232,6 +232,16 @@ Savunmada bunun değeri şu: "neden küçük model?" sorusunun cevabı artık
 küçük modeli yüksek çözünürlükte çalıştırmaktan daha az kazandırıyor.**
 Bu bir mazeret değil, gerekçeli bir tasarım kararıdır.
 
+**Önemli metodolojik sınır.** Buradaki bütün modeller **640 pikselde
+eğitildi**; yalnız çıkarım çözünürlüğü değiştirildi. Yani bu bölüm "eğitim
+çözünürlüğünü artırmak ne kazandırır" sorusunu değil, **"640'ta eğitilmiş bir
+modeli daha büyük girdiyle çalıştırmak ne kazandırır"** sorusunu ölçüyor. İkisi
+aynı şey değil: eğitim ve çıkarım çözünürlüğü uyuşmadığında modelin gördüğü
+nesne ölçeği kaydığı için bu sayılar **tavan değil, alt sınırdır** — 1600'de
+eğitilmiş bir model muhtemelen daha iyisini yapardı. Ana sonuç (hesabı
+kapasiteye değil çözünürlüğe harcamak daha verimli) bundan etkilenmiyor,
+hatta uyuşmazlığa rağmen elde edildiği için daha da güçlüdür.
+
 Not: buradaki süreler 30 kare üzerinden bu makinede ölçüldü ve
 [model_matrisi.md](model_matrisi.md)'deki eski tabloyla **doğrudan
 karşılaştırılamaz** (farklı model sürümü, farklı ölçüm yordamı).
