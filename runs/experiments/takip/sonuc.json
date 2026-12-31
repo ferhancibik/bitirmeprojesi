@@ -1,0 +1,125 @@
+{
+ "ayar": {
+  "hareketli": 8,
+  "hiz_m_s": [
+   1.0,
+   2.5
+  ],
+  "fps": 10,
+  "eslesme_iou": 0.5,
+  "ucus": 12,
+  "tohum": 42
+ },
+ "dusme_taramasi": {
+  "0.0": {
+   "MOTA": 0.9902,
+   "IDF1": 0.9933,
+   "kimlik_degisimi": 4,
+   "FP": 0,
+   "FN": 113,
+   "GT": 11972,
+   "IDTP": 11836,
+   "IDFP": 23,
+   "IDFN": 136,
+   "dizi": 12
+  },
+  "0.1": {
+   "MOTA": 0.8892,
+   "IDF1": 0.9374,
+   "kimlik_degisimi": 6,
+   "FP": 0,
+   "FN": 1320,
+   "GT": 11972,
+   "IDTP": 10604,
+   "IDFP": 48,
+   "IDFN": 1368,
+   "dizi": 12
+  },
+  "0.2": {
+   "MOTA": 0.7947,
+   "IDF1": 0.8752,
+   "kimlik_degisimi": 12,
+   "FP": 0,
+   "FN": 2446,
+   "GT": 11972,
+   "IDTP": 9407,
+   "IDFP": 119,
+   "IDFN": 2565,
+   "dizi": 12
+  },
+  "0.3": {
+   "MOTA": 0.6859,
+   "IDF1": 0.8069,
+   "kimlik_degisimi": 18,
+   "FP": 0,
+   "FN": 3742,
+   "GT": 11972,
+   "IDTP": 8151,
+   "IDFP": 79,
+   "IDFN": 3821,
+   "dizi": 12
+  },
+  "0.5": {
+   "MOTA": 0.4747,
+   "IDF1": 0.6285,
+   "kimlik_degisimi": 53,
+   "FP": 0,
+   "FN": 6236,
+   "GT": 11972,
+   "IDTP": 5565,
+   "IDFP": 171,
+   "IDFN": 6407,
+   "dizi": 12
+  }
+ },
+ "gurultu_taramasi": {
+  "0.0": {
+   "MOTA": 0.9902,
+   "IDF1": 0.9933,
+   "kimlik_degisimi": 4,
+   "FP": 0,
+   "FN": 113,
+   "GT": 11972,
+   "IDTP": 11836,
+   "IDFP": 23,
+   "IDFN": 136,
+   "dizi": 12
+  },
+  "2.0": {
+   "MOTA": 0.9893,
+   "IDF1": 0.9924,
+   "kimlik_degisimi": 18,
+   "FP": 3,
+   "FN": 107,
+   "GT": 11972,
+   "IDTP": 11830,
+   "IDFP": 38,
+   "IDFN": 142,
+   "dizi": 12
+  },
+  "5.0": {
+   "MOTA": 0.5599,
+   "IDF1": 0.6205,
+   "kimlik_degisimi": 301,
+   "FP": 2053,
+   "FN": 2915,
+   "GT": 11972,
+   "IDTP": 7161,
+   "IDFP": 3949,
+   "IDFN": 4811,
+   "dizi": 12
+  },
+  "10.0": {
+   "MOTA": -0.1659,
+   "IDF1": 0.1403,
+   "kimlik_degisimi": 730,
+   "FP": 4402,
+   "FN": 8826,
+   "GT": 11972,
+   "IDTP": 1369,
+   "IDFP": 6179,
+   "IDFN": 10603,
+   "dizi": 12
+  }
+ }
+}
