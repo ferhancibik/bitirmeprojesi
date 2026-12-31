@@ -14,6 +14,7 @@ Kullanim:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -156,7 +157,17 @@ def main() -> int:
     # FR_016-018: yapilandirmada referans tanimliysa isleme hattina ver. Yoksa
     # referans esleme asamasi hic calismaz (oturum yine hatasiz gorunur), bu
     # yuzden kac referansin yuklendigi ekrana basiliyor.
-    referanslar = [ReferenceItem(**r) for r in cfg.get("references", [])]
+    # Referanslar oturumun KENDI klasorunden okunur (references/kunye.json),
+    # yapilandirmadan degil: her oturumun referansi farklidir ve yapilandirmaya
+    # sabit yol yazmak, baska bir oturum kosuldugunda sessizce yanlis referansi
+    # yukler. Kunye yoksa referans esleme asamasi calismaz.
+    kunye_yolu = images_dir / "references" / "kunye.json"
+    ham_referanslar = []
+    if kunye_yolu.exists():
+        ham_referanslar = json.loads(kunye_yolu.read_text(encoding="utf-8")).get("referanslar", [])
+    referanslar = [
+        ReferenceItem(**{k: v for k, v in r.items() if k != "beklenen"}) for r in ham_referanslar
+    ]
     for r in referanslar:
         r.reference_image_path = str(ROOT / r.reference_image_path) if r.reference_image_path else None
     if referanslar:

@@ -97,10 +97,28 @@ def main() -> int:
         yok_kaynak = next((p for p in adaylar if p.stem.split("_")[0] not in kendi), adaylar[0])
     yok_bilgi = _kes(Path(yok_kaynak), cikti / "ref_yok.jpg", YAMA)
 
+    # Kunye dogrudan ReferenceItem alanlariyla yaziliyor: oturum klasorunu
+    # okuyan taraf (run_local_session.py) ek bir cevrim yapmadan kullanabilsin.
+    # Boylece referanslar yapilandirmada sabit yol olarak degil, ait olduklari
+    # oturumun yaninda durur.
     kunye = {
-        "ref_var.jpg": var_bilgi,
-        "ref_yok.jpg": yok_bilgi,
-        "aralik": {"baslangic": args.baslangic, "bitis": args.bitis},
+        "referanslar": [
+            {
+                "reference_url": "local://ref_var.jpg",
+                "reference_image_path": str((cikti / "ref_var.jpg").relative_to(ROOT).as_posix()),
+                "frame_start_image_url": args.baslangic,
+                "frame_end_image_url": args.bitis,
+                "beklenen": "sahnede var",
+            },
+            {
+                "reference_url": "local://ref_yok.jpg",
+                "reference_image_path": str((cikti / "ref_yok.jpg").relative_to(ROOT).as_posix()),
+                "frame_start_image_url": args.baslangic,
+                "frame_end_image_url": args.bitis,
+                "beklenen": "sahnede yok - reddedilmeli",
+            },
+        ],
+        "uretim": {"ref_var.jpg": var_bilgi, "ref_yok.jpg": yok_bilgi},
     }
     (cikti / "kunye.json").write_text(json.dumps(kunye, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 

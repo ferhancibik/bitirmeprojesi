@@ -10,7 +10,8 @@ Kare siralamasi dosya adindaki sira numarasina gore yapilir; sira ihlali
 Isteğe bagli meta.jsonl: her satir bir kareye karsilik gelir ve
 {"sira_no": int, "health_status": 0|1|null, "gt_translation": [x,y,z]|null}
 alanlarini tasiyabilir (sentetik oturumlar / Mid-Air gibi konum etiketli
-veri kaynaklari icin).
+veri kaynaklari icin). Bos satirlar ve '#' ile baslayan yorum satirlari
+atlanir.
 """
 
 from __future__ import annotations
@@ -60,7 +61,12 @@ class LocalFrameSource:
         with meta_path.open("r", encoding="utf-8") as fh:
             for line in fh:
                 line = line.strip()
-                if not line:
+                # Bos satirlar ve '#' ile baslayan yorumlar atlanir. Yorum
+                # destegi, oturumun kaynagini ve health_status gibi SENARYO
+                # alanlarinin olculmus veri olmadigini verinin yaninda
+                # yazabilmek icin var; bu notu ayri bir dosyaya koymak,
+                # klasoru acan birinin onu gormemesi demek olurdu.
+                if not line or line.startswith("#"):
                     continue
                 rec = json.loads(line)
                 gt = rec.get("gt_translation")
