@@ -142,7 +142,8 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 
 | Ne | Neden bırakıldı | Raporda ne yazılacak |
 |---|---|---|
-| **Gazebo + PX4 simülasyonu** | Kurulumu 1,5–2 hafta, tek kişiyle imkânsız | "Kapsam dışı bırakıldı; gerekçe `docs/simulasyon_karari.md`" |
+| ~~Gazebo simülasyonu~~ → **yapıldı** | H3 ölçülemediği için zorunlu hâle geldi; PX4/ROS'suz kısa yoldan kuruldu (gz-jetty, betikli hız komutu) | 12 bağımsız uçuş, H3 ölçüldü; sınırlar `docs/simulasyon_karari.md` |
+| **PX4 SITL uçuş dinamiği** | Benzetim PX4'süz yapıldı: yerçekimi kapalı, gövde hız komutuyla sürülüyor | "Uçuş dinamiği modellenmedi; rüzgâr/titreşim/gaz tepkisi kapsam dışı" |
 | **Mid-Air veri seti** | Başvuru + onay dış tarafa bağlı, süresi belirsiz | Başvuru yapılır; gelirse bonus, gelmezse H3 araç verisiyle savunulur |
 | **ORB-SLAM3** | Derlemesi günler alır, kapsamda değildi | "Karşılaştırma yapılmadı; ölçek kurtarma ile 1,70 m'ye inildi" |
 | **IMU tümleştirme (AB-16 B kolu)** | Mid-Air'e bağlı | "Veri bulunamadı" |
