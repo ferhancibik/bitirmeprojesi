@@ -99,15 +99,15 @@ Vize raporunu tarayınca, kodda karşılığı olmayan taahhütler çıktı:
 
 | Taahhüt | Raporda nasıl geçiyor | Durum | Ne yapılacak |
 |---|---|---|---|
-| **ORB-SLAM3 monoküler** | "**Zorunlu çekirdek**", odometrinin başlangıç yöntemi | ❌ Yok | Ölçek kurtarma yapıldı; farkı dürüstçe yaz ya da dene |
-| **Mid-Air** | "54 yörünge, 420.000+ kare, aşağı bakan kamera **kullanılacaktır**" | ❌ Yok | **Başvuru bugün** — raporda adı geçiyor |
-| **RIFT / termal–RGB** | "Zorunlu çekirdek: sınırlı RIFT deneyi"; LLVIP | ❌ Yok | Küçük bir deney ya da gerekçe |
-| **UAVDT** | Başlangıç verisi olarak incelenecek | ❌ Yok | "İncelendi, kullanılmadı" + gerekçe |
-| **Makro F1** (hareket) | H1'in ana ölçütü | ❌ Ölçülmedi | **AB-11 ile gelecek** |
-| **Yanlış uygun oranı** | H2'nin ana ölçütü, paydası tanımlı | ❌ Ölçülmedi | H2 deneyi |
-| **Yanlış kabul oranı** | H4'ün ana ölçütü, IoU 0,25 **ve** 0,50 | ❌ Ölçülmedi | AB-10 + AB-9 |
+| **ORB-SLAM3 monoküler** | "**Zorunlu çekirdek**", odometrinin başlangıç yöntemi | ✅ Gerekçesi yazıldı | Bırakılanlar tablosu: ölçek kurtarmayla 1,70 m |
+| **Mid-Air** | "54 yörünge, 420.000+ kare, aşağı bakan kamera **kullanılacaktır**" | ✅ Gerekçesi yazıldı | Bırakılanlar tablosu; H3 benzetimle ölçüldü |
+| **RIFT / termal–RGB** | "Zorunlu çekirdek: sınırlı RIFT deneyi"; LLVIP | ✅ Gerekçesi yazıldı (1 Ocak) | Bırakılanlar tablosu: ikinci sensör kapsam dışı |
+| **UAVDT** | Başlangıç verisi olarak incelenecek | ✅ Gerekçesi yazıldı (1 Ocak) | Bırakılanlar tablosu + `veri_indirme_notlari.md` |
+| **Makro F1** (hareket) | H1'in ana ölçütü | ✅ **Ölçüldü** | Telafili 1,000 / telafisiz 0,1602 → [h1](../h1_hareket_telafisi.md) |
+| **Yanlış uygun oranı** | H2'nin ana ölçütü, paydası tanımlı | ✅ **Ölçüldü** | 0,7491 → 0,3139 → [h2](../h2_inis_uygunlugu.md) |
+| **Yanlış kabul oranı** | H4'ün ana ölçütü, IoU 0,25 **ve** 0,50 | ✅ **Ölçüldü** | 0,0272 → 0,0039 → [h4](../h4_referans_esleme.md) |
 | **2.250 karelik oturum, 60 dk** | Dönem sonu kabul ölçütü | 🟡 Kısmi | Uçtan uca koşu + süre ölçümü |
-| **RT-DETR** | "Çekirdek tamamlanırsa sınırlı karşılaştırma" | ❌ Yok | Koşullu — bırakılabilir |
+| **RT-DETR** | "Çekirdek tamamlanırsa sınırlı karşılaştırma" | ✅ Gerekçesi yazıldı (1 Ocak) | Koşul gerçekleşmedi; çözünürlük bulgusu da destekliyor |
 | **SAHI parçalı çıkarım** | Çekirdek sonrası karşılaştırma | ✅ **Var** | `detection/tiling.py` |
 
 > Bunların hepsi yapılmak zorunda değil. Ama **her biri ya yapılacak ya da raporda

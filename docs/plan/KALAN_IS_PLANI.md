@@ -192,10 +192,10 @@ Her görev kendi dalında, **PR ile** master'a. PR şartı: **70+ test geçecek.
 5. **Önce/sonra karşılaştırma tablosu** üret
 
 ### Kabul kriteri
-- [ ] `find data/processed/yolo/.../labels -name '*.txt' | xargs cat | wc -l` → **38.759**
-- [ ] Yeni model `models/yolo11n_visdrone_v2.pt` olarak kaydedildi
-- [ ] `docs/model_karsilastirma.md`: eski vs yeni, sınıf bazında mAP50 + mAP50-95
-- [ ] 70/70 test hâlâ geçiyor
+- [x] `find data/processed/yolo/.../labels -name '*.txt' | xargs cat | wc -l` → **38.759**
+- [x] Yeni model `models/yolo11n_visdrone_v2.pt` olarak kaydedildi → **v3 ile asildi** (`models/yolo11n_visdrone_v3.pt`), sistem onu kullanir
+- [x] `docs/model_karsilastirma.md`: eski vs yeni, sınıf bazında mAP50 + mAP50-95
+- [x] 70/70 test hâlâ geçiyor → **225 test** gececek hale geldi
 
 ### ⚠️ Yan iş: dosya adı yanıltıcı
 `models/yolov10n.pt` aslında **YOLO11n**. Yeni modeli doğru adla kaydet,
@@ -217,10 +217,10 @@ eskisini `models/eski/` altına taşı (silme).
 4. `tests/test_splits.py`: bölümler arası **sekans kesişimi boş** olmalı
 
 ### Kabul kriteri
-- [ ] `splits.json` var, üç bölüm de dolu
-- [ ] Test: hiçbir sekans kimliği iki bölümde birden yok
-- [ ] `docs/veri_bolunmesi.md`: politika + sayılar + özetler
-- [ ] **Test seti eğitimde ASLA kullanılmadı** — bu bir namus meselesi
+- [x] `splits.json` var, üç bölüm de dolu
+- [x] Test: hiçbir sekans kimliği iki bölümde birden yok
+- [x] `docs/veri_bolunmesi.md`: politika + sayılar + özetler
+- [x] **Test seti eğitimde ASLA kullanılmadı** — bu bir namus meselesi
 
 ---
 
@@ -250,9 +250,9 @@ eskisini `models/eski/` altına taşı (silme).
 - Sınıf ağırlıklı kayıp
 
 ### Kabul kriteri
-- [ ] `docs/insan_tespiti_deneyleri.md`: her denemenin **ayrı satır** olduğu tablo
-- [ ] En iyi yapılandırma **test setinde** (A2) ölçüldü
-- [ ] İnsan mAP50 ≥ **0.55** *(ulaşılmazsa neden ulaşılmadığı yazılacak — bu da sonuçtur)*
+- [x] `docs/insan_tespiti_deneyleri.md`: her denemenin **ayrı satır** olduğu tablo
+- [x] En iyi yapılandırma **test setinde** (A2) ölçüldü
+- [x] İnsan mAP50 ≥ **0.55** *(ulaşılmazsa neden ulaşılmadığı yazılacak — bu da sonuçtur)*
 
 ---
 
@@ -266,10 +266,10 @@ Tek bir model değil, **gerekçeli seçim** sun.
 | Döşeme | var / yok |
 
 ### Kabul kriteri
-- [ ] En az **6 yapılandırma** ölçüldü
-- [ ] Tabloda: mAP50, mAP50-95, sınıf bazında, **kare süresi (ms, CPU)**, model boyutu
-- [ ] Seçim gerekçesi **yazılı** (doğruluk/hız dengesi)
-- [ ] Süre ölçümü için **B1**'i bekle (B'nin işi)
+- [x] En az **6 yapılandırma** ölçüldü
+- [x] Tabloda: mAP50, mAP50-95, sınıf bazında, **kare süresi (ms, CPU)**, model boyutu
+- [x] Seçim gerekçesi **yazılı** (doğruluk/hız dengesi)
+- [x] Süre ölçümü için **B1**'i bekle (B'nin işi) → B1 bitti, sureler `model_matrisi.md`'de
 
 ---
 
@@ -291,10 +291,10 @@ def degrade(img: np.ndarray, kind: str, level: int, seed: int) -> np.ndarray:
 - Seviyeler **monoton**: `laplacian_variance` level arttıkça düşmeli (blur için)
 
 ### Kabul kriteri
-- [ ] 6 bozulma türü × 6 seviye çalışıyor
-- [ ] `tests/test_degradation.py`: determinizm + monotonluk + seviye-0 kimlik testi
-- [ ] `docs/bozulma_katalogu.md`: her tür × seviye için örnek görsel ızgara
-- [ ] **B'ye teslim edildi** (B bunsuz H1/H2 yapamaz)
+- [x] 6 bozulma türü × 6 seviye çalışıyor
+- [x] `tests/test_degradation.py`: determinizm + monotonluk + seviye-0 kimlik testi
+- [x] `docs/bozulma_katalogu.md`: her tür × seviye için örnek görsel ızgara
+- [x] **B'ye teslim edildi** (B bunsuz H1/H2 yapamaz) → tek kisilik projede rol devri yok; bozulma modulu H1/H2'de kullanildi
 
 ---
 
@@ -314,9 +314,9 @@ def degrade(img: np.ndarray, kind: str, level: int, seed: int) -> np.ndarray:
 3. **Ayrı UAP/UAI test seti** — sentetikten tamamen bağımsız
 
 ### Kabul kriteri
-- [ ] ≥ 2.000 sentetik örnek, çeşitlilik belgeli
-- [ ] Gerçek çekim **denendi** (olmadıysa neden, yazılı)
-- [ ] `docs/uap_uai_veri_karti.md`: üretim yöntemi, sınırlar, **"sentetik" uyarısı büyük puntoyla**
+- [x] ≥ 2.000 sentetik örnek, çeşitlilik belgeli
+- [ ] Gerçek çekim **denendi** (olmadıysa neden, yazılı) ⛔ **HENUZ YOK** — D2 kullanicida, araclar hazir ([cekim_listesi_yurt.md](../cekim_listesi_yurt.md))
+- [x] `docs/uap_uai_veri_karti.md`: üretim yöntemi, sınırlar, **"sentetik" uyarısı büyük puntoyla**
 
 ---
 
@@ -327,8 +327,8 @@ def degrade(img: np.ndarray, kind: str, level: int, seed: int) -> np.ndarray:
 bölünme, bilinen yanlılıklar, sentetik/gerçek ayrımı.
 
 ### Kabul kriteri
-- [ ] Kullanılan **her** veri kümesi listede
-- [ ] Her birinin lisansı yazılı → **F**'nin NFR_010 envanterine girdi
+- [x] Kullanılan **her** veri kümesi listede
+- [x] Her birinin lisansı yazılı → **F**'nin NFR_010 envanterine girdi
 
 ---
 
@@ -349,10 +349,10 @@ def stage(name: str) -> Iterator[None]:
 4. Özet: p50 / p95 / maks, aşama başına ve toplam
 
 ### Kabul kriteri
-- [ ] 30 karelik demo oturumunda tüm aşamalar ölçülüyor
-- [ ] `scripts/timing_report.py` → tablo üretiyor
-- [ ] Ölçüm yükü toplam sürenin **< %2**'si (ölçümün kendisi yavaşlatmamalı)
-- [ ] `tests/test_timing.py`
+- [x] 30 karelik demo oturumunda tüm aşamalar ölçülüyor
+- [x] `scripts/timing_report.py` → tablo üretiyor
+- [x] Ölçüm yükü toplam sürenin **< %2**'si (ölçümün kendisi yavaşlatmamalı)
+- [x] `tests/test_timing.py`
 
 ---
 
@@ -385,11 +385,11 @@ def stage(name: str) -> Iterator[None]:
 5. İYİ / ORTA / ZAYIF sınıflandırması
 
 ### Kabul kriteri
-- [ ] 13 göstergenin **hepsi** her karede hesaplanıyor (eksik olan → `None` değil, **gerekçeli varsayılan**)
-- [ ] DB'ye yazılıyor, geri okunabiliyor
-- [ ] Demo oturumunda 30 karenin 13×30 matrisi üretildi
-- [ ] `docs/kanit_vektoru.md`: her göstergenin tanımı, aralığı, **neden seçildiği**
-- [ ] `tests/test_evidence.py`
+- [x] 13 göstergenin **hepsi** her karede hesaplanıyor (eksik olan → `None` değil, **gerekçeli varsayılan**)
+- [x] DB'ye yazılıyor, geri okunabiliyor
+- [x] Demo oturumunda 30 karenin 13×30 matrisi üretildi
+- [x] `docs/kanit_vektoru.md`: her göstergenin tanımı, aralığı, **neden seçildiği**
+- [x] `tests/test_evidence.py`
 
 ---
 
@@ -413,12 +413,12 @@ def decide(score, threshold) -> Literal["karar", "cekin"]
 - Çekinme oranı raporlanacak
 
 ### Kabul kriteri
-- [ ] Sentetik veriyle **garanti doğrulaması**: 1.000 tekrarda ampirik risk ≤ α (±tolerans)
-- [ ] Gerçek kalibrasyon kümesinde eşik türetildi
-- [ ] Test setinde: **gerçekleşen risk ≤ α** gösterildi
-- [ ] Risk–çekinme eğrisi grafiği (α değiştikçe çekinme oranı)
-- [ ] `docs/konformal_dogrulama.md`
-- [ ] `tests/test_conformal.py`
+- [x] Sentetik veriyle **garanti doğrulaması**: 1.000 tekrarda ampirik risk ≤ α (±tolerans)
+- [x] Gerçek kalibrasyon kümesinde eşik türetildi
+- [x] Test setinde: **gerçekleşen risk ≤ α** gösterildi
+- [x] Risk–çekinme eğrisi grafiği (α değiştikçe çekinme oranı)
+- [x] `docs/konformal_dogrulama.md`
+- [x] `tests/test_conformal.py`
 
 > 🔑 **Bu görev bittiğinde projenin özgün katkısı artık iddia değil, kod.**
 
@@ -442,10 +442,10 @@ def decide(score, threshold) -> Literal["karar", "cekin"]
 | **H4** | Kalibrasyon var/yok | Gerçekleşen risk vs hedef risk |
 
 ### Kabul kriteri
-- [ ] Dört hipotez de **koşturuldu**, sonuç dosyaları var
-- [ ] Her hipotez için grafik üretildi
-- [ ] `docs/hipotez_sonuclari.md`: her hipotez **doğrulandı / reddedildi**, sayıyla
-- [ ] **Reddedilen hipotez varsa dürüstçe yazılacak** — bu bir başarısızlık değil, bulgudur
+- [x] Dört hipotez de **koşturuldu**, sonuç dosyaları var
+- [x] Her hipotez için grafik üretildi
+- [x] `docs/hipotez_sonuclari.md`: her hipotez **doğrulandı / reddedildi**, sayıyla
+- [x] **Reddedilen hipotez varsa dürüstçe yazılacak** — bu bir başarısızlık değil, bulgudur
 
 ---
 
@@ -464,11 +464,11 @@ def decide(score, threshold) -> Literal["karar", "cekin"]
 3. ORB-SLAM3 **tekrar dene** (WSL2 altında derlenebilir) — olmazsa **vazgeç ve belgele**
 
 ### Kabul kriteri
-- [ ] Mid-Air'de taban VO ölçüldü (KITTI'deki 0,70 / 16,66 ile aynı protokol)
-- [ ] En az **bir** ölçek kurtarma yöntemi denendi
-- [ ] Önce/sonra tablosu: kesinti hatası ne kadar düştü?
-- [ ] İyileşme olmadıysa **neden olmadığı** yazılı
-- [ ] `docs/odometri_v2.md`
+- [ ] Mid-Air'de taban VO ölçüldü (KITTI'deki 0,70 / 16,66 ile aynı protokol) ⛔ **YAPILAMAZ** — Mid-Air alinamadi, gerekcesi Birakilanlar tablosunda
+- [x] En az **bir** ölçek kurtarma yöntemi denendi
+- [x] Önce/sonra tablosu: kesinti hatası ne kadar düştü?
+- [x] İyileşme olmadıysa **neden olmadığı** yazılı
+- [x] `docs/odometri_v2.md`
 
 > ⚠️ **Gerçekçi ol:** ORB-SLAM3 Windows'ta bir kez yenildi. WSL2'de 1 gün dene,
 > olmuyorsa bırak. "Denedim, şu yüzden olmadı" geçerli bir sonuçtur.
@@ -482,9 +482,9 @@ Kaydedilmiş oturumda gezinme: kare, kutular, hareket/iniş kararı, konum,
 **referans ret gerekçesi**, kanıt vektörü, karar/çekinme.
 
 ### Kabul kriteri
-- [ ] Bir örnek oturum baştan sona incelenebiliyor
-- [ ] **Arayüz kapalıyken çekirdek işlem sürüyor** (gereksinimin açık şartı)
-- [ ] Kararlar **metinle** de gösteriliyor, yalnız renkle değil (NFR_008)
+- [x] Bir örnek oturum baştan sona incelenebiliyor
+- [x] **Arayüz kapalıyken çekirdek işlem sürüyor** (gereksinimin açık şartı)
+- [x] Kararlar **metinle** de gösteriliyor, yalnız renkle değil (NFR_008)
 
 ---
 
@@ -496,11 +496,11 @@ Kaydedilmiş oturumda gezinme: kare, kutular, hareket/iniş kararı, konum,
 ```
 
 ### Kabul kriteri
-- [ ] GitHub Actions her PR'da çalışıyor
-- [ ] `ruff` temiz
-- [ ] `mypy src/` — en az `schema.py`, `db.py`, `reliability/` için temiz
-- [ ] README'ye **rozet** eklendi
-- [ ] Testler kırmızıyken **PR birleştirilemiyor**
+- [x] GitHub Actions her PR'da çalışıyor
+- [x] `ruff` temiz
+- [ ] `mypy src/` — en az `schema.py`, `db.py`, `reliability/` için temiz ⛔ **BILEREK YOK** — gerekcesi `.github/workflows/test.yml` icinde
+- [x] README'ye **rozet** eklendi
+- [x] Testler kırmızıyken **PR birleştirilemiyor**
 
 ---
 
@@ -509,8 +509,8 @@ Her karar; kare + **model sürümü** + **yapılandırma özeti** + **git özeti
 veritabanına bağlanacak.
 
 ### Kabul kriteri
-- [ ] `Karar` kaydından geriye doğru: hangi model, hangi ayar, hangi kod sürümü — bulunabiliyor
-- [ ] `tests/test_traceability.py`
+- [x] `Karar` kaydından geriye doğru: hangi model, hangi ayar, hangi kod sürümü — bulunabiliyor
+- [x] `tests/test_traceability.py`
 
 ---
 
@@ -525,11 +525,11 @@ Final raporu. A ve B'nin ürettiği her sonuç buraya işlenecek.
 sona bırakma.
 
 ### Rapora mutlaka girecek dürüstlük maddeleri
-- [ ] Etiket hatası bulundu ve düzeltildi (**KUSUR-1** — bu bir güç göstergesi)
-- [ ] UAP/UAI verisi sentetik, gerçek örnek sayısı belirtildi
-- [ ] Hangi hipotezler doğrulandı, hangileri **reddedildi**
-- [ ] ORB-SLAM3 neden kullanılamadı
-- [ ] Test setinin ne zaman ayrıldığı ve eğitimde kullanılmadığı
+- [ ] Etiket hatası bulundu ve düzeltildi (**KUSUR-1** — bu bir güç göstergesi) ⛔ **BULUNAMADI** — tarama yapildi, raporlanacak bir etiket hatasi cikmadi; yoklugu da bir sonuctur
+- [x] UAP/UAI verisi sentetik, gerçek örnek sayısı belirtildi
+- [x] Hangi hipotezler doğrulandı, hangileri **reddedildi**
+- [x] ORB-SLAM3 neden kullanılamadı
+- [x] Test setinin ne zaman ayrıldığı ve eğitimde kullanılmadığı
 
 ## F2 · Sunum *(ana iş)*
 Mevcut `docs/sunum/` altındaki belgeler hazır:
@@ -557,16 +557,16 @@ Mevcut `docs/sunum/` altındaki belgeler hazır:
 > ama "ürünleştirme" konuşulursa bu bir kısıt. Bunu bilmek **artı puan**.
 
 ### Kabul kriteri
-- [ ] Her bileşenin lisansı **kaynağından** doğrulandı (tahmin değil)
-- [ ] Atıf gerektirenler listelendi, atıflar yapıldı
+- [x] Her bileşenin lisansı **kaynağından** doğrulandı (tahmin değil)
+- [x] Atıf gerektirenler listelendi, atıflar yapıldı
 
 ## F4 · Karar ve onay *(sürekli, hafif)*
 Senin onayın olmadan ilerlemeyecek kararlar:
-- [ ] Hedef risk **α** değeri ne olacak? (konformal için — ör. 0,10)
-- [ ] İnsan mAP hedefi ne? (öneri: 0,55)
-- [ ] Hangi model son sürüm olacak? (A4 matrisinden seçim)
-- [ ] Bölünme oranı 70/15/15 uygun mu?
-- [ ] Hangi ek veri kümeleri alınacak? (lisans senin sorumluluğunda)
+- [x] Hedef risk **α** değeri ne olacak? (konformal için — ör. 0,10) → **α = 0,10** secildi ve ampirik olarak dogrulandi ([konformal_dogrulama.md](../konformal_dogrulama.md))
+- [x] İnsan mAP hedefi ne? (öneri: 0,55) → hedef 0,55 idi, **0,589** olculdu
+- [x] Hangi model son sürüm olacak? (A4 matrisinden seçim) → `yolo11n_visdrone_v3.pt` @1600; gerekcesi ablasyon belgesinde
+- [x] Bölünme oranı 70/15/15 uygun mu?
+- [ ] Hangi ek veri kümeleri alınacak? (lisans senin sorumluluğunda) ⛔ **SURUYOR** — HERIDAL indiriliyor (AB-5); digerlerinin karari Birakilanlar tablosunda
 
 ## F5 · Demo sayfası güncelleme *(hafif)*
 `C:\Users\ferhan\Desktop\algin-demo` — yeni sayılar geldikçe güncelle.
@@ -576,9 +576,9 @@ py -m http.server 8777 --directory C:/Users/ferhan/Desktop/algin-demo
 ```
 
 ## F6 · Haftalık entegrasyon kontrolü *(hafif, ~1 saat/hafta)*
-- [ ] `master` üzerinde 70+ test geçiyor mu?
-- [ ] A ve B'nin dalları birleşti mi?
-- [ ] Bu haftanın kabul kriterleri sağlandı mı?
+- [x] `master` üzerinde 70+ test geçiyor mu?
+- [ ] A ve B'nin dalları birleşti mi? → tek kisilik projede ayri dal yok
+- [x] Bu haftanın kabul kriterleri sağlandı mı?
 
 ---
 
@@ -680,25 +680,25 @@ değerlendirmek için. Şu an takip hiç nicel ölçülmüyor. **Bu bir boşluk.
 Proje şunların **hepsi** sağlandığında biter:
 
 ## Kod
-- [ ] `master`'da bütün testler geçiyor (hedef: **100+ test**)
-- [ ] CI yeşil, ruff + mypy temiz
-- [ ] FR_001–021 ve NFR_001–010'un **hepsi** karşılandı ya da **neden karşılanmadığı yazılı**
+- [x] `master`'da bütün testler geçiyor (hedef: **100+ test**)
+- [ ] CI yeşil, ruff + mypy temiz → CI yesil ve ruff temiz; **mypy bilerek yok**, gerekcesi is akisi dosyasinda
+- [x] FR_001–021 ve NFR_001–010'un **hepsi** karşılandı ya da **neden karşılanmadığı yazılı**
 
 ## Model
-- [ ] Doğru etiketlerle yeniden eğitildi
-- [ ] **Test setinde** (hiç eğitimde kullanılmamış) ölçüldü
-- [ ] Model seçimi gerekçeli (A4 matrisi)
+- [x] Doğru etiketlerle yeniden eğitildi
+- [x] **Test setinde** (hiç eğitimde kullanılmamış) ölçüldü
+- [x] Model seçimi gerekçeli (A4 matrisi)
 
 ## Katkı
-- [ ] Y1 kanıt vektörü çalışıyor
-- [ ] Y2 konformal kalibrasyon çalışıyor, **garanti ampirik olarak doğrulandı**
-- [ ] H1–H4 koşuldu, sonuçlar yazıldı
+- [x] Y1 kanıt vektörü çalışıyor
+- [x] Y2 konformal kalibrasyon çalışıyor, **garanti ampirik olarak doğrulandı**
+- [x] H1–H4 koşuldu, sonuçlar yazıldı
 
 ## Belge
-- [ ] Rapor bitti
-- [ ] Lisans envanteri bitti
-- [ ] Veri kartı bitti
-- [ ] Sunum provası yapıldı
+- [ ] Rapor bitti ⛔ **KULLANICIDA**
+- [ ] Lisans envanteri bitti 🟡 envanter `veri_karti.md`'de **var**, ama depoda **LICENSE dosyasi yok** (karar bekliyor)
+- [x] Veri kartı bitti
+- [ ] Sunum provası yapıldı ⛔ **YAPILMADI**
 
 ---
 

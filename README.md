@@ -1,5 +1,7 @@
 # Hava Araci Goruntulerinden Cok Gorevli Algilama ve Konum Kestirimi
 
+[![testler](https://github.com/ferhancibik/bitirmeprojesi/actions/workflows/test.yml/badge.svg)](https://github.com/ferhancibik/bitirmeprojesi/actions/workflows/test.yml)
+
 Isparta Uygulamali Bilimler Universitesi, Bilgisayar Muhendisligi
 Bitirme Projesi - Ferhan Cibik (2312721038), 2026-2027 Guz Donemi.
 Danisman: Dr. Ogr. Uyesi Gamzepelin Aksoy.

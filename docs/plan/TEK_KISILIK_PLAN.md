@@ -148,8 +148,26 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 | **ORB-SLAM3** | Derlemesi günler alır, kapsamda değildi | "Karşılaştırma yapılmadı; ölçek kurtarma ile 1,70 m'ye inildi" |
 | **IMU tümleştirme (AB-16 B kolu)** | Mid-Air'e bağlı | "Veri bulunamadı" |
 | **AB-8 / D1: ByteTrack ↔ SORT** | Yöntem gerekçesi, aşağıda | "Karşılaştırma yapılmadı; gerekçe bu tabloda" |
+| **RIFT / termal–RGB (LLVIP)** | İkinci bir sensör ve yeni kalibrasyon zinciri gerektirir; sistem tek RGB kamera varsayar | "Termal kol kapsam dışı; görünür bantta SIFT eşlemesi H4'te ölçüldü" |
+| **UAVDT** | Aday olarak incelendi; VisDrone aynı görevi daha yoğun etiketle karşılıyor, yeni bir alan katmıyor | "İncelendi, kullanılmadı — gerekçe veri kartında" |
+| **RT-DETR** | Koşulluydu ("çekirdek tamamlanırsa"); çekirdek bütçeyi doldurdu. Ayrıca AB-3 kapasite eksenini zaten ölçtü ve darboğazın çözünürlük tarafında olduğu çıktı | "Mimari ailesi karşılaştırması yapılmadı; kapasite ekseni AB-3'te, çözünürlük ekseni ablasyon belgesinde ölçüldü" |
 
 > Bırakmak ayıp değil — **sessizce bırakmak** ayıp. Her biri için gerekçe yazılacak.
+
+### RT-DETR neden bırakıldı (1 Ocak 2027)
+
+Rapor bunu "çekirdek tamamlanırsa sınırlı karşılaştırma" diye **koşullu**
+yazmıştı; koşul gerçekleşmedi, çekirdek bütçeyi doldurdu. Ama asıl gerekçe
+bütçe değil, **ölçülmüş bir bulgu**:
+
+RT-DETR'ın vaadi daha iyi bir mimari. Oysa AB-3 kapasite eksenini n/s/m ile
+ölçtü ve en zor dizide İnsan 7,7 kat parametreye rağmen 0,131'de kaldı. Sonra
+çözünürlük ekseni ölçüldü: aynı nano 1600 pikselde 0,2176 yapıyor — yani
+**mimari değiştirmeden, sadece girdiyi büyüterek m'nin bir buçuk katı.**
+
+Bu rejimde bir mimari karşılaştırmasının getirisi, çözünürlük çalışmasının
+getirisinin yanında küçük kalıyordu. Kaynak oraya harcandı.
+Ayrıntı: [ablasyon_veri_model.md](../ablasyon_veri_model.md).
 
 ### AB-8 neden bırakıldı (31 Aralık 2026)
 
