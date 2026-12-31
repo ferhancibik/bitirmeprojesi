@@ -9,9 +9,10 @@ yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimde
 | AB-2 | Neden YOLO11? | Sürüm değişimi (v8n→11n) +0,003; **boyut değişimi (11n→11s) +0,060** — 20 katı | Tam |
 | AB-3 | Neden nano? | n→m 7,7 kat parametre **+0,102** mAP50 getiriyor; en zor dizide İnsan hâlâ 0,131 | Tam |
 | AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
-| AB-5 | Ek veri işe yarıyor mu? | HERIDAL testinin 75/101 görüntüsü eğitiminde de var | Veri hazır, eğitim yok; TinyPerson indirilmedi |
+| AB-5 | Ek veri işe yarıyor mu? | HERIDAL indirildi ve hazırlandı (1.378 eğitim / 101 test görüntüsü, 2.859 insan kutusu) | 🔄 Eğitim sırada (GPU sürüm taramasında) |
 | AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
 | AB-7 | Sentetik çeşitlilik işe yarıyor mu? | **Evet, ama tepe skor değil genelleme olarak**: üreteç değişince v2 kolu −0,306 düşüyor, v3 kolu düşmüyor (+0,003) | ✅ Tam: 6/6 eğitim, 3 tohum |
+| AB-8 | NWD kaybı küçük nesneyi kurtarır mı? | Literatür taramasından çıktı; çıkarım maliyeti sıfır olduğu için seçildi | 🔄 Kod hazır ve doğrulandı, eğitim sırada |
 
 ## Ölçüm hattı bağımsız olarak doğrulandı (31 Aralık 2026)
 
@@ -367,3 +368,45 @@ Bu, AB-6'nın bulgusunu da açıklıyor; iki deney aynı yöne bakıyor.
 eğitilen 0,89 / 0,96. **Bu tek değişkenli bir deney değildir:** iki modelin eğitim boyutu, tur sayısı ve
 çıkarım boyutu da farklıdır. Sonuç sentetiktir, saha başarısı sayılmaz.
 Ayrıntı: [uap_uai_veri_karti.md](uap_uai_veri_karti.md).
+
+## AB-8: NWD kaybı küçük nesneyi kurtarır mı? (eğitim sırada)
+
+**Bu deney neden var.** 1 Ocak 2027'de ölçtüğümüz boyut kırılımı, darboğazın
+sınıf değil **ölçek** olduğunu gösterdi:
+
+| Sınıf | Küçük (<32²) | Orta (32²–96²) | Büyük (>96²) |
+|---|---|---|---|
+| Taşıt | 0,673 | 0,857 | 0,862 |
+| İnsan | **0,284** | 0,697 | 0,878 |
+
+İnsan kutularının %90'ı küçük kovada. Buna göre yapılan literatür taraması
+(bkz. [literatur_kucuk_nesne.md](literatur_kucuk_nesne.md)) beş yöntem ailesi
+çıkardı; **NWD seçildi, çünkü tek maliyetsiz olan o.**
+
+| Yöntem | Beklenen kazanç | Çıkarım maliyeti | Karar |
+|---|---|---|---|
+| SAHI dilimleme | yüksek | **her parça ayrı ileri geçiş** | 1600 pikselde 273 ms'lik bütçeyi öldürür; yalnız seçici hâli düşünülebilir |
+| **NWD kaybı** | orta | **sıfır** | ✅ seçildi |
+| P2 / yüksek çöz. özellik | düşük | 85 → 143 ms | zaten ölçüldü, 1280'de yalnız +0,003 |
+| Süper çözünürlük | orta | ek ağ | bütçe dışı |
+| Ek veri | orta | sıfır | AB-5 olarak ayrıca koşuyor |
+
+**Yöntem.** IoU küçük kutularda birkaç piksellik kaymada çöküyor; NWD kutuyu
+Gauss dağılımı gibi ele alıp bu kırılganlığı aşıyor
+([makale](https://arxiv.org/pdf/2110.13389)). IoU'nun *yerine* değil *yanına*
+ağırlıklı toplamla konuyor (`--oran 0,5`), çünkü saf NWD büyük nesnede
+IoU'dan kötü.
+
+`C` sabiti veri kümesine göre ayarlanır. Kayıp içindeki kutular stride
+birimindedir (8/16/32'ye bölünmüş), bu ölçekte tipik nesne 1–5 birime denk
+gelir; `C = 2,0` bu aralığın ortasıdır.
+
+**Kontrol kolu:** `ab3_yolo11n_50` — aynı veri, aynı tarif, tek fark kayıp.
+Taban: test mAP50 **0,4512**, İnsan **0,1965**.
+
+**Sessiz başarısızlık riski ve nasıl kapatıldı.** ultralytics'in kaybını
+dışarıdan yamalıyoruz. Yama tutmazsa eğitim sessizce düz CIoU ile koşar ve
+bize sahte bir "NWD sonucu" verirdi. İki önlem alındı: (1) yama çağrı sayacı
+tutuyor, sıfır kalırsa betik hata ile çıkıyor; (2) eğitim gönderilmeden önce
+`v8DetectionLoss`'un gerçekten `NWDBboxLoss` kullandığı ve NWD matematiğinin
+doğru olduğu (aynı kutu → 1,0, çok uzak kutu → 0,0) sınandı.
