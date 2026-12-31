@@ -77,10 +77,38 @@ def _sayfa(c: canvas.Canvas, ad: str, renk: Color, cap_mm: float) -> None:
     c.showPage()
 
 
+def _png(klasor: Path, ad: str, renk: Color, kenar: int = 1400) -> Path:
+    """Yazici yoksa: ekranda tam ekran acilip fotograflanacak surum.
+
+    Kagit kadar iyi degil - ekran kendi isigini uretir, gercek golge ve
+    malzeme dokusu olusmaz - ama masrafsizdir ve gercek kamera/objektif
+    yine devrededir. Fark veri kumesinde KAYITLI tutulmali (kaynak alani).
+    """
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new("RGB", (kenar, kenar), (255, 255, 255))
+    d = ImageDraw.Draw(img)
+    r = int(kenar * 0.46)
+    m = kenar // 2
+    d.ellipse([m - r, m - r, m + r, m + r], fill=tuple(int(k * 255) for k in (renk.red, renk.green, renk.blue)))
+    punto = int(r * 0.64)
+    try:
+        font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", punto)
+    except OSError:
+        font = ImageFont.load_default()
+    kutu = d.textbbox((0, 0), ad, font=font)
+    d.text((m - (kutu[2] - kutu[0]) / 2 - kutu[0], m - (kutu[3] - kutu[1]) / 2 - kutu[1]),
+           ad, fill=(255, 255, 255), font=font)
+    yol = klasor / f"ekran_{ad.replace(chr(304), chr(73)).lower()}.png"
+    img.save(yol)
+    return yol
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/baski/uap_uai_isaretleri.pdf")
     ap.add_argument("--rapor", action="store_true", help="olcek tablosunu yazdir")
+    ap.add_argument("--png", action="store_true", help="ekrandan cekim icin PNG de uret")
     args = ap.parse_args()
 
     cikti = ROOT / args.out
@@ -91,6 +119,10 @@ def main() -> int:
             _sayfa(c, ad, renk, cap)
     c.save()
     print(f"{len(CAPLAR_MM) * 2} sayfa -> {cikti}")
+
+    if args.png:
+        for ad, renk in (UAP, UAI):
+            print(f"ekran surumu -> {_png(cikti.parent, ad, renk)}")
 
     if args.rapor:
         print("\nbasili cap -> kac metre mesafeden cekersen hangi irtifaya denk gelir")

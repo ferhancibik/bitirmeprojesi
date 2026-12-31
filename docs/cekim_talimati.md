@@ -38,6 +38,56 @@ taklit ettiğini o belirliyor**:
 Yani **190 mm'lik daireyi yerden 0,5–2 m yükseklikten çekersen, dronun 12–47
 metreden gördüğünü elde etmiş olursun.** En çok işine yarayacak satır bu.
 
+## Yazıcın yoksa
+
+Üç yol var, iyiden kötüye:
+
+### A) Kırtasiye / fotokopici — en iyi sonuç
+
+8 sayfa renkli baskı ≈ 10–20 TL, 10 dakika. PDF'i telefona at, gösterip bastır.
+Baskıda **"sayfaya sığdır" kapalı** desin. Diğer iki yolun eksiklerinin hiçbiri
+yok; mümkünse bunu yap.
+
+### B) Ekrandan çek — masrafsız, hemen yapılabilir
+
+`docs/baski/ekran_uap.png` ve `ekran_uai.png` dosyalarını bilgisayar ya da
+tablet ekranında **tam ekran** aç, cihazı masaya/yere yatır, telefonla
+tepeden çek.
+
+Dikkat edilecekler:
+
+| Sorun | Çözüm |
+|---|---|
+| **Moiré** (ekran pikselleriyle kameranın girişimi, dalgalı desen) | biraz uzaklaş, tam dik değil hafif açıyla çek |
+| **Parlama / yansıma** | oda ışığını kapat, pencereye sırtını dönme |
+| **Fazla parlak** | ekran parlaklığını %40–60'a indir |
+
+Ölçek aynı mantık: **cetvelle ekrandaki dairenin çapını ölç**, yukarıdaki
+tabloyu o çapla kullan. 19 cm'lik bir daire 1 metreden ≈ 24 m irtifa demek.
+
+**Ekranla yapamayacağın tek şey:** gerçek gölge ve örtülme. Ekran kendi ışığını
+üretir, üstüne gölge düşmez. Ekranın üstüne obje koymayı deneme (çizilir).
+
+### C) Renkli karton + beyaz kâğıt — gerçek malzeme
+
+Kırtasiyeden mavi ve kırmızı fon kartonu al, daire kes, harfleri beyaz kâğıttan
+kesip yapıştır. Renk şartnameyle tam tutmaz — **ama bu zararlı değil.** Gerçek
+sahadaki işaret de güneşte solar, baskıdan baskıya değişir. Renk çeşitliliği
+modeli daha dayanıklı yapar.
+
+### Hangisini seçersen seç: kaynakları ayrı tut
+
+Farklı yolla ürettiğin kareleri **ayrı klasöre** koy:
+
+- `data/raw/uap_uai_cekim/` — kâğıt baskı
+- `data/raw/uap_uai_cekim_ekran/` — ekrandan
+- `data/raw/uap_uai_cekim_karton/` — el yapımı
+
+Sebep: projenin kuralı "gerçek ve yapay örnekler ayrı tutulacak" (gereksinim
+raporu bölüm 5). Ekrandan çekilmiş kare, kâğıttan çekilmişle aynı şey değil;
+karıştırırsak hangi sonucun nereden geldiğini bir daha ayıramayız. Betiği her
+klasör için ayrı çalıştır.
+
 ## 2. Çek
 
 Kâğıdı yere koy (bantla, rüzgâr uçurmasın), telefonu **yukarıdan aşağı
