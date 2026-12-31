@@ -221,7 +221,7 @@ yalnız kamera hareketi ve kesin konum üretiliyor.
 | Gerçek konum | (−20, 0, 15) → (20,94, 0, 15), **40,94 m / 21,9 sn** |
 | Kayıt boyutu | ~114 MB / uçuş (kareler depoya girmiyor) |
 
-Örnek kare: `sim/ornek/k3_ucus_karesi.png` — araçlar, yollar, ağaçlar görünüyor.
+Örnek kare: `sim/ornek/k3_ucus_karesi.png` — araçlar, yollar, ağaçlar görünüyor. (Dosya depoda değil: zemin dokusu VisDrone türevi olduğu için izlemeden çıkarıldı, bkz. veri kartı açık konu 4. Yerel olarak `scripts/setup_gazebo.sh` ile yeniden üretilir.)
 
 ### Bilinen sınır — K4'te yumuşatıldı (tamamen kalkmadı)
 
@@ -299,7 +299,7 @@ geçtiği yer; yalnız iki küçük leke var).
 | Ardışık kare farkı | 8,2 – 17,0 | 0 olsaydı görüntü donmuş olurdu |
 | Gökyüzü oranı | %0,00 – %0,12 | görüntü zeminden taşmış mı |
 
-Örnek kare: `sim/ornek/k4_ucus_karesi.png`.
+Örnek kare: `sim/ornek/k4_ucus_karesi.png`. (Dosya depoda değil, yukarıdakiyle aynı gerekçe.)
 
 ### Her uçuşun yanında ne var
 

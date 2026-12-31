@@ -53,3 +53,7 @@ sim/k2_kareler/
 
 # Ultralytics dogrulama ciktilari (gorseller; yeniden uretilebilir)
 runs/detect/
+
+# VisDrone turevi piksel tasiyan benzetim kareleri (veri karti, acik konu 4)
+sim/ornek/k3_ucus_karesi.png
+sim/ornek/k4_ucus_karesi.png

@@ -14,11 +14,15 @@ Sayılar diskteki etiket dosyalarından sayıldı. Hukukî görüş değildir.
    `README.md` içinde. Seçim serbest değildi — AGPL'li bir kütüphaneyi kullanan ve dağıtılan
    çalışma da AGPL uyumlu olmak zorundadır.
 3. **KITTI ticarî kullanıma kapalıdır** (CC BY-NC-SA 3.0).
-4. **Herkese açık depoda VisDrone türevi görüntü var.** `sim/ornek/k3_ucus_karesi.png` ve
-   `k4_ucus_karesi.png`, benzetimin VisDrone mozaiğinden kurulu zeminini tanınabilir biçimde
-   gösteriyor ve GitHub'da yayında. Bu, bu belgenin "görüntüler yeniden dağıtılmamalı"
-   ilkesiyle çelişiyor. Seçenekler: dosyaları izlemeden çıkarmak, VisDrone içermeyen bir
-   dokuyla yeniden üretmek, ya da bilinçli istisna olarak gerekçesiyle burada bırakmak.
+4. ~~**Herkese açık depoda VisDrone türevi görüntü var.**~~ ✅ **Kapandı (1 Ocak 2027):**
+   `sim/ornek/k3_ucus_karesi.png` ve `k4_ucus_karesi.png` izlemeden çıkarıldı ve
+   `.gitignore`'a eklendi; dosyalar yalnız yerel diskte duruyor. `sim/ucuslar/*/kareler/`
+   ve `sim/materials/*.png` zaten dışarıdaydı, bu iki örnek gözden kaçmıştı.
+
+   **Dürüstlük notu:** bu, dosyaları HEAD'den çıkarır ama **git geçmişinden çıkarmaz**;
+   eski commit'lerden hâlâ indirilebilirler. Geçmişi yeniden yazmak (`filter-repo`)
+   yayımlanmış tarihi bozacağı için yapılmadı. Yeni klon yapan biri bu görüntüleri
+   almaz; geçmişi kasten tarayan biri alır. Bu bilinçli bir takastır.
 5. ~~**Deponun kendi lisans dosyası yok.**~~ ✅ **Kapandı (1 Ocak 2027):** `LICENSE` eklendi
    (AGPL-3.0). Veri kümeleri bu lisansın dışındadır, kendi koşulları geçerlidir.
 
