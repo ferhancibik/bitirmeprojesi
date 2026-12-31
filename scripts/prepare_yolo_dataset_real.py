@@ -66,10 +66,13 @@ def process_split(labels_path: Path, images_dir: Path, out_dir: Path, split: str
 def main() -> None:
     parser = argparse.ArgumentParser()
     # Egitim bolumu istege bagli: yalniz OLCUM icin bir kume kurmak
-    # gerektiginde (ornegin test-dev) egitim kumesini bosuna kopyalamamak ve
-    # "train" diye test kumesini gosteren yaniltici bir yapilandirma
-    # birakmamak icin. Verilmezse yaml'da train satiri olmaz; ultralytics'in
-    # val kipi onu istemez.
+    # gerektiginde (ornegin test-dev) butun egitim kumesini bosuna
+    # kopyalamamak icin. ONEMLI: ultralytics, val kipinde bile yaml'da
+    # "train" anahtarini SART kosuyor ("'train' and 'val' are required in all
+    # data YAMLs"), o yuzden anahtar yine yaziliyor ve ayni goruntuleri
+    # gosteriyor; yaml'in basina bu kumenin yalniz olcum icin oldugu notu
+    # dusuluyor. measure_model.py da kendi gecici yaml'larinda ayni yolu
+    # izliyor.
     parser.add_argument("--train-labels")
     parser.add_argument("--train-images")
     parser.add_argument("--val-labels", required=True)
@@ -91,7 +94,10 @@ def main() -> None:
     yaml_text = (
         "# scripts/prepare_yolo_dataset_real.py tarafindan uretildi - elle duzenlemeyin\n"
         f"path: {out_dir.resolve()}\n"
-        + ("train: images/train\n" if args.train_labels else "")
+        + ("train: images/train\n" if args.train_labels else (
+            "# YALNIZ OLCUM ICIN: train, val ile ayni goruntuleri gosterir\n"
+            "train: images/val\n"
+        ))
         + "val: images/val\n"
         "names:\n" + "".join(f"  {i}: {name}\n" for i, name in enumerate(CLASS_NAMES))
     )
