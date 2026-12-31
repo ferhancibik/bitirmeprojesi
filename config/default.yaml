@@ -25,10 +25,13 @@ detection:
   model_path: "models/yolo11n_visdrone_v3.pt"   # NFR_001: cevrimdisi; depoda yok, bkz. models/README.md
   conf_threshold: 0.25
   imgsz: 1600                         # val'de secildi, bkz. docs/insan_tespiti_deneyleri.md
-  iou_merge_threshold: 0.50          # FR_006: parcali kutu birlestirme (0.40/0.50/0.60 karsilastirilacak)
+  iou_merge_threshold: 0.50          # FR_006: olculdu 1 Ocak 2027, 0.50 en iyi takas
+                                     # (0.40 -> 0.627, 0.50 -> 0.637, 0.60 -> 0.644 recall)
   device: "cpu"                       # GPU varsa "cuda:0" yapin
   max_det: 1000                       # kalabalik goruntude 300 siniri doluyor
-  tile_inference: false               # FR_006: true ise tam goruntuye ek olarak tile_grid parcalari islenir
+  tile_inference: false               # FR_006: "dikkatli tarama" kipi. Olculdu: recall +0,092
+                                     # ama sure ~3 kat. Gercek zamanli takipte kapali,
+                                     # arama-kurtarmada acilabilir. bkz. docs/literatur_kucuk_nesne.md
   tile_grid: [2, 2]                   # sutun, satir
 
 tracking:

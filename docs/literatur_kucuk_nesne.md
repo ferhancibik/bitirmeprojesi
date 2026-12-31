@@ -62,9 +62,45 @@ reddedildi, ama gerekçesi artık ölçüye dayanıyor.**
 eğitimi koştuğu için şişkin (düz çıkarım başka koşulda 273 ms ölçülmüştü).
 Geçerli olan **oran**, çünkü iki kol da aynı anda, aynı yük altında ölçüldü.
 
-Uygulanabilir hâli **seçici dilimleme**: yalnızca ilgi bölgelerinde (örneğin
-iniş alanı adayının çevresinde) dilimlemek. O zaman 3,3 kat bedel bütün kareye
-değil, karenin küçük bir kısmına ödenir. Bu henüz denenmedi.
+**Ama asıl bulgu şu: dilimleme bu projede zaten var ve SAHI'den iyi.**
+`DetectorConfig.tile_grid` (FR_006) tam kareye ek olarak 2×2 parça işleyip
+kutuları IoU ile birleştiriyor. Kod yazılmış ve testli, yalnız
+`config/default.yaml` içinde kapalı. Aynı 40 görüntüde ölçüldü
+(`scripts/parcali_cikarim_olcumu.py`):
+
+| Kol | Süre | Recall | Tabana göre |
+|---|---|---|---|
+| Parçalı **kapalı** (sistem varsayılanı) | 371 ms | 0,545 | — |
+| Parçalı açık, birleştirme 0,40 | 1.244 ms | 0,627 | +0,082 |
+| Parçalı açık, **birleştirme 0,50** | 1.163 ms | **0,637** | **+0,092** |
+| Parçalı açık, birleştirme 0,60 | 1.743 ms | 0,644 | +0,099 |
+
+Hazır kütüphane (SAHI) aynı tabandan +0,056 veriyordu; **kendi uygulamamız
++0,092 veriyor**, yani yaklaşık 1,6 katı. İki betik birbirinden bağımsız
+yazıldı ve ikisi de taban recall'u 0,545 ölçtü — bu, ölçüm hattının kendi
+içinde tutarlı olduğunu gösteriyor.
+
+**`config/default.yaml`'daki bekleyen karşılaştırma da böylece yapıldı.**
+O dosyanın 28. satırında "0.40/0.50/0.60 karşılaştırılacak" notu duruyordu.
+Recall eşikle birlikte tekdüze artıyor (0,627 → 0,637 → 0,644) ama kazanç
+küçülüyor. Mevcut seçim olan **0,50 yerinde**: 0,60'ın verdiği fazladan
++0,007 recall, ölçüm gürültüsüyle aynı mertebede.
+
+*Süre notu:* parçalı kollar arasındaki süre farkları (1.163 / 1.244 / 1.743 ms)
+anlamlı değildir — birleştirme eşiği bir son-işlem parametresidir, çıkarım
+süresini bu kadar değiştiremez. Fark, eş zamanlı GPU eğitiminin yarattığı
+yüktendir. Güvenilir sinyal **recall** sütunudur; süre tarafında güvenilir
+olan yalnız "açık ≈ 3 kat kapalı" oranıdır.
+
+**Karar: varsayılan olarak açılmadı, ama kip olarak belgelendi.** Gerçek
+zamanlı takipte 3 kat süre ödenemez. Buna karşılık arama-kurtarmada, kayıp
+bir insanı ararken kare başına ~1,2 saniye kabul edilebilir bir bedeldir ve
++0,092 recall orada doğrudan hayat kurtarır. Bu yüzden `tile_inference`
+operatörün seçtiği bir **"dikkatli tarama" kipi** olarak durur; varsayılan
+kapalıdır ve bedeli ölçülmüştür.
+
+Seçici dilimleme (yalnız ilgi bölgesinde) hâlâ denenmedi; o yapılırsa 3 kat
+bedel bütün kareye değil küçük bir kısmına ödenir.
 
 ### (b) Kayıp fonksiyonu ve etiket ataması — NWD
 

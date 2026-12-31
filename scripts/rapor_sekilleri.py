@@ -294,10 +294,25 @@ def sekil_esik(cikti: Path) -> None:
 
 # ---------------------------------------------------------------- sekil 7
 def sekil_sahi(cikti: Path) -> None:
-    """SAHI'nin gercek takasi. Iki olcu iki ayri panelde: tek eksen kurali."""
-    d = json.loads((KOK / "runs" / "degerlendirme" / "sahi_olcumu.json")
-                   .read_text(encoding="utf-8"))
-    f, (s1, s2) = plt.subplots(1, 2, figsize=(7.2, 3.8), dpi=200)
+    """Dilimlemenin takasi: taban, hazir kutuphane (SAHI), kendi kodumuz.
+
+    Iki olcu iki ayri panelde durur; tek eksende birlestirmek yasak.
+    """
+    sh = json.loads((KOK / "runs" / "degerlendirme" / "sahi_olcumu.json")
+                    .read_text(encoding="utf-8"))
+    pc = json.loads((KOK / "runs" / "degerlendirme" / "parcali_cikarim.json")
+                    .read_text(encoding="utf-8"))
+    bizim = next(k for k in pc["kollar"]
+                 if k["tile_grid"] and k["birlestirme"] == 0.50)
+    taban = pc["kollar"][0]
+
+    adlar = ["Dilimleme\nyok", "SAHI\n(kutuphane)",
+             "FR_006\n(bizim)"]
+    renkler = [SILIK, TURUNCU, MAVI]
+    rec = [taban["recall"], sh["sahi"]["recall"], bizim["recall"]]
+    kat = [1.0, sh["sure_carpani"], bizim["sure_carpani"]]
+
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(7.6, 3.9), dpi=200)
     for a in (s1, s2):
         a.grid(True, axis="y", color=SILIK, alpha=0.25, linewidth=0.6)
         a.set_axisbelow(True)
@@ -307,41 +322,37 @@ def sekil_sahi(cikti: Path) -> None:
             a.spines[k].set_color(SILIK)
             a.spines[k].set_linewidth(0.8)
         a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+        a.set_xticks([0, 1, 2], adlar, fontsize=9)
 
-    adlar = ["Duz\ncikarim", "SAHI\ndilimleme"]
-    renkler = [MAVI, TURUNCU]
-
-    sure = [d["duz"]["ortalama_ms"], d["sahi"]["ortalama_ms"]]
-    s1.bar([0, 1], sure, 0.5, color=renkler, zorder=3)
-    for i, v in enumerate(sure):
-        s1.text(i, v + 35, f"{v:.0f} ms", ha="center", fontsize=10,
-                color=MUREKKEP, fontweight="bold")
-    s1.set_xticks([0, 1], adlar, fontsize=9.5)
-    s1.set_ylabel("Kare basina sure (ms)", color=MUREKKEP, fontsize=9.5)
-    s1.set_ylim(0, max(sure) * 1.22)
-    s1.set_title(f"Bedel: {d['sure_carpani']:.1f} kat sure", color=MUREKKEP,
-                 fontsize=10.5, fontweight="bold", loc="left", pad=8)
-
-    rec = [d["duz"]["recall"], d["sahi"]["recall"]]
-    s2.bar([0, 1], rec, 0.5, color=renkler, zorder=3)
+    s1.bar([0, 1, 2], rec, 0.5, color=renkler, zorder=3)
     for i, v in enumerate(rec):
-        s2.text(i, v + 0.012, f"{v:.3f}", ha="center", fontsize=10,
+        et = f"{v:.3f}" if i == 0 else f"{v:.3f} ({v - rec[0]:+.3f})"
+        s1.text(i, v + 0.014, et, ha="center", fontsize=9,
                 color=MUREKKEP, fontweight="bold")
-    s2.set_xticks([0, 1], adlar, fontsize=9.5)
-    s2.set_ylabel("Yakalanan gercek kutu orani", color=MUREKKEP, fontsize=9.5)
-    s2.set_ylim(0, max(rec) * 1.25)
-    s2.set_title(f"Kazanc: {d['recall_farki']:+.3f} recall", color=MUREKKEP,
-                 fontsize=10.5, fontweight="bold", loc="left", pad=8)
+    s1.set_ylabel("Yakalanan gercek kutu orani", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylim(0, max(rec) * 1.28)
+    s1.set_title("Kazanc", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
 
-    f.suptitle("SAHI dilimleme: gercekten ise yariyor, ama bedeli agir",
+    s2.bar([0, 1, 2], kat, 0.5, color=renkler, zorder=3)
+    for i, v in enumerate(kat):
+        s2.text(i, v + 0.09, f"{v:.1f}x", ha="center", fontsize=9.5,
+                color=MUREKKEP, fontweight="bold")
+    s2.set_ylabel("Sure (dilimlemesiz halin kati)", color=MUREKKEP, fontsize=9.5)
+    s2.set_ylim(0, max(kat) * 1.25)
+    s2.set_title("Bedel", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
+
+    f.suptitle("Dilimleme ise yariyor; kendi kodumuz hazir kutuphaneden iyi",
                color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
                ha="left", y=1.14)
-    f.text(0.02, 1.02, f"{d['goruntu']} goruntu, {d['toplam_gercek_kutu']:,} gercek "
-           f"kutu, CPU. Mutlak sureler es zamanli egitim yuzunden siskin; "
-           "gecerli olan oran.".replace(",", "."),
-           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.text(0.02, 1.02, f"{pc['goruntu']} goruntu, CPU, ayni taban "
+           f"(recall {rec[0]:.3f}). Sureler es zamanli egitim yuzunden "
+           "siskin; gecerli olan oran.", fontsize=9, color=MUREKKEP,
+           alpha=0.78, ha="left", va="bottom")
     f.tight_layout()
-    kaydet(f, cikti / "sekil7_sahi_takasi.png")
+    kaydet(f, cikti / "sekil7_dilimleme_takasi.png")
+
 
 
 def main() -> int:
