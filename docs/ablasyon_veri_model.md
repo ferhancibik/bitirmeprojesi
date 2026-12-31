@@ -127,19 +127,45 @@ toplu 8, 640 piksel, tohum 42, `optimizer: auto`. Ölçüm test kümesinde (1.03
 Nano seçmenin ölçülmüş bedeli: **0,102 mAP50** (n→m). Kazanç azalarak geliyor:
 n→s +0,060, s→m +0,042.
 
-### Asıl bulgu: boyut, küçük yaya sorununu çözmüyor
+### Küçük yaya sorunu: boyut da çözmüyor, P2 de tek başına çözmüyor
 
 En zor dizide (`9999938`, test kümesinin %49,8'i) yayalar 640 pikselde ortanca
-**3,5 piksel**. Orada İnsan mAP50 n'de 0,064, m'de 0,131. Parametre sayısı
-**7,7 katına** çıkıyor, en zor durumdaki skor ikiye katlanıyor ama hâlâ
-kullanılamaz düzeyde.
+**3,5 piksel**. Orada İnsan mAP50 n'de 0,064, m'de 0,131: parametre **7,7
+katına** çıkıyor, skor ikiye katlanıyor ama hâlâ kullanılamaz.
 
-Yani bu rejimde darboğaz **kapasite değil, çözünürlüktür**. 3,5 piksellik bir
-nesneye P3 başlığı (stride 8) yarım piksel ayırır; modeli büyütmek o yarım
-pikseli çoğaltmaz. Doğru müdahale daha büyük model değil, daha ince ızgaradır
-(P2 başlığı, stride 4) ya da parçalayarak çıkarımdır — ikincisi
-[insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md) içinde ölçüldü ve
-İnsan'ı 0,392'den 0,576'ya çıkardı; **modeli büyütmekten çok daha ucuza.**
+Buradan "darboğaz kapasite değil çözünürlüktür" sonucunu çıkarmıştım ve bunu
+**sınadım**. P2 başlığı (stride 4) eklenmiş nano aynı bütçeyle eğitildi:
+
+| Model | Parametre | Tur başı | test mAP50 | İnsan | **En zor dizide İnsan** |
+|---|---|---|---|---|---|
+| YOLO11n | 2,60 M | 85 sn | 0,4512 | 0,1965 | 0,0640 |
+| **YOLO11n + P2** | **2,72 M** | 155 sn | **0,4715** | **0,2270** | **0,0828** |
+| YOLO11s | 9,4 M | 138 sn | 0,5110 | 0,2564 | 0,0985 |
+| YOLO11m | 20,1 M | 275 sn | 0,5531 | 0,3030 | 0,1314 |
+
+**Tahminim yanlıştı.** P2 gerçekten yardım ediyor (+0,020 mAP50, en zor dizide
+0,064 → 0,083) ama s'yi bile geçmiyor, m'nin yanına yaklaşmıyor. Yani darboğaz
+yalnız çözünürlük değil; kapasite de gerçek bir etken ve mutlak kazançta daha
+büyük etken.
+
+Doğru olan daha ince bir ifade: **P2 kıyaslanamaz ölçüde parametre-verimli.**
+
+| Değişiklik | Ek parametre | test mAP50 kazancı | Parametre başına |
+|---|---|---|---|
+| n → n+P2 | +0,12 M (%5) | +0,020 | **0,167 / M** |
+| n → s | +6,8 M (%262) | +0,060 | 0,009 / M |
+| n → m | +17,5 M (%673) | +0,102 | 0,006 / M |
+
+P2, parametre başına s'nin **18 katı**, m'nin **28 katı** verim veriyor. Gömülü
+donanımda bellek kısıtlıysa doğru hamle budur. Ama bedava değil: tur başı süre
+85 sn'den 155 sn'ye çıkıyor (P2 haritası P3'ün 4 katı piksel), yani *zaman*
+bütçesiyle bakıldığında s (138 sn) hem daha hızlı hem daha doğrudur.
+
+Pratik sıralama 640 pikselde: **m > s > n+P2 > n.**
+
+En ucuz müdahale hâlâ eğitim değil, çıkarım tarafında:
+[insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md) parçalayarak çıkarımla
+İnsan'ı 0,392'den 0,576'ya çıkardı — hiç yeniden eğitmeden.
 
 Not: m'nin toplam eğitim süresi makinenin 4 saat uykuya geçmesiyle kirlendi;
 yukarıdaki tur başı süre ortancadır, toplam süre değil.

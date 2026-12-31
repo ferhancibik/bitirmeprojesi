@@ -132,7 +132,7 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 | M2 | AB-2 / AB-3: **YOLO11s** | ✅ bitti (1,9 saat) | test mAP50 0,511; n ile fark 0,060 → [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 | M3 | **AB-5 HERIDAL** eğitimi | ~1,5 saat + indirme | alan kayması gerekçesi |
 | M4 | AB-3: **YOLO11m** | 🔄 koşuyor | 4,94 GB'a sığdı (`--batch 8` bozulmadı), 80 °C, ~4 saat |
-| M5 | İnsan sınıfı için ek ince ayar denemesi | ~2 saat | 0,398'i yükseltme şansı |
+| M5 | İnsan için P2 başlığı denemesi | ✅ bitti | P2 yardım ediyor (+0,020) ama s'yi geçmiyor; parametre başına 18 kat verimli. Tahminim yanlış çıktı, [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 
 **Toplam ~10 saat makine, 2 gece.** İnsan saati: başlat ve bak, ~1 saat.
 
