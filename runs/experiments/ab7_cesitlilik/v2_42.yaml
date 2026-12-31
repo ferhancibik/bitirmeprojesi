@@ -1,0 +1,8 @@
+names:
+  0: Tasit
+  1: Insan
+  2: UAP
+  3: UAI
+path: C:\Users\ferhan\Desktop\bitirme-projesi\runs\experiments\ab7_cesitlilik
+train: C:\Users\ferhan\Desktop\bitirme-projesi\runs\experiments\ab7_cesitlilik\v2_42.txt
+val: C:\Users\ferhan\Desktop\bitirme-projesi\data\processed\synth3_val\images\val

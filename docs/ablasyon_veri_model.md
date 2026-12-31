@@ -1,6 +1,6 @@
 # Veri ve model ablasyonları (A8)
 
-**Durum (31 Aralık 2026): 7 deneyin 5'i tam (AB-1, AB-2, AB-3, AB-4, AB-6). AB-5'in verisi hazır, eğitimi yapılmadı. AB-7 engelli: temel ağırlık ve sentetik kümeler bu kopyada yok.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
+**Durum (1 Ocak 2027): 7 deneyin 6'sı tam (AB-1, AB-2, AB-3, AB-4, AB-6, AB-7). AB-5 (HERIDAL) indirme bekliyor.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
 yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
 
 | Deney | Soru | Sonuç | Durum |
@@ -11,7 +11,7 @@ yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimde
 | AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
 | AB-5 | Ek veri işe yarıyor mu? | HERIDAL testinin 75/101 görüntüsü eğitiminde de var | Veri hazır, eğitim yok; TinyPerson indirilmedi |
 | AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
-| AB-7 | Sentetik çeşitlilik işe yarıyor mu? | Tek değişkenli ilk tohumda v3 testinde UAP 0,35 → 0,51 | Kısmi: 6 eğitimin 3'ü bitti |
+| AB-7 | Sentetik çeşitlilik işe yarıyor mu? | **Evet, ama tepe skor değil genelleme olarak**: üreteç değişince v2 kolu −0,306 düşüyor, v3 kolu düşmüyor (+0,003) | ✅ Tam: 6/6 eğitim, 3 tohum |
 
 ## Ölçüm hattı bağımsız olarak doğrulandı (31 Aralık 2026)
 
@@ -311,37 +311,57 @@ Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 gör�
 
 ## AB-7: Sentetik veri çeşitliliği
 
-**Tek değişkenli deney (yarım).** Taban `ab_visdrone_n50`, iki kolda da 800 görüntü ve 20 tur; yalnız sentetik
-üreteç farklıdır. Planlanan 3 tohumdan yalnız 42 iki kolda da bitti; hücreler UAP / UAİ mAP50'dir.
+**Tek değişkenli deney, TAM (1 Ocak 2027).** Altı eğitimin altısı da koşuldu:
+iki kol × üç tohum. Taban `ab3_yolo11n_50` (VisDrone 4 sınıf, 50 tur, nano —
+UAP/UAİ hiç görmemiş). Her kolda 800 görüntü, 20 tur, 640 piksel. **Yalnız
+sentetik üreteç değişiyor:**
 
-| Eğitim verisi | Tohum | v2 testi | v3 testi |
+- **v2** — düz yapıştırma: büyük, yassı, hep aynı görünen işaretler
+- **v3** — çeşitli: homografiyle eğik perspektif, zemin dokusu, gölge,
+  örtülme, hava bozulması, karedeki gerçek araçlara göre fiziksel ölçek
+
+Hücreler test kümesi mAP50'si; üç tohumun ortalaması ± standart sapma.
+
+| Eğitim verisi | v2 testinde | v3 testinde | **Üreteç değişince düşüş** |
 |---|---|---|---|
-| v2 (düz yapıştırma) | 42 | 0,947 / 0,978 | 0,352 / 0,416 |
-| v2 (düz yapıştırma) | 43 | 0,950 / 0,979 | 0,353 / 0,414 |
-| v3 (çeşitli) | 42 | 0,548 / 0,543 | **0,508 / 0,740** |
+| **v2** (düz) | **0,7349** ± 0,0015 | 0,4290 ± 0,0057 | **−0,306** |
+| **v3** (çeşitli) | 0,4916 ± 0,0114 | **0,4949** ± 0,0086 | **+0,003** |
 
-Çeşitli veri zor testte daha iyi, kendi üretecine ait olmayan kolay testte daha kötüdür: her model kendi
-üretecinin görüntüsünde güçlüdür. Kalan üç eğitim bitmeden kesin sonuç yazılmamalıdır.
+### Bulgu: çeşitlilik tepe skoru değil, GENELLEME satın alıyor
 
-### Kalan üç eğitim neden koşulamıyor (31 Aralık 2026'da bakıldı)
+İlk bakışta v2 kazanmış görünüyor — 0,735, ötekinin bir buçuk katı. Ama o sayı
+**kendi kolay sınavından** geliyor. Üreteç değişince v2 kolu 0,735'ten 0,429'a
+çöküyor: **0,306'lık düşüş.**
 
-Plan belgesi bunu "30 dk" diye tahmin ediyordu; o tahmin geçersiz. Bu kopyada
-eksik olanlar:
+v3 kolu ise iki sınavda da aynı: 0,492 ve 0,495. Düşüş **yok** (+0,003).
 
-| Gereken | Durum |
-|---|---|
-| Taban ağırlık `logs/train/ab_visdrone_n50/weights/best.pt` | **yok** (`.gitignore` altında) |
-| v3 sentetik küme (kol başına 800 görüntü) | **hiç yok** |
-| v2 sentetik küme (kol başına 800 görüntü) | 400 görüntü var, eksik |
+Yani v2, işaretin kendisini değil **kendi üretecinin imzasını** öğrenmiş.
+Sınav aynı imzayı taşıyınca mükemmel, taşımayınca yarı yarıya düşüyor. v3
+kolu üreteçten bağımsız çalışıyor.
 
-Asıl engel üretim süresi değil, **karşılaştırılabilirlik**: yukarıdaki üç satır
-elde olmayan bir taban ağırlıktan eğitildi. Yeni bir taban eğitirsem kalan üç
-koşu o üç satırla karşılaştırılamaz; tutarlı olmak için **altısını da** yeniden
-koşmak gerekir (taban ~1,5 saat + 6 × ~20 dk ≈ 3,5 saat GPU).
+Zor sınavda (v3 testi: perspektif, gölge, örtülme, gerçekçi boyut) v3 kolu
+**+0,066** önde. Standart sapmalar 0,006–0,009 olduğuna göre bu fark
+gürültünün çok ötesinde.
 
-Bu yüzden AB-7, AB-5'in (HERIDAL) arkasına alındı: AB-5 hiç başlamamış ve
-ablasyon tablosunda söz verilmiş bir deney, AB-7'nin ise yönü zaten ölçülmüş
-durumda — eksik olan tohum varyansıdır.
+**Sahadaki anlamı şu:** yarışma görüntüleri bizim hiçbir üretecimize
+benzemeyecek. O gün önemli olan tepe skor değil, **üreteç değişince ne kadar
+düşüldüğü** olacak. Bu ölçüte göre v3 tek başına ayakta: düşüşü sıfır.
+
+Bu, AB-6'nın bulgusunu da açıklıyor; iki deney aynı yöne bakıyor.
+
+### Dürüst sınırlar
+
+1. **Doğrulama kümesi v3 ile üretildi** (`synth3_val`, deneyin özgün tasarımı).
+   Eğitim sırasında en iyi kontrol noktası onunla seçildiği için v3 kolunun
+   lehine küçük bir avantaj vardır. Yine de v2 kolu kendi testinde 0,735
+   yapabildi, yani bu avantaj sonucu belirlemiyor — ama v3'ün sayılarını
+   bir miktar şişiriyor olabilir.
+2. **İki sınav da sentetiktir.** "Hangi üreteç gerçeğe daha yakın" sorusunu bu
+   deney cevaplayamaz; yalnız "hangi model üreteç değişimine dayanıklı"
+   sorusunu cevaplar. Gerçek fotoğraf sınavı D2'ye bağlıdır.
+3. Eski yarım tablo (3 koşu) **geçersizdir**: elde olmayan bir taban
+   ağırlıktan eğitilmişti. Karşılaştırılabilirlik için altısı da aynı tabandan
+   yeniden koşuldu.
 
 **Önceki gözlem.** Daha gerçekçi sentetik testte (v3) UAP/UAİ mAP50: eski veriyle eğitilen model 0,36 / 0,38, yeni veriyle
 eğitilen 0,89 / 0,96. **Bu tek değişkenli bir deney değildir:** iki modelin eğitim boyutu, tur sayısı ve
