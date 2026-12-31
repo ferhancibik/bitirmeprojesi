@@ -131,7 +131,7 @@ GPU açıldıktan sonra bunlar ucuzluyor. Akşam başlat, sabah bak.
 | M1 | AB-7 kalan 3 eğitim | ⛔ engelli | temel ağırlık ve sentetik kümeler bu kopyada yok; 30 dk tahmini geçersiz, önce ~1,5 saatlik temel eğitim gerekiyor |
 | M2 | AB-2 / AB-3: **YOLO11s** | ✅ bitti (1,9 saat) | test mAP50 0,511; n ile fark 0,060 → [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 | M3 | **AB-5 HERIDAL** eğitimi | ~1,5 saat + indirme | alan kayması gerekçesi |
-| M4 | AB-3: **YOLO11m** | 🔄 koşuyor | 4,94 GB'a sığdı (`--batch 8` bozulmadı), 80 °C, ~4 saat |
+| M4 | AB-3: **YOLO11m** | ✅ bitti | test mAP50 0,553; n ile fark 0,102. En zor dizide İnsan yalnız 0,131 → [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 | M5 | İnsan için P2 başlığı denemesi | ✅ bitti | P2 yardım ediyor (+0,020) ama s'yi geçmiyor; parametre başına 18 kat verimli. Tahminim yanlış çıktı, [ablasyon_veri_model.md](../ablasyon_veri_model.md) |
 
 **Toplam ~10 saat makine, 2 gece.** İnsan saati: başlat ve bak, ~1 saat.
