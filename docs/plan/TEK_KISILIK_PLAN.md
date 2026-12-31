@@ -112,8 +112,8 @@ Artık ekip üç kişi değil; **sen, ben ve makine.**
 | D5 | Takip nicel ölçümü (MOTA / IDF1) — 7 numaralı eski kusur | ben | 4 saat | — |
 | D6 | **FR_021 inceleme arayüzü** | ben | 1 gün | — |
 | D7 | CI'ya ruff + mypy | ben | 1 saat | — |
-| D8 | `docs/simulasyon_karari.md` | ben | 1 saat | — |
-| D9 | Veri kartına train/val 24 dizi ortaklığını işle | ben | 1 saat | — |
+| D8 | ✅ `docs/simulasyon_karari.md` | ben | bitti | neden gerekti / nasıl yapıldı / neyi karşılamıyor |
+| D9 | ✅ Veri kartına 24 dizi ortaklığı işlendi | ben | zaten yapılmış | `veri_karti.md:41`, `veri_bolunmesi.md:31` |
 
 **Toplam: benden ~2,5 gün, senden ~5 saat.**
 
