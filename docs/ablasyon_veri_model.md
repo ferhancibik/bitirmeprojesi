@@ -1,13 +1,13 @@
 # Veri ve model ablasyonları (A8)
 
-**Durum (31 Aralık 2026): 7 deneyin 4'ü tam (AB-1, AB-2, AB-4, AB-6). AB-3'ün YOLO11m eğitimi sürüyor. AB-5'in verisi hazır, eğitimi yapılmadı. AB-7 engelli: temel ağırlık ve sentetik kümeler bu kopyada yok.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
+**Durum (31 Aralık 2026): 7 deneyin 5'i tam (AB-1, AB-2, AB-3, AB-4, AB-6). AB-5'in verisi hazır, eğitimi yapılmadı. AB-7 engelli: temel ağırlık ve sentetik kümeler bu kopyada yok.** Ölçüm VisDrone test kümesinde (1.037 görüntü),
 yalnız AB-6 ve AB-7 sentetik testi de kullanır. Bütün sayılar tek eğitimdendir; tekrar ve güven aralığı yoktur.
 
 | Deney | Soru | Sonuç | Durum |
 |---|---|---|---|
 | AB-1 | Neden VisDrone? | COCO modeli 0,136, VisDrone modeli 0,465 mAP50 | Tamam |
 | AB-2 | Neden YOLO11? | Sürüm değişimi (v8n→11n) +0,003; **boyut değişimi (11n→11s) +0,060** — 20 katı | Tam |
-| AB-3 | Neden nano? | s, 0,03–0,04 daha doğru, işlemcide 1,7–2,3 kat yavaş | Kısmi: m yok |
+| AB-3 | Neden nano? | n→m 7,7 kat parametre **+0,102** mAP50 getiriyor; en zor dizide İnsan hâlâ 0,131 | Tam |
 | AB-4 | Neden bu çözünürlük? | 512 → 1600, İnsan'ı 0,156'dan 0,371'e çıkarır | Tamam (çıkarım boyutu) |
 | AB-5 | Ek veri işe yarıyor mu? | HERIDAL testinin 75/101 görüntüsü eğitiminde de var | Veri hazır, eğitim yok; TinyPerson indirilmedi |
 | AB-6 | freeze + replay unutmayı önlüyor mu? | **Hayır, bu veride gerek yok:** korumasız kol yalnız 0,006 kaybetti | Tamam, iddia doğrulanmadı |
@@ -112,7 +112,39 @@ ve iki kolun yineleme sayısı aynı. Ham sayılar: `runs/experiments/model_boyu
 - Aynı süreye iki yoldan ulaşılır: n 1600 pikselde (278 ms, 0,594) ve s 960 pikselde (249 ms, 0,587).
   Yani n'yi büyük girdiyle kullanmak, s'ye geçmekle yaklaşık aynı değerdedir.
 - Karar tablosundaki "donanım kısıtı" gerekçesi hâlâ dürüst olandır; bu tablo bedelini sayıyla gösterir.
-- YOLO11m eğitilmedi. Tam tablo: [model_matrisi.md](model_matrisi.md).
+### Üç boyut, aynı bütçeyle (31 Aralık 2026)
+
+n, s ve m **birebir aynı ayarla** eğitildi: 50 tur sabit, erken durma yok, sabır 50,
+toplu 8, 640 piksel, tohum 42, `optimizer: auto`. Ölçüm test kümesinde (1.037 görüntü),
+640 pikselde, işlemcide.
+
+| Model | Parametre | Tur başı | test mAP50 | mAP50-95 | Taşıt | İnsan | **En zor dizide İnsan** |
+|---|---|---|---|---|---|---|---|
+| YOLO11n | 2,6 M | 85 sn | 0,4512 | 0,2460 | 0,7058 | 0,1965 | **0,0640** |
+| YOLO11s | 9,4 M | 138 sn | 0,5110 | 0,2874 | 0,7655 | 0,2564 | **0,0985** |
+| YOLO11m | 20,1 M | 275 sn | **0,5531** | **0,3169** | **0,8031** | **0,3030** | **0,1314** |
+
+Nano seçmenin ölçülmüş bedeli: **0,102 mAP50** (n→m). Kazanç azalarak geliyor:
+n→s +0,060, s→m +0,042.
+
+### Asıl bulgu: boyut, küçük yaya sorununu çözmüyor
+
+En zor dizide (`9999938`, test kümesinin %49,8'i) yayalar 640 pikselde ortanca
+**3,5 piksel**. Orada İnsan mAP50 n'de 0,064, m'de 0,131. Parametre sayısı
+**7,7 katına** çıkıyor, en zor durumdaki skor ikiye katlanıyor ama hâlâ
+kullanılamaz düzeyde.
+
+Yani bu rejimde darboğaz **kapasite değil, çözünürlüktür**. 3,5 piksellik bir
+nesneye P3 başlığı (stride 8) yarım piksel ayırır; modeli büyütmek o yarım
+pikseli çoğaltmaz. Doğru müdahale daha büyük model değil, daha ince ızgaradır
+(P2 başlığı, stride 4) ya da parçalayarak çıkarımdır — ikincisi
+[insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md) içinde ölçüldü ve
+İnsan'ı 0,392'den 0,576'ya çıkardı; **modeli büyütmekten çok daha ucuza.**
+
+Not: m'nin toplam eğitim süresi makinenin 4 saat uykuya geçmesiyle kirlendi;
+yukarıdaki tur başı süre ortancadır, toplam süre değil.
+
+Tam tablo: [model_matrisi.md](model_matrisi.md).
 
 ## AB-4: Neden bu çözünürlük?
 
