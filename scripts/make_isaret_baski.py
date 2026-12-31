@@ -65,6 +65,24 @@ def _sayfa(c: canvas.Canvas, ad: str, renk: Color, cap_mm: float) -> None:
     c.setFont(YAZI, punto)
     c.drawCentredString(mx, my - punto * 0.35, ad)
 
+    # KALIBRASYON CETVELI. Kirtasiyeler cogu zaman "sayfaya sigdir" ile basar ve
+    # olcek %4-5 kayar. Olceklenmesi sorun degil; SORUN olcegi bilmemektir, cunku
+    # irtifa karsiligi tamamen gercek capa baglidir. Bu cetvel sayesinde basili
+    # sayfadan olcek dogrudan okunur ve karsilik yeniden hesaplanabilir.
+    cet_y = 22 * mm
+    cet_x = (genislik - 100 * mm) / 2
+    c.setStrokeColorRGB(0.2, 0.2, 0.2)
+    c.setLineWidth(0.8)
+    c.line(cet_x, cet_y, cet_x + 100 * mm, cet_y)
+    for i in range(11):  # her santimde cizgi, her 5 cm'de uzun
+        x = cet_x + i * 10 * mm
+        uzun = 3.5 * mm if i % 5 == 0 else 2 * mm
+        c.line(x, cet_y, x, cet_y + uzun)
+    c.setFillColorRGB(0.2, 0.2, 0.2)
+    c.setFont("Helvetica", 7)
+    c.drawCentredString(genislik / 2, cet_y - 4 * mm,
+                        "BU CIZGI TAM 100 mm OLMALI - cetvelle olcun")
+
     # Kenar notu: hangi cap, hangi yukseklige karsilik geliyor
     c.setFillColorRGB(0.45, 0.45, 0.45)
     c.setFont("Helvetica", 8)  # kenar notu ASCII
