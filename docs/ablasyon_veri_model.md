@@ -175,6 +175,7 @@ test kümesinde ölçüldü, süreler bu makinenin işlemcisinde 30 kare üzerin
 | **n @1280** | **85** | **0,5755** | **0,3388** | **0,1860** |
 | n+P2 @1280 | 143 | 0,5794 | 0,3549 | **0,2116** |
 | m @640 | 159 | 0,5531 | 0,3030 | 0,1314 |
+| n @1600 | 273 | **0,5868** | **0,3580** | **0,2176** |
 
 **Nano'yu 1280'de çalıştırmak, medium'u 640'ta çalıştırmaktan hem daha hızlı
 (85 ms'ye karşı 159 ms) hem daha doğrudur (0,5755'e karşı 0,5531).** En zor
@@ -184,6 +185,15 @@ dizide fark daha da büyük: 0,186'ya karşı 0,131, yani **%42 daha iyi** —
 Girdi çözünürlüğünü ikiye katlamak (640 → 1280) nano'ya **+0,124** kazandırıyor.
 Modeli 7,7 katına büyütmek yalnızca **+0,102** kazandırıyordu. Çözünürlük hem
 daha çok veriyor hem daha ucuz.
+
+**Çözünürlük 1600'de bile doymuyor.** 1280'den 1600'e hâlâ kazanç var:
+mAP50 +0,011, İnsan +0,019, en zor dizide **+0,032**. Üstelik düz nano @1600,
+en zor dizide (0,2176) P2'li nano @1280'i (0,2116) geçiyor. Eğri hâlâ
+tırmanıyor; sınırı bu deneyde görmedik.
+
+(Buradaki 273 ms, [model_matrisi.md](model_matrisi.md)'deki bağımsız ölçümün
+aynı ayar için verdiği 278 ms ile neredeyse birebir — iki yordam bu noktada
+birbirini doğruluyor.)
 
 **P2'nin yeri de netleşti.** Avantajı çözünürlükle *küçülüyor*:
 
@@ -202,7 +212,8 @@ tam ikame değil; en uç durumda birikiyorlar.
 | Amaç | Ayar | Gerekçe |
 |---|---|---|
 | **En iyi değer** | **n @1280** | 85 ms, 0,5755 — m @640'ı hem hızda hem doğrulukta geçiyor |
-| En küçük yaya kritikse | n+P2 @1280 | en zor dizide 0,2116, en iyisi; bedeli 143 ms |
+| **En iyi doğruluk** | **n @1600** | 0,5868 ve en zor dizide 0,2176; sistemin kullandığı ayar |
+| Orta yol | n+P2 @1280 | 143 ms'ye 0,5794; P2 yalnız en küçük nesnelerde fark yaratıyor |
 | En sıkı bütçe | n @640 | 32 ms |
 
 ### Bu bulgu sistemin mevcut ayarını doğruluyor
