@@ -62,9 +62,9 @@ def scenario_iid(rng):
     out = {"Sabit esik 0,5": [], "Ayarlanmis esik (n=30)": [], "Konformal (n=30)": [], "Konformal (n=300)": []}
     abstain = {k: [] for k in out}
     for _ in range(REPEATS):
-        s, l = draw(rng, 300, 0.0)
+        s, etiket = draw(rng, 300, 0.0)
         ts, tl = draw(rng, 5000, 0.0)
-        rules = (fixed(0.5), tuned(s[:30], l[:30]), calibrate(s[:30], l[:30], ALPHA), calibrate(s, l, ALPHA))
+        rules = (fixed(0.5), tuned(s[:30], etiket[:30]), calibrate(s[:30], etiket[:30], ALPHA), calibrate(s, etiket, ALPHA))
         for name, rule in zip(out, rules):
             report = evaluate(ts, tl, rule)
             out[name].append(report.risk)
@@ -76,8 +76,8 @@ def scenario_groups(rng):
     out = {f"{m} - {g}": [] for m in ("Tek esik", "Mondrian") for g in GRADES}
     for _ in range(REPEATS):
         g = rng.choice(GRADES, size=400, p=[0.6, 0.25, 0.15])
-        s, l = draw(rng, 400, np.array([ERROR_SHIFT[x] for x in g]))
-        marginal, mondrian = calibrate(s, l, ALPHA), calibrate(s, l, ALPHA, groups=g)
+        s, etiket = draw(rng, 400, np.array([ERROR_SHIFT[x] for x in g]))
+        marginal, mondrian = calibrate(s, etiket, ALPHA), calibrate(s, etiket, ALPHA, groups=g)
         for grade in GRADES:
             ts, tl = draw(rng, 3000, ERROR_SHIFT[grade])
             out[f"Tek esik - {grade}"].append(evaluate(ts, tl, marginal).risk)
@@ -97,10 +97,10 @@ def draw_flights(rng, flights, frames):
 def scenario_flights(rng):
     out = {"Kare duzeyi (n=600 sanilir)": [], "Ucus duzeyi (n=12)": []}
     for _ in range(REPEATS):
-        s, l, u = draw_flights(rng, 12, 50)
+        s, etiket, u = draw_flights(rng, 12, 50)
         ts, tl, tu = draw_flights(rng, 500, 5)
-        out["Kare duzeyi (n=600 sanilir)"].append(evaluate(ts, tl, calibrate(s, l, ALPHA), units=tu).risk)
-        out["Ucus duzeyi (n=12)"].append(evaluate(ts, tl, calibrate(s, l, ALPHA, units=u), units=tu).risk)
+        out["Kare duzeyi (n=600 sanilir)"].append(evaluate(ts, tl, calibrate(s, etiket, ALPHA), units=tu).risk)
+        out["Ucus duzeyi (n=12)"].append(evaluate(ts, tl, calibrate(s, etiket, ALPHA, units=u), units=tu).risk)
     return out
 
 

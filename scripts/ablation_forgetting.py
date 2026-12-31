@@ -20,7 +20,6 @@ from pathlib import Path
 
 import cv2
 import yaml
-
 from evaluate_inference import average_precision, match, predict, read_truth
 
 ROOT = Path(__file__).resolve().parents[1]

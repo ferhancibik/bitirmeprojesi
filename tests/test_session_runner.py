@@ -4,7 +4,6 @@ Boylece NFR_002 (modulerlik) ve FR_019 (cikti dogrulama) bu bagimliliklar
 kurulu olmadan da dogrulanabilir."""
 
 import numpy as np
-import pytest
 
 from uav_perception.landing.suitability import LandingAreaSuitabilityEvaluator, LandingSuitabilityConfig
 from uav_perception.pipeline.session_runner import SessionRunner, SessionRunnerConfig

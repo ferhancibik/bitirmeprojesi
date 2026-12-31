@@ -31,10 +31,13 @@ if str(KOK / "src") not in sys.path:
     sys.path.insert(0, str(KOK / "src"))
 
 from uav_perception.odometry.planar_odometry import (  # noqa: E402
-    PlanarOdometryConfig, PlanarVisualOdometry,
+    PlanarOdometryConfig,
+    PlanarVisualOdometry,
 )
 from uav_perception.odometry.visual_odometry import (  # noqa: E402
-    BaselineVisualOdometry, CameraIntrinsics, VisualOdometryConfig,
+    BaselineVisualOdometry,
+    CameraIntrinsics,
+    VisualOdometryConfig,
 )
 from uav_perception.schema import HealthStatus  # noqa: E402
 

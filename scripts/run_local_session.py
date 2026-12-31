@@ -28,15 +28,14 @@ from uav_perception.landing.suitability import (  # noqa: E402
     LandingAreaSuitabilityEvaluator,
     LandingSuitabilityConfig,
 )
-from uav_perception.odometry.alignment import SimilarityTransform  # noqa: E402
 from uav_perception.odometry.visual_odometry import (  # noqa: E402
     BaselineVisualOdometry,
     CameraIntrinsics,
     VisualOdometryConfig,
 )
 from uav_perception.pipeline.persistence import SessionStore  # noqa: E402
-from uav_perception.provenance import collect_provenance, seed_everything  # noqa: E402
 from uav_perception.pipeline.session_runner import SessionRunner, SessionRunnerConfig  # noqa: E402
+from uav_perception.provenance import collect_provenance, seed_everything  # noqa: E402
 from uav_perception.reference_matching.sift_matcher import (  # noqa: E402
     ReferenceMatcherConfig,
     SiftReferenceMatcher,
@@ -96,7 +95,7 @@ def main() -> int:
     parser.add_argument("--config", default=str(ROOT / "config" / "default.yaml"))
     args = parser.parse_args()
 
-    with open(args.config, "r", encoding="utf-8") as fh:
+    with open(args.config, encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
 
     seed_everything(cfg["session"]["seed"])

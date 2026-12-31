@@ -1,4 +1,3 @@
-import cv2
 import numpy as np
 
 from uav_perception.quality import SafeFrameGuard, is_blurry, is_duplicate

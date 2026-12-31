@@ -36,9 +36,8 @@ import json
 import random
 from pathlib import Path
 
+from generate_synthetic_uap_uai import UAI_CLS, UAI_COLOR, UAP_CLS, UAP_COLOR, _font
 from PIL import Image, ImageDraw, ImageEnhance
-
-from generate_synthetic_uap_uai import UAP_COLOR, UAI_COLOR, _font, UAP_CLS, UAI_CLS
 
 # convert_visdrone_labels.py ile AYNI eslestirme (sartname 2.1.1):
 # surucu + arac = tek "tasit" etiketi.

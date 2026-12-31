@@ -16,9 +16,8 @@ dogrulanmistir:
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 
 class ObjectClass(IntEnum):
@@ -62,12 +61,12 @@ class BoundingBox(BaseModel):
     bottom_right_y: float
 
     @model_validator(mode="after")
-    def _check_order(self) -> "BoundingBox":
+    def _check_order(self) -> BoundingBox:
         if self.bottom_right_x <= self.top_left_x or self.bottom_right_y <= self.top_left_y:
             raise ValueError("bottom_right, top_left'in sagi-altinda olmalidir")
         return self
 
-    def clipped(self, width: int, height: int) -> "BoundingBox":
+    def clipped(self, width: int, height: int) -> BoundingBox:
         """Kutuyu goruntu sinirlari icine kirpar (FR_005: kutular sinirlar icinde kalmali)."""
         return BoundingBox(
             top_left_x=max(0.0, min(self.top_left_x, width - 1)),
@@ -76,7 +75,7 @@ class BoundingBox(BaseModel):
             bottom_right_y=max(1.0, min(self.bottom_right_y, height)),
         )
 
-    def iou(self, other: "BoundingBox") -> float:
+    def iou(self, other: BoundingBox) -> float:
         ix1 = max(self.top_left_x, other.top_left_x)
         iy1 = max(self.top_left_y, other.top_left_y)
         ix2 = min(self.bottom_right_x, other.bottom_right_x)
@@ -108,12 +107,12 @@ class Detection(BaseModel):
     cls: ObjectClass
     box: BoundingBox
     confidence: float = Field(ge=0.0, le=1.0)
-    track_id: Optional[int] = None
+    track_id: int | None = None
     moving_status: MovingStatus = MovingStatus.TASIT_DEGIL
     landing_status: LandingStatus = LandingStatus.INIS_ALANI_DEGIL
 
     @model_validator(mode="after")
-    def _check_status_combination(self) -> "Detection":
+    def _check_status_combination(self) -> Detection:
         """Veri tasarimi 6.3: tasitta moving in {0,1} & landing=-1;
         insanda ikisi de -1; inis alaninda landing in {0,1} & moving=-1."""
         if self.cls in MOVING_CLASSES:
@@ -160,7 +159,7 @@ class ReferenceItem(BaseModel):
     reference_url: str
     frame_start_image_url: str
     frame_end_image_url: str
-    reference_image_path: Optional[str] = None
+    reference_image_path: str | None = None
 
     def active_for(self, frame_image_url: str) -> bool:
         """Resmi istemcide string karsilastirmasiyla yapilan araligi kontrol eder."""
@@ -172,13 +171,13 @@ class ReferenceMatch(BaseModel):
 
     reference_url: str
     found: bool
-    box: Optional[BoundingBox] = None
+    box: BoundingBox | None = None
     inlier_count: int = 0
     support_ratio: float = 0.0
-    rejection_reason: Optional[str] = None  # found=False ise bos olmamalidir
+    rejection_reason: str | None = None  # found=False ise bos olmamalidir
 
     @model_validator(mode="after")
-    def _check_reason(self) -> "ReferenceMatch":
+    def _check_reason(self) -> ReferenceMatch:
         if not self.found and self.box is None and self.rejection_reason is None:
             raise ValueError("found=False icin rejection_reason bos olamaz (NFR_008)")
         if self.found and self.box is None:
@@ -195,8 +194,8 @@ class FrameRecord(BaseModel):
     image_path: str
     image_width: int
     image_height: int
-    health_status: Optional[HealthStatus] = None
-    gt_translation: Optional[tuple[float, float, float]] = None
+    health_status: HealthStatus | None = None
+    gt_translation: tuple[float, float, float] | None = None
     is_blurry: bool = False
     is_corrupt: bool = False
     is_duplicate: bool = False

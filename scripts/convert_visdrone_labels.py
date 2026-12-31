@@ -113,7 +113,7 @@ def main() -> None:
 
     total_direct = sum(len(v) for v in all_direct.values())
     print(f"Donusturulen etiket: {total_direct} (bicycle/motor/tricycle/awning-tricycle artik dogrudan Tasit'e dahil - sartname 2.1.1)")
-    print(f"UAP/UAI icin VisDrone'da karsilik yok; ayri hazirlanmalidir (docs/veri_indirme_notlari.md).")
+    print("UAP/UAI icin VisDrone'da karsilik yok; ayri hazirlanmalidir (docs/veri_indirme_notlari.md).")
 
 
 if __name__ == "__main__":

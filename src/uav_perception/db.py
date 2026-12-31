@@ -20,7 +20,7 @@ Gozlem tablosu "source" sutunuyla ikisini de barindirir ("model" | "label").
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -40,7 +40,7 @@ class Base(DeclarativeBase):
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Oturum(Base):
@@ -51,9 +51,9 @@ class Oturum(Base):
     kaynak: Mapped[str] = mapped_column(String, default="local")  # "local" | "teknofest"
     camera_intrinsics_path: Mapped[str | None] = mapped_column(String, nullable=True)
 
-    kareler: Mapped[list["Kare"]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
-    referanslar: Mapped[list["Referans"]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
-    kosu: Mapped["KosuKimligi"] = relationship(back_populates="oturum", uselist=False, cascade="all, delete-orphan")
+    kareler: Mapped[list[Kare]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
+    referanslar: Mapped[list[Referans]] = relationship(back_populates="oturum", cascade="all, delete-orphan")
+    kosu: Mapped[KosuKimligi] = relationship(back_populates="oturum", uselist=False, cascade="all, delete-orphan")
 
 
 class KosuKimligi(Base):
@@ -72,7 +72,7 @@ class KosuKimligi(Base):
     seed: Mapped[int] = mapped_column(Integer)
     environment_json: Mapped[str] = mapped_column(String)
 
-    oturum: Mapped["Oturum"] = relationship(back_populates="kosu")
+    oturum: Mapped[Oturum] = relationship(back_populates="kosu")
 
 
 class Kare(Base):
@@ -91,12 +91,12 @@ class Kare(Base):
     is_duplicate: Mapped[bool] = mapped_column(Boolean, default=False)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
-    oturum: Mapped["Oturum"] = relationship(back_populates="kareler")
-    gozlemler: Mapped[list["Gozlem"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
-    konum: Mapped["Konum"] = relationship(back_populates="kare", uselist=False, cascade="all, delete-orphan")
-    eslesmeler: Mapped[list["Eslesme"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
-    sureler: Mapped[list["KareSure"]] = relationship(back_populates="kare", cascade="all, delete-orphan")
-    kanit: Mapped["KanitVektoru"] = relationship(
+    oturum: Mapped[Oturum] = relationship(back_populates="kareler")
+    gozlemler: Mapped[list[Gozlem]] = relationship(back_populates="kare", cascade="all, delete-orphan")
+    konum: Mapped[Konum] = relationship(back_populates="kare", uselist=False, cascade="all, delete-orphan")
+    eslesmeler: Mapped[list[Eslesme]] = relationship(back_populates="kare", cascade="all, delete-orphan")
+    sureler: Mapped[list[KareSure]] = relationship(back_populates="kare", cascade="all, delete-orphan")
+    kanit: Mapped[KanitVektoru] = relationship(
         back_populates="kare", uselist=False, cascade="all, delete-orphan"
     )
 
@@ -120,7 +120,7 @@ class Gozlem(Base):
     landing_status: Mapped[int] = mapped_column(Integer, default=-1)
     experiment_id: Mapped[str | None] = mapped_column(ForeignKey("deney.experiment_id"), nullable=True)
 
-    kare: Mapped["Kare"] = relationship(back_populates="gozlemler")
+    kare: Mapped[Kare] = relationship(back_populates="gozlemler")
 
 
 class Konum(Base):
@@ -141,7 +141,7 @@ class Konum(Base):
     is_last_valid_fallback: Mapped[bool] = mapped_column(Boolean, default=False)
     experiment_id: Mapped[str | None] = mapped_column(ForeignKey("deney.experiment_id"), nullable=True)
 
-    kare: Mapped["Kare"] = relationship(back_populates="konum")
+    kare: Mapped[Kare] = relationship(back_populates="konum")
 
 
 class Referans(Base):
@@ -155,8 +155,8 @@ class Referans(Base):
     frame_start_image_url: Mapped[str] = mapped_column(String)
     frame_end_image_url: Mapped[str] = mapped_column(String)
 
-    oturum: Mapped["Oturum"] = relationship(back_populates="referanslar")
-    eslesmeler: Mapped[list["Eslesme"]] = relationship(back_populates="referans", cascade="all, delete-orphan")
+    oturum: Mapped[Oturum] = relationship(back_populates="referanslar")
+    eslesmeler: Mapped[list[Eslesme]] = relationship(back_populates="referans", cascade="all, delete-orphan")
 
 
 class Eslesme(Base):
@@ -175,8 +175,8 @@ class Eslesme(Base):
     rejection_reason: Mapped[str | None] = mapped_column(String, nullable=True)
     experiment_id: Mapped[str | None] = mapped_column(ForeignKey("deney.experiment_id"), nullable=True)
 
-    kare: Mapped["Kare"] = relationship(back_populates="eslesmeler")
-    referans: Mapped["Referans"] = relationship(back_populates="eslesmeler")
+    kare: Mapped[Kare] = relationship(back_populates="eslesmeler")
+    referans: Mapped[Referans] = relationship(back_populates="eslesmeler")
 
 
 class Deney(Base):
@@ -200,7 +200,7 @@ class KareSure(Base):
     asama: Mapped[str] = mapped_column(String, primary_key=True)
     sure_ms: Mapped[float] = mapped_column(Float)
 
-    kare: Mapped["Kare"] = relationship(back_populates="sureler")
+    kare: Mapped[Kare] = relationship(back_populates="sureler")
 
 
 class KanitVektoru(Base):
@@ -229,7 +229,7 @@ class KanitVektoru(Base):
     derece: Mapped[str] = mapped_column(String)  # "IYI" | "ORTA" | "ZAYIF"
     cekinme_sayisi: Mapped[int] = mapped_column(Integer, default=0)
 
-    kare: Mapped["Kare"] = relationship(back_populates="kanit")
+    kare: Mapped[Kare] = relationship(back_populates="kanit")
 
 
 def get_engine(db_path: str):

@@ -15,7 +15,6 @@ from pathlib import Path
 
 import cv2
 import yaml
-
 from evaluate_inference import average_precision, match, predict, read_truth
 
 COCO_TO_OURS = {0: 1, 1: 0, 2: 0, 3: 0, 5: 0, 7: 0}

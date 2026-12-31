@@ -52,7 +52,7 @@ class Threshold:
         Path(path).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path) -> "Threshold":
+    def load(cls, path: str | Path) -> Threshold:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         return cls(
             alpha=data["alpha"],

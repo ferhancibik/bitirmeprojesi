@@ -17,9 +17,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 import yaml
-
 from eval_vo_kitti_sample import (
-    BaselineVisualOdometry, CameraIntrinsics, HealthStatus, VisualOdometryConfig, load_poses,
+    BaselineVisualOdometry,
+    CameraIntrinsics,
+    HealthStatus,
+    VisualOdometryConfig,
+    load_poses,
 )
 from plot_hypotheses import spearman
 

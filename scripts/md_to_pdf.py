@@ -21,8 +21,18 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    BaseDocTemplate, Frame, HRFlowable, Image, KeepTogether, PageBreak, PageTemplate,
-    Paragraph, Preformatted, Spacer, Table, TableStyle,
+    BaseDocTemplate,
+    Frame,
+    HRFlowable,
+    Image,
+    KeepTogether,
+    PageBreak,
+    PageTemplate,
+    Paragraph,
+    Preformatted,
+    Spacer,
+    Table,
+    TableStyle,
 )
 
 # ---------------------------------------------------------------- fontlar
@@ -138,7 +148,7 @@ def _tablo(satirlar: list[str], st: dict, genislik: float):
         return [c.strip() for c in ln.strip().strip("|").split("|")]
 
     basliklar = hucreler(satirlar[0])
-    govde = [hucreler(l) for l in satirlar[2:] if l.strip()]
+    govde = [hucreler(satir) for satir in satirlar[2:] if satir.strip()]
     n = len(basliklar)
     govde = [(r + [""] * n)[:n] for r in govde]
 

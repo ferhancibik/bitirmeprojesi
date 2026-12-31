@@ -48,10 +48,13 @@ if str(KOK / "src") not in sys.path:
 
 from uav_perception.schema import BoundingBox, MovingStatus  # noqa: E402
 from uav_perception.tracking.motion_compensation import (  # noqa: E402
-    CameraMotionEstimator, MotionCompensationConfig,
+    CameraMotionEstimator,
+    MotionCompensationConfig,
 )
 from uav_perception.tracking.motion_status import (  # noqa: E402
-    MotionStatusClassifier, MotionStatusConfig, baseline_raw_center_motion,
+    MotionStatusClassifier,
+    MotionStatusConfig,
+    baseline_raw_center_motion,
 )
 
 KUTU_EN, KUTU_BOY = 46, 24      # bindirilen tasitin piksel boyu (yaklasik gercek olcek)

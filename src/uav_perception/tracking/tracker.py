@@ -50,7 +50,10 @@ class VehicleTracker:
     def update(self, sira_no: int, vehicle_detections: list[Detection]) -> list[Detection]:
         """Tasit tespitlerine iz kimligi atar; gecmis merkezleri gunceller."""
         if not vehicle_detections:
-            tracked_result = self._byte_track.update_with_detections(self._empty_detections())
+            # Bu cagrinin SONUCU kullanilmiyor ama kendisi gerekli: ByteTrack bir
+            # kare ilerlemeli ki kayip iz tamponu (lost_track_buffer) yaslansin.
+            # Kaldirilirsa tespitsiz karelerde izler hic eskimez.
+            self._byte_track.update_with_detections(self._empty_detections())
             self._mark_lost(sira_no)
             return []
 

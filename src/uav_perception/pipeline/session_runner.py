@@ -19,9 +19,10 @@ Akis (bir kare icin):
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Iterable, Optional, Protocol
+from typing import Protocol
 
 import cv2
 import numpy as np
@@ -41,14 +42,14 @@ from uav_perception.reliability.evidence import (
     collect,
 )
 from uav_perception.schema import (
+    LANDING_CLASSES,
+    MOVING_CLASSES,
     BoundingBox,
     Detection,
     FramePrediction,
     FrameRecord,
     HealthStatus,
     LandingStatus,
-    MOVING_CLASSES,
-    LANDING_CLASSES,
     ObjectClass,
     ReferenceItem,
     ReferenceMatch,
@@ -87,10 +88,10 @@ class SessionRunner:
         odometry: OdometryProtocol,
         reference_matcher: SiftReferenceMatcher,
         config: SessionRunnerConfig,
-        experiment: Optional[ExperimentRecord] = None,
-        unknown_obstacle_scorer: Optional[Callable[[np.ndarray], float]] = None,
-        landing_threshold: Optional[Threshold] = None,
-        evidence_limits: Optional[dict[str, Indicator]] = None,
+        experiment: ExperimentRecord | None = None,
+        unknown_obstacle_scorer: Callable[[np.ndarray], float] | None = None,
+        landing_threshold: Threshold | None = None,
+        evidence_limits: dict[str, Indicator] | None = None,
     ):
         self.detector = detector
         self.tracker = tracker
@@ -353,8 +354,8 @@ class SessionRunner:
         frames: Iterable[FrameRecord],
         load_image: Callable[[FrameRecord], np.ndarray],
         output_jsonl: str | Path,
-        on_submitted: Optional[Callable[[FrameRecord], None]] = None,
-        on_processed: Optional[Callable[[FrameRecord, FramePrediction], None]] = None,
+        on_submitted: Callable[[FrameRecord], None] | None = None,
+        on_processed: Callable[[FrameRecord, FramePrediction], None] | None = None,
     ) -> int:
         """FR_002-003: verilen kare kaynagini (yerel okuyucu, yerel sunucu
         benzetimi veya TEKNOFEST istemcisi - hepsi FrameRecord uretir)

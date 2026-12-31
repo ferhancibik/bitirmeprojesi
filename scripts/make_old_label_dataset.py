@@ -16,7 +16,6 @@ from pathlib import Path
 
 import cv2
 import yaml
-
 from prepare_yolo_dataset_real import CLASS_NAMES, to_yolo_line
 
 ROOT = Path(__file__).resolve().parents[1]

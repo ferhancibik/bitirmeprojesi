@@ -21,7 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from uav_perception.reliability.conformal import (  # noqa: E402
-    MARGINAL, GroupThreshold, Threshold, calibrate, evaluate,
+    MARGINAL,
+    GroupThreshold,
+    Threshold,
+    calibrate,
+    evaluate,
 )
 
 FIELDS = ("scores", "losses", "units")

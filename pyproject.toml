@@ -14,3 +14,17 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+# Satir sinirini mevcut kod tabanindan OLCEREK sectik: en uzun satir 145
+# karakter (scripts/prepare_heridal.py). Amac gecmisi yeniden bicimlendirmek
+# degil, yeni satirlarin daha da uzamasini engellemek.
+line-length = 145
+target-version = "py312"
+
+[tool.ruff.lint]
+# Olcülü bir kume: pycodestyle hatalari, pyflakes, import sirasi, pyupgrade.
+# Daha genis kumeler (RUF, SIM, PERF...) denendi ve simdilik birakildi; 194
+# bulgu cikariyor ve bunlarin 74'u "gereksiz noqa" -- o yorumlari silmek,
+# ekip arkadaslarinin kullandigi baska bir denetleyiciyi kirabilirdi.
+select = ["E", "F", "I", "UP"]

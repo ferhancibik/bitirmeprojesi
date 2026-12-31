@@ -19,7 +19,6 @@ import cv2
 import numpy as np
 import torch
 import yaml
-
 from evaluate_inference import parse_config, predict
 
 

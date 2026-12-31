@@ -12,7 +12,6 @@ import shutil
 from pathlib import Path
 
 import cv2
-
 from prepare_yolo_dataset_real import CLASS_NAMES, to_yolo_line
 
 

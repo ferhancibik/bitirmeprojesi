@@ -46,8 +46,10 @@ for yol in (str(KOK / "src"), str(KOK / "scripts")):
         sys.path.insert(0, yol)
 
 from experiment_h1 import izdusum, ucus_oku  # noqa: E402
+
 from uav_perception.landing.suitability import (  # noqa: E402
-    LandingAreaSuitabilityEvaluator, LandingSuitabilityConfig,
+    LandingAreaSuitabilityEvaluator,
+    LandingSuitabilityConfig,
     baseline_detection_only_suitability,
 )
 from uav_perception.landing.unknown_obstacle import heuristic_unknown_obstacle_score  # noqa: E402

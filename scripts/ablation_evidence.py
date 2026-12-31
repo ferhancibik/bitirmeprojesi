@@ -110,9 +110,8 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
-    from ultralytics import YOLO
-
     from evaluate_inference import predict
+    from ultralytics import YOLO
 
     detection = yaml.safe_load((ROOT / "config/default.yaml").read_text(encoding="utf-8"))["detection"]
     splits = json.loads((ROOT / "data/splits/visdrone.json").read_text(encoding="utf-8"))["splits"]

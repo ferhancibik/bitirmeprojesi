@@ -25,9 +25,9 @@ model/agirlik indirmeleri icindir (bkz. detection/detector.py).
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Optional
 
 import requests
 
@@ -58,7 +58,7 @@ class TeknofestClient:
 
     def __init__(self, config: TeknofestConfig):
         self.cfg = config
-        self._token: Optional[str] = None
+        self._token: str | None = None
         self._session = requests.Session()
         self._last_frame_request = 0.0
         self._last_reference_request = 0.0
@@ -121,14 +121,14 @@ class TeknofestClient:
             time.sleep(self.cfg.min_frame_interval_sec - elapsed)
         self._last_frame_request = time.monotonic()
 
-    def _get_current_frame_raw(self) -> Optional[dict]:
+    def _get_current_frame_raw(self) -> dict | None:
         self._throttle_frames()
         resp = self._session.get(self.cfg.base_url + "frames/", headers=self._headers(), timeout=30)
         resp.raise_for_status()
         items = resp.json()
         return items[0] if items else None
 
-    def _get_translation_raw(self) -> Optional[dict]:
+    def _get_translation_raw(self) -> dict | None:
         resp = self._session.get(self.cfg.base_url + "translation/", headers=self._headers(), timeout=15)
         resp.raise_for_status()
         items = resp.json()
@@ -154,7 +154,7 @@ class TeknofestClient:
         """
         sira_no = 0
         stalled_count = 0
-        last_frame_url: Optional[str] = None
+        last_frame_url: str | None = None
         while True:
             raw = self._get_current_frame_raw()
             if raw is None:

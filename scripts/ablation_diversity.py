@@ -17,7 +17,6 @@ import random
 from pathlib import Path
 
 import yaml
-
 from ablation_forgetting import NAMES, ROOT, image_list, measure
 
 ARMS = {"v2": "synth_train", "v3": "synth3_train"}

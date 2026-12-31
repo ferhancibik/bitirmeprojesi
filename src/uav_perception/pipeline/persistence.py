@@ -7,7 +7,7 @@ eklenmesini ister ve yerel oturumlarda henuz referans kaynagi yoktur.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from uav_perception.db import (
@@ -65,7 +65,7 @@ class SessionStore:
             is_blurry=frame.is_blurry,
             is_corrupt=frame.is_corrupt,
             is_duplicate=frame.is_duplicate,
-            processed_at=datetime.now(timezone.utc),
+            processed_at=datetime.now(UTC),
         )
         for det in prediction.detected_objects:
             x1, y1, x2, y2 = det.box.as_xyxy()

@@ -34,7 +34,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generate_synthetic_uap_uai import UAI_CLS, UAI_COLOR, UAP_CLS, UAP_COLOR  # noqa: E402
 from generate_synthetic_uap_uai_v2 import (  # noqa: E402
-    clip, load_boxes_with_class, make_marker_v2, overlap_area, yolo_line,
+    clip,
+    load_boxes_with_class,
+    make_marker_v2,
+    overlap_area,
+    yolo_line,
 )
 
 from uav_perception.degradation import KINDS, degrade  # noqa: E402

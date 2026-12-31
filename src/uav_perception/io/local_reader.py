@@ -16,9 +16,9 @@ veri kaynaklari icin).
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, Optional
 
 import cv2
 
@@ -31,8 +31,8 @@ class SequenceOrderError(RuntimeError):
 
 @dataclass
 class _FrameMeta:
-    health_status: Optional[int] = None
-    gt_translation: Optional[tuple[float, float, float]] = None
+    health_status: int | None = None
+    gt_translation: tuple[float, float, float] | None = None
 
 
 class LocalFrameSource:
@@ -124,5 +124,5 @@ class LocalFrameSource:
     def load_image(self, frame: FrameRecord):
         img = cv2.imread(frame.image_path)
         if img is None:
-            raise IOError(f"Goruntu okunamadi (bozuk?): {frame.image_path}")
+            raise OSError(f"Goruntu okunamadi (bozuk?): {frame.image_path}")
         return img

@@ -8,6 +8,21 @@ permissions:
   contents: read
 
 jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "ruff>=0.14"
+      # Kural kumesi ve satir siniri pyproject.toml'da, gerekcesiyle birlikte.
+      - run: python -m ruff check src/ scripts/ tests/
+      # mypy BILEREK yok: gelistirme makinesinde Windows Uygulama Denetimi
+      # ilkesi mypy'nin derlenmis cekirdegini engelliyor, yani yerelde
+      # dogrulanamiyor. Dogrulanmamis bir denetleyiciyi CI'ya koymak ilk
+      # gonderimde CI'yi kirardi. Baska bir makinede dogrulanirsa eklenmeli.
+
   pytest:
     strategy:
       fail-fast: false
