@@ -223,13 +223,20 @@ yalnız kamera hareketi ve kesin konum üretiliyor.
 
 Örnek kare: `sim/ornek/k3_ucus_karesi.png` — araçlar, yollar, ağaçlar görünüyor.
 
-### Bilinen sınır — K4'te giderildi
+### Bilinen sınır — K4'te yumuşatıldı (tamamen kalkmadı)
 
 Mozaik karolarının birleşme yerlerinde **yapay düz çizgiler** vardı (2×2 ızgara).
-K4'te karolar bindirmeli yerleştirilip kosinüs rampasıyla harmanlandı; ölçüm,
+K4'te karolar bindirmeli yerleştirilip kosinüs rampasıyla harmanlandı. Ölçüm,
 karo sınırlarındaki yatay değişimin artık genel ortalamanın **0,42–0,70 katı**
 olduğunu, yani o sütunların en keskin değil en yumuşak sütunlar hâline geldiğini
-gösteriyor. En keskin sütun karo içinde, yani gerçek görüntü içeriği.
+gösteriyor; en keskin sütun karo içinde, yani gerçek görüntü içeriği.
+
+Ama sorun yok olmadı, **yer değiştirdi**: sert çizginin yerini iki ayrı hava
+görüntüsünün karıştığı yumuşak bir bant aldı (örnek karede ortada görülüyor).
+Bant 96 piksel, yani yerde ~1,76 m; her 18,75 m'de bir geliyor ve dokunun
+yaklaşık %18'ini kaplıyor. Görsel odometri için önceki hâlinden iyi — takip
+edeceği yapay düz kenar kalmadı — ama doğal bir görüntü de değil. Rapora bu
+şekilde yazılacak.
 
 ### Kare–konum eşleştirmesi
 
