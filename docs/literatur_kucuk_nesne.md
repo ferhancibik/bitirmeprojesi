@@ -42,65 +42,45 @@ Nesne, parçanın içinde göreli olarak büyüdüğü için yakalanıyor.
 - Kazanç: recall'da ciddi artış, **model parametresi değişmeden**.
 - Bedel: her parça için ayrı ileri geçiş, yani süre kat kat artıyor.
 
-**Bizim için değerlendirme — tahmin etmedik, ÖLÇTÜK.** Bu satırda önce
-"SAHI bütçeyi öldürür" yazmıştık; bu akıl yürütmeydi, ölçüm değildi.
-`scripts/sahi_olcumu.py` ile aynı 40 görüntüde düz çıkarım ile SAHI yan yana
-koşuldu (640×640 dilim, %20 örtüşme, güven 0,35, CPU):
+**Bizim için değerlendirme — tahmin etmedik, ÖLÇTÜK; sonra ölçümün kendisini
+de düzelttik.** Bu satırda önce "SAHI bütçeyi öldürür" yazmıştık; akıl
+yürütmeydi, ölçüm değildi. Ölçülünce iş bununla da bitmedi: ilk
+karşılaştırma **adil değildi** ve bunu kendi sonucumuzu beğendikten sonra
+fark ettik.
 
-| | Süre | Recall |
-|---|---|---|
-| Düz çıkarım | 485 ms | 0,545 |
-| SAHI dilimleme | 1.591 ms | **0,601** |
-| | **×3,3** | **+0,056** |
-
-**Sonuç iki yönlü.** SAHI gerçekten işe yarıyor: recall +0,056, göreli olarak
-yaklaşık %10. Bu küçümsenecek bir kazanç değil. Ama bedeli 3,3 kat süre, ve
-bizim hedefimiz CPU'da gerçek zamanlı çalışmak. Bu yüzden **tam kare SAHI
-reddedildi, ama gerekçesi artık ölçüye dayanıyor.**
-
-*Ölçüm notu:* buradaki mutlak süreler, ölçüm sırasında aynı makinede GPU
-eğitimi koştuğu için şişkin (düz çıkarım başka koşulda 273 ms ölçülmüştü).
-Geçerli olan **oran**, çünkü iki kol da aynı anda, aynı yük altında ölçüldü.
-
-**Ama asıl bulgu şu: dilimleme bu projede zaten var ve SAHI'den iyi.**
-`DetectorConfig.tile_grid` (FR_006) tam kareye ek olarak 2×2 parça işleyip
-kutuları IoU ile birleştiriyor. Kod yazılmış ve testli, yalnız
-`config/default.yaml` içinde kapalı. Aynı 40 görüntüde ölçüldü
-(`scripts/parcali_cikarim_olcumu.py`):
+İlk koşuda SAHI'ye `image_size` verilmemişti, yani model varsayılanı olan
+640'ta çalıştı; bizim dedektörümüz ise her pencereyi 1600'de işliyordu.
+Yani kendi kodumuza yüksek çözünürlük, kütüphaneye düşük çözünürlük
+vermiştik. Eşitleyip tekrarlandı. Üç ayar da burada:
 
 | Kol | Süre | Recall | Tabana göre |
 |---|---|---|---|
-| Parçalı **kapalı** (sistem varsayılanı) | 371 ms | 0,545 | — |
-| Parçalı açık, birleştirme 0,40 | 1.244 ms | 0,627 | +0,082 |
-| Parçalı açık, **birleştirme 0,50** | 1.163 ms | **0,637** | **+0,092** |
-| Parçalı açık, birleştirme 0,60 | 1.743 ms | 0,644 | +0,099 |
+| Dilimleme yok (sistem varsayılanı) | 387 ms | 0,545 | — |
+| SAHI, 640 dilim @640 (kütüphanenin varsayılanı) | 1.591 ms | 0,601 | +0,056 (×3,3) |
+| SAHI, 640 dilim @1600 (bizimkiyle eşit) | 3.632 ms | 0,573 | +0,028 (×9,4) |
+| **FR_006, 2×2 @1600 (kendi kodumuz)** | **1.163 ms** | **0,637** | **+0,092 (×3,1)** |
 
-Hazır kütüphane (SAHI) aynı tabandan +0,056 veriyordu; **kendi uygulamamız
-+0,092 veriyor**, yani yaklaşık 1,6 katı. İki betik birbirinden bağımsız
-yazıldı ve ikisi de taban recall'u 0,545 ölçtü — bu, ölçüm hattının kendi
-içinde tutarlı olduğunu gösteriyor.
+**Eşitleme SAHI'yi iyileştirmedi, kötüleştirdi** — bu da kendi başına bir
+bulgu. 640'lık bir dilimi 1600'e büyütmek yeni bilgi getirmiyor, yalnız
+hesap yakıyor; üstelik model nesneleri alışmadığı bir ölçekte gördüğü için
+recall 0,601'den 0,573'e düşüyor. Bu, projenin "çözünürlük kapasiteyi yener"
+bulgusunun sınırını gösteriyor: kazanç **gerçek** çözünürlükten geliyor,
+büyütmeden değil.
 
-**`config/default.yaml`'daki bekleyen karşılaştırma da böylece yapıldı.**
-O dosyanın 28. satırında "0.40/0.50/0.60 karşılaştırılacak" notu duruyordu.
-Recall eşikle birlikte tekdüze artıyor (0,627 → 0,637 → 0,644) ama kazanç
-küçülüyor. Mevcut seçim olan **0,50 yerinde**: 0,60'ın verdiği fazladan
-+0,007 recall, ölçüm gürültüsüyle aynı mertebede.
+**Karar: SAHI entegre edilmedi.** Kendi FR_006 uygulamamız iki ayarın
+ikisini de hem recall'da hem süre tarafında geçiyor (+0,092 / ×3,1'e karşı
+en iyi SAHI +0,056 / ×3,3). Yeni bağımlılığın karşılığı yok.
 
-*Süre notu:* parçalı kollar arasındaki süre farkları (1.163 / 1.244 / 1.743 ms)
-anlamlı değildir — birleştirme eşiği bir son-işlem parametresidir, çıkarım
-süresini bu kadar değiştiremez. Fark, eş zamanlı GPU eğitiminin yarattığı
-yüktendir. Güvenilir sinyal **recall** sütunudur; süre tarafında güvenilir
-olan yalnız "açık ≈ 3 kat kapalı" oranıdır.
+**Ama bu bir kütüphane katkısı değildir ve raporda öyle yazılmayacak.**
+Tek veri kümesi, tek model, 40 görüntü. İki yöntem aynı şeyi yapıyor
+(parçala, çıkar, IoU ile birleştir); fark algoritmada değil parça
+geometrisi ve pencere başına çözünürlükte. Savunulabilir cümle şudur:
+*bu veri kümesinde, bu modelde, bu ayarlarla kendi yapılandırmamız daha iyi
+sonuç verdi.*
 
-**Karar: varsayılan olarak açılmadı, ama kip olarak belgelendi.** Gerçek
-zamanlı takipte 3 kat süre ödenemez. Buna karşılık arama-kurtarmada, kayıp
-bir insanı ararken kare başına ~1,2 saniye kabul edilebilir bir bedeldir ve
-+0,092 recall orada doğrudan hayat kurtarır. Bu yüzden `tile_inference`
-operatörün seçtiği bir **"dikkatli tarama" kipi** olarak durur; varsayılan
-kapalıdır ve bedeli ölçülmüştür.
-
-Seçici dilimleme (yalnız ilgi bölgesinde) hâlâ denenmedi; o yapılırsa 3 kat
-bedel bütün kareye değil küçük bir kısmına ödenir.
+*Süre notu:* mutlak süreler eş zamanlı GPU eğitimi yüzünden şişkin; taban
+başka koşulda 273 ms ölçülmüştü. Geçerli olan **oran**, çünkü bütün kollar
+aynı yük altında ölçüldü.
 
 ### (b) Kayıp fonksiyonu ve etiket ataması — NWD
 
@@ -183,9 +163,9 @@ derlemesi (2025)](https://link.springer.com/article/10.1007/s10462-025-11150-9),
 
 1. **NWD kaybı (AB-8 adayı).** Çıkarım maliyeti sıfır, yalnız eğitim değişir.
    Literatürdeki en uygun eşleşme. ~70 dakikalık bir eğitim.
-2. **Seçici SAHI.** Ölçtük: tam kare SAHI +0,056 recall veriyor ama 3,3 kat
-   süre istiyor. Yalnız ilgi bölgesinde uygulanırsa bedel karenin küçük bir
-   kısmına düşer. Çıkarım hattında yeni kod demek, sunuma bir hafta kala
-   risk taşıyor.
+2. **Seçici dilimleme.** Tam kare dilimleme ölçüldü: kendi FR_006
+   kodumuzla +0,092 recall, 3,1 kat süre. Yalnız ilgi bölgesinde
+   uygulanırsa bedel karenin küçük bir kısmına düşer. Çıkarım hattında yeni
+   kod demek, sunuma bir hafta kala risk taşıyor. SAHI gerekmiyor.
 3. **TinyPerson erişimi.** Kıyas kümesi olarak değerli, erişimi araştırılmalı.
 4. Süper çözünürlük ve ağır mimari değişiklikleri: bu bütçede dışarıda.

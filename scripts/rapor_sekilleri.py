@@ -294,9 +294,9 @@ def sekil_esik(cikti: Path) -> None:
 
 # ---------------------------------------------------------------- sekil 7
 def sekil_sahi(cikti: Path) -> None:
-    """Dilimlemenin takasi: taban, hazir kutuphane (SAHI), kendi kodumuz.
+    """Dilimleme: taban, SAHI'nin iki ayari, kendi kodumuz.
 
-    Iki olcu iki ayri panelde durur; tek eksende birlestirmek yasak.
+    Iki olcu iki ayri panelde; tek eksende birlestirmek yasak.
     """
     sh = json.loads((KOK / "runs" / "degerlendirme" / "sahi_olcumu.json")
                     .read_text(encoding="utf-8"))
@@ -306,13 +306,14 @@ def sekil_sahi(cikti: Path) -> None:
                  if k["tile_grid"] and k["birlestirme"] == 0.50)
     taban = pc["kollar"][0]
 
-    adlar = ["Dilimleme\nyok", "SAHI\n(kutuphane)",
-             "FR_006\n(bizim)"]
-    renkler = [SILIK, TURUNCU, MAVI]
-    rec = [taban["recall"], sh["sahi"]["recall"], bizim["recall"]]
-    kat = [1.0, sh["sure_carpani"], bizim["sure_carpani"]]
+    adlar = ["Dilimleme\nyok", "SAHI\n@640", "SAHI\n@1600", "FR_006\n(bizim)"]
+    renkler = [SILIK, TURUNCU, TURUNCU, MAVI]
+    rec = [taban["recall"], sh["sahi_640_varsayilan"]["recall"],
+           sh["sahi_1600_esitlenmis"]["recall"], bizim["recall"]]
+    kat = [1.0, sh["sahi_640_varsayilan"]["sure_carpani"],
+           sh["sahi_1600_esitlenmis"]["sure_carpani"], bizim["sure_carpani"]]
 
-    f, (s1, s2) = plt.subplots(1, 2, figsize=(7.6, 3.9), dpi=200)
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(7.8, 4.0), dpi=200)
     for a in (s1, s2):
         a.grid(True, axis="y", color=SILIK, alpha=0.25, linewidth=0.6)
         a.set_axisbelow(True)
@@ -322,33 +323,33 @@ def sekil_sahi(cikti: Path) -> None:
             a.spines[k].set_color(SILIK)
             a.spines[k].set_linewidth(0.8)
         a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
-        a.set_xticks([0, 1, 2], adlar, fontsize=9)
+        a.set_xticks([0, 1, 2, 3], adlar, fontsize=8.5)
 
-    s1.bar([0, 1, 2], rec, 0.5, color=renkler, zorder=3)
+    s1.bar([0, 1, 2, 3], rec, 0.52, color=renkler, zorder=3)
     for i, v in enumerate(rec):
-        et = f"{v:.3f}" if i == 0 else f"{v:.3f} ({v - rec[0]:+.3f})"
-        s1.text(i, v + 0.014, et, ha="center", fontsize=9,
+        et = f"{v:.3f}" if i == 0 else f"{v:.3f}\n{v - rec[0]:+.3f}"
+        s1.text(i, v + 0.014, et, ha="center", fontsize=8.5,
                 color=MUREKKEP, fontweight="bold")
     s1.set_ylabel("Yakalanan gercek kutu orani", color=MUREKKEP, fontsize=9.5)
-    s1.set_ylim(0, max(rec) * 1.28)
+    s1.set_ylim(0, max(rec) * 1.34)
     s1.set_title("Kazanc", color=MUREKKEP, fontsize=10.5,
                  fontweight="bold", loc="left", pad=8)
 
-    s2.bar([0, 1, 2], kat, 0.5, color=renkler, zorder=3)
+    s2.bar([0, 1, 2, 3], kat, 0.52, color=renkler, zorder=3)
     for i, v in enumerate(kat):
-        s2.text(i, v + 0.09, f"{v:.1f}x", ha="center", fontsize=9.5,
+        s2.text(i, v + 0.22, f"{v:.1f}x", ha="center", fontsize=9,
                 color=MUREKKEP, fontweight="bold")
     s2.set_ylabel("Sure (dilimlemesiz halin kati)", color=MUREKKEP, fontsize=9.5)
-    s2.set_ylim(0, max(kat) * 1.25)
+    s2.set_ylim(0, max(kat) * 1.22)
     s2.set_title("Bedel", color=MUREKKEP, fontsize=10.5,
                  fontweight="bold", loc="left", pad=8)
 
-    f.suptitle("Dilimleme ise yariyor; kendi kodumuz hazir kutuphaneden iyi",
+    f.suptitle("Dilimleme ise yariyor; cozunurlugu buyutmek yaramiyor",
                color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
-               ha="left", y=1.14)
-    f.text(0.02, 1.02, f"{pc['goruntu']} goruntu, CPU, ayni taban "
-           f"(recall {rec[0]:.3f}). Sureler es zamanli egitim yuzunden "
-           "siskin; gecerli olan oran.", fontsize=9, color=MUREKKEP,
+               ha="left", y=1.15)
+    f.text(0.02, 1.03, f"{pc['goruntu']} goruntu, CPU, ayni taban "
+           f"(recall {rec[0]:.3f}). SAHI dilimini 640'tan 1600'e buyutmek "
+           "recall'u DUSURUYOR.", fontsize=9, color=MUREKKEP,
            alpha=0.78, ha="left", va="bottom")
     f.tight_layout()
     kaydet(f, cikti / "sekil7_dilimleme_takasi.png")

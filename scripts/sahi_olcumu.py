@@ -83,9 +83,12 @@ def main() -> int:
     print(f"{len(goruntuler)} goruntu, CPU, guven {GUVEN}, imgsz {ns.imgsz}")
 
     duz_model = YOLO(str(MODEL))
+    # image_size ACIKCA verilir. Verilmezse SAHI model varsayilanini (640)
+    # kullaniyor, bizim dedektorumuz ise her pencereyi 1600'de isliyordu;
+    # o karsilastirma adil degildi ve bizim lehimize sapiyordu.
     sahi_model = AutoDetectionModel.from_pretrained(
         model_type="ultralytics", model_path=str(MODEL),
-        confidence_threshold=GUVEN, device="cpu")
+        confidence_threshold=GUVEN, device="cpu", image_size=ns.imgsz)
 
     toplam_gercek = 0
     duz_sure = duz_tutan = 0.0
