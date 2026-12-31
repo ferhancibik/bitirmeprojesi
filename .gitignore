@@ -43,3 +43,10 @@ runs/ablation/ab7_cesitlilik/*.yaml
 
 # Simulasyon: dokular uretilebilir, depoya girmez (bkz. scripts/make_sim_ground.py)
 sim/materials/*.png
+
+# Simulasyon ucuslari: kareler ve ham gz ciktisi yeniden uretilebilir.
+# Olculen sonuclar (gercek_konum.csv, ucus.json) depoda kalir.
+sim/ucuslar/*/kareler/
+sim/ucuslar/*/odom.txt
+sim/ucuslar/*/camera_info.txt
+sim/k2_kareler/

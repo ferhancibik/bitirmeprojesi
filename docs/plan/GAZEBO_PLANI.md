@@ -175,7 +175,7 @@ Resmî OSRF deposundan tek `apt install` ile geldi; kaynaktan derleme gerekmedi.
 ## ✅ K2 — GEÇİT AŞILDI
 
 Aşağı bakan kamera 640×480 görüntü üretti ve diske yazdı. Örnek kare:
-`sim/k2_kareler/asagi_kamera_0.png` — zemin, kutu ve gölgesi doğru görünüyor.
+`sim/ornek/k2_kamera_sinamasi.png` — zemin, kutu ve gölgesi doğru görünüyor.
 
 ### Kare üretim hızı
 
@@ -205,3 +205,37 @@ Aşağı bakan kamera 640×480 görüntü üretti ve diske yazdı. Örnek kare:
 
 Dokulu zemin hazır (`scripts/make_sim_ground.py`, 4096×4096, **5.000 izlenebilir köşe**,
 gerçek VisDrone karelerinden). Sırada aşağı bakan kameralı gövde ve yörünge betiği var.
+
+
+## ✅ K3 — Yörüngeli uçuş çalışıyor
+
+`sim/worlds/ucus.sdf`: 60×60 m dokulu zemin, aşağı bakan kameralı gövde,
+hız komutuyla sürülüyor. **Yerçekimi kapalı** — uçuş dinamiği benzetilmiyor,
+yalnız kamera hareketi ve kesin konum üretiliyor.
+
+| Ölçüm | Değer |
+|---|---|
+| Kayıt | 220 kare, 20 sn, `sim/ucuslar/duz_01/` |
+| Kare başına izlenebilir köşe | **728 – 1.284** (VO için gereken: >100) |
+| Ardışık kareler arası fark | 35,8 (0 olsaydı görüntü donmuş olurdu) |
+| Gerçek konum | (−20, 0, 15) → (20,94, 0, 15), **40,94 m / 21,9 sn** |
+| Kayıt boyutu | ~114 MB / uçuş (kareler depoya girmiyor) |
+
+Örnek kare: `sim/ornek/k3_ucus_karesi.png` — araçlar, yollar, ağaçlar görünüyor.
+
+### Bilinen sınır
+
+Mozaik karolarının birleşme yerlerinde **yapay düz çizgiler** var (2×2 ızgara).
+Görsel odometri için zararsız (köşe köşedir) ama doğal bir görüntü değil.
+Rapora yazılacak; gerekirse daha ince ızgara ya da karışımlı geçiş yapılır.
+
+### Kare–konum eşleştirmesi
+
+Kareler diske sıralı adla yazılıyor, zaman damgası taşımıyor. `camera_info`
+her kareyle aynı damgayı yayınladığı için kare sırasını zamana bağlayan köprü o.
+`scripts/parse_sim_odom.py` ikisini eşleştirip `gercek_konum.csv` üretiyor.
+
+## Sıradaki: K4 — 10+ bağımsız uçuş
+
+Vize raporunun istediği eşli bootstrap için gereken kayıtlar.
+3 senaryo: düz uçuş, dönüş, yükseklik değişimi.
