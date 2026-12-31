@@ -68,6 +68,22 @@ reference_matching:
   ransac_reproj_threshold: 5.0
   homography_min_support: 8
 
+# FR_016-018 + FR_021: yerel oturumda aktif referanslar. Gercek yarismada bu
+# liste TEKNOFEST sunucusundan GET /reference/ ile gelir; yerelde elle verilir.
+# Ornek oturumda bilerek IKI referans var: biri sahnede gercekten bulunuyor,
+# biri baska bir diziden geliyor ve reddediliyor. Inceleme arayuzunun (FR_021)
+# kabul kriteri ret gerekcesinin de gorulebilmesini istiyor; tek referansla ret
+# yolu hic calismaz. Uretimi: scripts/make_demo_references.py
+references:
+  - reference_url: "local://ref_var.jpg"
+    reference_image_path: "data/local_sessions/demo/references/ref_var.jpg"
+    frame_start_image_url: "local://000006.jpg"
+    frame_end_image_url: "local://000020.jpg"
+  - reference_url: "local://ref_yok.jpg"
+    reference_image_path: "data/local_sessions/demo/references/ref_yok.jpg"
+    frame_start_image_url: "local://000006.jpg"
+    frame_end_image_url: "local://000020.jpg"
+
 evaluation:
   iou_thresholds_detection: [0.50]
   iou_thresholds_reference: [0.25, 0.50]

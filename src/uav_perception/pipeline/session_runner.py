@@ -120,7 +120,27 @@ class SessionRunner:
         self.last_timings_ms: dict[str, float] = {}
 
     def set_references(self, references: list[ReferenceItem]) -> None:
-        self._active_references = references
+        """Aktif referanslari ayarlar ve ozelliklerini onceden cikarir.
+
+        Ozellik cikarma (prepare_reference) bilerek BURADA yapiliyor, cagiranin
+        sorumluluguna birakilmiyor: unutuldugunda esleyici her kare icin sessizce
+        "referans_hazirlanmadi" donuyor ve oturum, referans esleme hic calismamis
+        olmasina ragmen hatasiz gorunuyor. reference_image_path verilmemis bir
+        referans icin ozellik cikarilamaz; o durumda eski davranis surer.
+        """
+        self._active_references = list(references)
+        for ref in references:
+            if not ref.reference_image_path:
+                continue
+            gri = cv2.imread(str(ref.reference_image_path), cv2.IMREAD_GRAYSCALE)
+            if gri is None:
+                raise FileNotFoundError(f"referans goruntusu okunamadi: {ref.reference_image_path}")
+            self.reference_matcher.prepare_reference(ref.reference_url, gri)
+
+    @property
+    def active_references(self) -> list[ReferenceItem]:
+        """Kayit katmaninin (SessionStore) referanslari veritabanina yazabilmesi icin."""
+        return list(self._active_references)
 
     # ------------------------------------------------------------ per-frame
     def process_frame(self, frame: FrameRecord, image_bgr: np.ndarray) -> FramePrediction:

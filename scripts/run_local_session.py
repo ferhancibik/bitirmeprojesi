@@ -41,7 +41,7 @@ from uav_perception.reference_matching.sift_matcher import (  # noqa: E402
     SiftReferenceMatcher,
 )
 from uav_perception.reliability.evidence import load_limits  # noqa: E402
-from uav_perception.schema import Detection  # noqa: E402
+from uav_perception.schema import Detection, ReferenceItem  # noqa: E402
 from uav_perception.tracking.motion_compensation import (  # noqa: E402
     CameraMotionEstimator,
     MotionCompensationConfig,
@@ -153,6 +153,16 @@ def main() -> int:
         model_path=cfg["detection"]["model_path"] if args.detector == "real" else None,
         files=tuple(f.relative_to(ROOT).as_posix() for f in files if f.exists()),
     )
+    # FR_016-018: yapilandirmada referans tanimliysa isleme hattina ver. Yoksa
+    # referans esleme asamasi hic calismaz (oturum yine hatasiz gorunur), bu
+    # yuzden kac referansin yuklendigi ekrana basiliyor.
+    referanslar = [ReferenceItem(**r) for r in cfg.get("references", [])]
+    for r in referanslar:
+        r.reference_image_path = str(ROOT / r.reference_image_path) if r.reference_image_path else None
+    if referanslar:
+        runner.set_references(referanslar)
+    print(f"Aktif referans: {len(referanslar)}")
+
     store = SessionStore(db_path, args.session, runner, provenance=provenance)
     count = runner.run_over_frames(
         frames=source.iter_frames(args.session),

@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from uav_perception.db import (
+    Eslesme,
     Gozlem,
     KanitVektoru,
     Kare,
@@ -18,6 +19,7 @@ from uav_perception.db import (
     Konum,
     KosuKimligi,
     Oturum,
+    Referans,
     get_session_factory,
 )
 from uav_perception.pipeline.session_runner import SessionRunner
@@ -52,6 +54,26 @@ class SessionStore:
             if provenance is not None:
                 oturum.kosu = KosuKimligi(**provenance.to_dict())
             db.add(oturum)
+            db.commit()
+
+        # FR_016-018 + FR_021: aktif referanslar veritabanina yaziliyor. Onceden
+        # yazilmiyordu; sonuclar yalnizca JSONL ciktisina gidiyordu, dolayisiyla
+        # inceleme arayuzunun (FR_021) okudugu veritabaninda referans ve ret
+        # gerekcesi HIC gorunmuyordu. url -> reference_id eslemesi save() icinde
+        # eslesme satirlarini baglamak icin tutuluyor.
+        self._referans_kimlikleri: dict[str, int] = {}
+        with self._factory() as db:
+            for ref in runner.active_references:
+                satir = Referans(
+                    session_id=session_id,
+                    reference_url=ref.reference_url,
+                    image_path=str(ref.reference_image_path or ""),
+                    frame_start_image_url=ref.frame_start_image_url,
+                    frame_end_image_url=ref.frame_end_image_url,
+                )
+                db.add(satir)
+                db.flush()
+                self._referans_kimlikleri[ref.reference_url] = satir.reference_id
             db.commit()
 
     def save(self, frame: FrameRecord, prediction: FramePrediction) -> None:
@@ -110,6 +132,26 @@ class SessionStore:
                 derece=evidence.grade(),
                 cekinme_sayisi=self._runner.last_abstentions,
             )
+        # FR_017: bulunamayan referans icin ret GEREKCESI de saklaniyor (NFR_008).
+        # Kayitli olmayan bir reference_url filtreleniyor; bu normalde olusamaz
+        # cunku hem kayit hem esleme ayni listeden (runner.active_references)
+        # besleniyor. Filtre yalnizca yabanci bir url'in yabanci anahtar hatasiyla
+        # butun kareyi dusurmesini onleyen bir emniyet.
+        kare.eslesmeler = [
+            Eslesme(
+                reference_id=self._referans_kimlikleri[m.reference_url],
+                found=m.found,
+                inlier_count=m.inlier_count,
+                support_ratio=m.support_ratio,
+                top_left_x=m.box.top_left_x if m.box else None,
+                top_left_y=m.box.top_left_y if m.box else None,
+                bottom_right_x=m.box.bottom_right_x if m.box else None,
+                bottom_right_y=m.box.bottom_right_y if m.box else None,
+                rejection_reason=m.rejection_reason,
+            )
+            for m in prediction.reference_predictions
+            if m.reference_url in self._referans_kimlikleri
+        ]
         with self._factory() as db:
             db.add(kare)
             db.commit()
