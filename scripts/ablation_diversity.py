@@ -47,9 +47,18 @@ def main() -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    result = []
+    # SURDURULEBILIR. Onceki surum sonuc.json'u her kosuda sifirdan yaziyordu;
+    # eksik tohumlari tamamlamak icin kosturmak, biten tohumlarin sonucunu
+    # SILIYORDU. Artik mevcut dosya okunuyor ve biten (kol, tohum) ciftleri
+    # atlaniyor.
+    sonuc_dosya = out / "sonuc.json"
+    result = json.loads(sonuc_dosya.read_text(encoding="utf-8")) if sonuc_dosya.exists() else []
+    bitenler = {(r["kol"], r["tohum"]) for r in result}
     for seed in args.seeds:
         for arm in ARMS:
+            if (arm, seed) in bitenler:
+                print(f"atlandi (zaten var): kol={arm} tohum={seed}", flush=True)
+                continue
             project, name = ROOT / "logs" / "train", f"ab7_{arm}_{seed}"
             YOLO(args.base).train(
                 data=str(write_data(out, arm, args.images, seed)), epochs=args.epochs, imgsz=640, batch=8,
@@ -60,7 +69,7 @@ def main() -> int:
             result.append({"kol": arm, "tohum": seed, "gorsel": args.images, "tur": args.epochs,
                            "v2_test": measure(model, "data/processed/yolo/synth_test.yaml", args.device),
                            "v3_test": measure(model, "data/processed/yolo/synth3_test.yaml", args.device)})
-            (out / "sonuc.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+            sonuc_dosya.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
             print(json.dumps(result[-1]), flush=True)
     return 0
 
