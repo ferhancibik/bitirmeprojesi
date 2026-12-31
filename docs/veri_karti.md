@@ -13,6 +13,13 @@ Sayılar diskteki etiket dosyalarından sayıldı. Hukukî görüş değildir.
    da model dağıtılacaksa AGPL koşulları değerlendirilmelidir. Bu deponun kendi lisans dosyası yok;
    ekip karar vermelidir.
 3. **KITTI ticarî kullanıma kapalıdır** (CC BY-NC-SA 3.0).
+4. **Herkese açık depoda VisDrone türevi görüntü var.** `sim/ornek/k3_ucus_karesi.png` ve
+   `k4_ucus_karesi.png`, benzetimin VisDrone mozaiğinden kurulu zeminini tanınabilir biçimde
+   gösteriyor ve GitHub'da yayında. Bu, bu belgenin "görüntüler yeniden dağıtılmamalı"
+   ilkesiyle çelişiyor. Seçenekler: dosyaları izlemeden çıkarmak, VisDrone içermeyen bir
+   dokuyla yeniden üretmek, ya da bilinçli istisna olarak gerekçesiyle burada bırakmak.
+5. **Deponun kendi lisans dosyası yok.** Ultralytics AGPL-3.0 olduğundan, kod dağıtılacaksa
+   bu seçim boşta bırakılamaz.
 
 ## Veri kümeleri
 
@@ -65,6 +72,33 @@ aynı üreteçten çıkar. Sonuçları gerçek başarı olarak sunulamaz.
 | Sınıf eşlemesi | `person` → İnsan; taşıtlar etiketli değildir |
 | Bilinen sorun | Test görüntülerinin 75'i eğitimde de var; 168 eğitim görüntüsü bu yüzden atıldı |
 
+### Gazebo benzetim uçuşları (kendi ürettiğimiz)
+
+| Alan | Değer |
+|---|---|
+| Kaynak | Bu proje üretti: `scripts/ucus_kaydet.sh`, Gazebo (gz-jetty, Apache-2.0) |
+| Boyut | 12 uçuş × ~205 kare ≈ 2.500 kare, 1,4 GB |
+| Kullanım | Yalnız H3 (konum kesintisinde odometri hatası) |
+| **Türetildiği veri** | **Zemin dokusu gerçek VisDrone karelerinden kurulmuş mozaiktir** (`scripts/make_sim_ground.py`) |
+| Lisans | Zincirleme VisDrone'a bağlı — aşağıya bakınız |
+
+**Lisans zinciri.** Zemin dokusu VisDrone karelerinden üretildiği için her
+benzetim karesi VisDrone türevi piksel taşır. VisDrone'un yazılı lisansı
+bulunamadığından (yukarıdaki açık konu 1), benzetim kareleri de
+**yeniden dağıtılmamalıdır**. Bu yüzden `.gitignore`:
+
+- `sim/ucuslar/*/kareler/` — uçuş kareleri depoya girmez
+- `sim/materials/*.png` — doku depoya girmez (yeniden üretilebilir)
+
+Depoya yalnız ölçüm çıktıları girer: `gercek_konum.csv`, `kamera.json`,
+`ucus.json`. Bunlar sayıdır, görüntü değildir; H3'ün yeniden üretilebilmesi
+için gereklidir.
+
+⚠️ **Açık konu:** `sim/ornek/` altındaki 4 örnek PNG izlenmektedir ve bunların
+ikisi (`k3_ucus_karesi.png`, `k4_ucus_karesi.png`) VisDrone türevi zemini
+tanınabilir biçimde göstermektedir. Depo herkese açıktır. Karar verilmelidir
+(bkz. açık konu 4).
+
 ### KITTI Odometry örneği
 
 | Alan | Değer |
@@ -98,6 +132,7 @@ kaynağından okunup buraya eklenmelidir.
 | requests | | Apache 2.0 |
 | tqdm | 4.70.2 | MPL-2.0 ve MIT |
 | matplotlib | | PSF tabanlı |
+| Gazebo (gz-jetty) | benzetim, WSL2 | Apache-2.0 |
 
 ## Kaynaklar
 
@@ -105,3 +140,4 @@ kaynağından okunup buraya eklenmelidir.
 - KITTI: https://www.cvlibs.net/datasets/kitti/
 - COCO: https://github.com/cocodataset/cocodataset.github.io (`dataset/termsofuse.htm`)
 - Ultralytics: https://github.com/ultralytics/ultralytics
+- Gazebo: https://gazebosim.org
