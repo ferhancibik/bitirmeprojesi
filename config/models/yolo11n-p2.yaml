@@ -11,7 +11,11 @@
 # uygulanarak yazildi. Govde degismedi; boylece fark YALNIZ P2 basligindan
 # gelir ve AB kolu temiz kalir.
 #
-# Bedel: P2 haritasi P3'un 4 katı pikseldir; bellek ve sure artar.
+# Bedel: P2 haritasi P3'un 4 kati pikseldir; bellek ve sure artar.
+#
+# Dosya adindaki 'n' Ultralytics'in olcek cikarimi icindir. Baska bir boyut
+# denemek icin dosyayi yolo11s-p2.yaml gibi kopyalamak yeterli; asagidaki
+# scales blogu hepsini tasiyor.
 
 nc: 80
 scales: # [depth, width, max_channels]
