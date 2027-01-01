@@ -14,7 +14,7 @@ Panik anında bu paragrafa dön. Her soruyu buraya bağlayabilirsin.
 > Ben her kareden **13 ölçüm** topluyorum, bunları **iyi/orta/zayıf** diye etiketliyorum,
 > ve karar eşiğini **hedef hata oranından geriye doğru** hesaplıyorum (konformal risk denetimi).
 > Kanıt zayıfsa sistem karar vermiyor, **çekiniyor**.
-> Bu bir **araştırma önerisi**: iskelet kodlandı ve ölçüldü, Y1–Y2 katmanı ve dört hipotez deneyi sırada.
+> Bu bir **araştırma önerisi**: iskelet kodlandı ve ölçüldü. *(1 Ocak 2027: Y1–Y2 katmanı da artık **yazıldı** ve 40 testi geçiyor; sırada kalan, slaytlardaki H1–H4 deneylerinin tamamı ve gerçek UAP/UAİ verisi.)*
 
 **Son cümleyi asla atlama.** Projeyi "bitmiş" gibi sunarsan, yapılmamış kısımlar
 yakalandığında güvenilirliğin gider. "Öneri" dediğin an, eksikler plan olur.
@@ -42,16 +42,24 @@ tereddüt etmeden cevap verebilmelisin. Tereddüt, yapılmamış işten daha kö
 
 | # | Slaytta iddia edilen | Gerçek durum | Kanıt |
 |---|---|---|---|
-| 1 | Dört görev modülü + referans eşleştirme | ✅ **Kodlandı, çalışıyor** | `src/uav_perception/` 10 alt modül; 70 birim testi geçiyor |
+| 1 | Dört görev modülü + referans eşleştirme | ✅ **Kodlandı, çalışıyor** | `src/uav_perception/` 10 alt modül; **285** birim testi geçiyor |
 | 2 | Uçtan uca akış (Şekil 1) | ✅ **Çalışıyor** | `run_local_session.py`, 30 karelik oturum 0 hata |
 | 3 | Nesne tespiti | ✅ **Gerçek model eğitildi** | VisDrone 6471 train + 548 val + **1037 test-dev**; resmî test kümesinde mAP50 **0,6181** |
 | 4 | İniş alanı (UAP/UAİ) | ⚠️ **Kısmi** | Resmî veri YOK; sentetik veri üretildi, ince ayar sonrası UAP **0.896** / UAİ **0.862** |
 | 5 | Hareket analizi / kamera telafisi | ⚠️ **Kod var, deney yok** | `motion_compensation.py` yazıldı; **H1 deneyi koşulmadı** |
 | 6 | Odometri | ⚠️ **Taban yöntem ölçüldü** | KITTI 151 kare: sağlıklı **0.70 m**, kesintide **16.66 m**. ORB-SLAM3 **başlanmadı** |
 | 7 | Referans eşleştirme | ✅ **Çalışıyor** | SIFT + RANSAC, geometrik doğrulama dahil |
-| 8 | **Y1 — 13 göstergelik kanıt vektörü** | ⚠️ **Göstergeler var, toplayan katman YOK** | Ölçümlerin ~9'u modüllerde zaten hesaplanıyor; tek kayıtta birleştiren katman yazılmadı |
-| 9 | **Y2 — konformal risk denetimi** | ❌ **Başlanmadı** | Kodda konformal/kalibrasyon modülü yok |
+| 8 | **Y1 — 13 göstergelik kanıt vektörü** | ✅ **Yazıldı** | `reliability/evidence.py`: 13 gösterge, 3 grup (3 görüntü + 6 geometri + 4 takip). Grup puanı = gruptaki **en kötü** ölçüm; iyi ölçümler çökmüş bir ölçümü gizleyemez. "Ölçülemedi" ile "başarısız" ayrı tutuluyor |
+| 9 | **Y2 — konformal risk denetimi** | ✅ **Yazıldı** | `reliability/conformal.py`: Angelopoulos vd. **ICLR 2024**, E[L] ≤ α. Üç sınırı da belgede: marjinaldir, payda bütün örneklerdir, değiştirilebilirlik ister (`units` ile dizi düzeyinde kalibre edilir) |
 | 10 | **H1–H4 deneyleri** | ❌ **Sunumdaki H1–H4 koşulmadı** | İş planındaki farklı H1, H2, H4 koşuldu: `docs/hipotez_sonuclari.md` |
+
+> **GÜNCELLEME (1 Ocak 2027) — 8. ve 9. satırlar ESKİYDİ, kendini eksik gösterme.**
+> Bu tablo 16 Aralık'ta yazıldığında Y1'i toplayan katman ve Y2 gerçekten yoktu.
+> **İkisi de artık yazıldı** ve dört test dosyasıyla **40 test** geçiyor
+> (`test_evidence.py`, `test_evidence_limits.py`, `test_conformal.py`,
+> `test_detection_risk.py`). Slaytların kalbi olan katman **duruyor** — jüriye
+> "yazılmadı" deme. Ölçülmüş sonuçlar: `docs/konformal_gercek.md`,
+> `docs/kanit_vektoru.md`, `docs/hipotez_sonuclari.md`.
 
 ### Bunu nasıl söyleyeceksin (ezberle)
 
