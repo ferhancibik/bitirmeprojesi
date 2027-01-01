@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from ultralytics.utils.instance import Instances
 
 from uav_perception.artirma import (
     KucukNesneCogalt,
@@ -21,7 +20,15 @@ from uav_perception.artirma import (
 
 
 def sahne(kutular, siniflar, boy=(200, 200)):
-    """Gurultulu arka plan + verilen kutular; her kutuya ayirt edilir desen."""
+    """Gurultulu arka plan + verilen kutular; her kutuya ayirt edilir desen.
+
+    `Instances` BURADA aliniyor, modul basinda degil: CI ultralytics kurmuyor
+    (agir paketler bilerek disarida, bkz. .github/workflows/test.yml) ve modul
+    basindaki bir import butun dosyayi toplama hatasina dusururdu. Boylece
+    ultralytics gerektirmeyen sekiz test CI'da da kosuyor; gerisi atlaniyor.
+    Projenin kendi deseni de bu: detector.py YOLO'yu fonksiyon icinde aliyor.
+    """
+    Instances = pytest.importorskip("ultralytics.utils.instance").Instances
     rng = np.random.default_rng(0)
     im = rng.integers(0, 60, (*boy, 3), dtype=np.uint8)
     for (x1, y1, x2, y2) in kutular:
