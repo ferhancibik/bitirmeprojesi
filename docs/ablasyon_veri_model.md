@@ -509,3 +509,32 @@ olmalı. Yoksa süreç ölmez, sadece durur — ve bu ölmesinden daha kötüdü
 **Bulgu değişmedi, güçlendi:** yeni sürüm otomatik olarak daha iyi değil.
 v9t ve v10n, yolo11n'den ölçülebilir biçimde farklı değil. Fark yaratan
 şey sürüm numarası değil, **model boyutu**.
+
+## Kontrol edildi: tespit tavanı (max_det) sayılarımızı bozmuyor
+
+**Şüphe.** Sistem testinin tahmin dosyasında **1037 görüntünün 700'ünde
+tam 461 tahmin** var. Bu bir tavan. Ultralytics `max_det`'i veri
+kümesinde gözlenen en yüksek nesne sayısına otomatik yükseltiyor
+(`detect/val.py:96`), 461 oradan geliyor. Ama doğrulama 0,001 güvenle
+koştuğu için kalabalık sahnede aday kutu sayısı 461'i aşıyor ve en düşük
+güvenliler atılıyor. Atılanlar PR eğrisinin yüksek-recall kuyruğu —
+yani raporladığımız mAP **olduğundan düşük** olabilirdi, hem de en çok
+kalabalık insan sahnelerinde, yani tam zayıf olduğumuz yerde.
+
+**Ölçüm.** Aynı model, aynı test kümesi, 1600 piksel; yalnız tavan değişti.
+
+| max_det | mAP50 | Taşıt AP50 | İnsan AP50 |
+|---|---|---|---|
+| 461 (otomatik) | 0,6155 | 0,8353 | 0,3957 |
+| 1500 | 0,6181 | 0,8380 | 0,3982 |
+| **fark** | **+0,0026** | +0,0027 | +0,0025 |
+
+**Sonuç: tavan bağlayıcı ama zararsız.** Fark ölçülen gürültü eşiğinin
+(0,0111) dörtte biri kadar. Atılan tahminler o kadar düşük güvenli ki
+eğriye anlamlı katkı yapmıyorlar.
+
+**Yan fayda — tutarlılık kanıtı.** 461'deki mAP50 değeri **0,6155**,
+projenin daha önce kaydettiği sistem testi sonucuyla **birebir aynı**.
+Ölçüm hattımız kendini tekrar ediyor.
+
+Sayılar: `runs/degerlendirme/max_det_etkisi.json`.
