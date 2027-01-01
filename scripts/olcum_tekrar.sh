@@ -27,6 +27,20 @@ gpu_sicaklik() {
   nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | tr -d " "
 }
 
+# Kuyruk betigi hala calisiyor mu? GPU'ya bakmak tek basina yetmez: isler
+# arasinda gecis sirasinda (veri hazirligi, agirlik yukleme) GPU dakikalarca
+# bos gorunebilir ve bu betik yanlis anda baslayip olcumu yine kirletir.
+kuyruk_kosuyor() {
+  ps -ef 2>/dev/null | grep -v grep | grep -c "kuyruk_sonrasi.sh"
+}
+
+echo "=== kuyruk betiginin bitmesi bekleniyor : $(date +%H:%M) ==="
+while [ "$(kuyruk_kosuyor)" -gt 0 ]; do
+  echo "  kuyruk_sonrasi.sh hala calisiyor : $(date +%H:%M)"
+  sleep 300
+done
+echo "  kuyruk betigi bitti : $(date +%H:%M)"
+
 echo "=== GPU'nun bosalmasi bekleniyor : $(date +%H:%M) ==="
 bos=0
 while [ "$bos" -lt 3 ]; do
