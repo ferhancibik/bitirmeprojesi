@@ -73,9 +73,21 @@ Uçtan uca (ön işleme + çıkarım + NMS), gerçek test görüntüleri, ısın
 | sınıf başına güven eşiği | **0,45** (genel eşik 0,25) |
 | eşiğin etkisi: hayalet tespit | 26 → **14** (görüntü 25 → 13) |
 
-> **Dürüstlük notu:** yalnız sentetik veriyle eğitildi. En kötü hayalet tespit
-> (güven 0,904) eşikten **sağ çıkıyor.** Demo önceden kaydedilmiş, doğrulanmış
-> görüntüyle yapılmalı. `docs/sinif_basina_esik.md`.
+> **Dürüstlük notu — bu iki sayı neyi ölçüyor.** 0,896 ve 0,862 **sentetik**
+> test kümesinde ölçüldü, yani aynı üretecin ürettiği veride. Üreteç neyi
+> çiziyorsa model onu buluyor; sayı üretece bağlılığı ölçüyor, gerçek dünyada
+> iniş pisti bulma yeteneğini değil. Gerçek veride ölçmek **mümkün değil** —
+> gerçek UAP/UAİ etiketimiz yok.
+>
+> En kötü hayalet tespit (güven 0,904) eşikten **sağ çıkıyor.** Demo önceden
+> kaydedilmiş, doğrulanmış görüntüyle yapılmalı.
+> `docs/sinif_basina_esik.md`, `docs/uap_uai_hayalet_tanisi.md`.
+>
+> **Nedeni 1 Ocak 2027de teşhis edildi:** modelin UAP ve UAİ başlıkları en kaba
+> ölçekte birbirinin aynısı (kosinüs benzerliği **0,998**; sağlıklı iki sınıf
+> 0,38). İkisi de tek bir şeyi öğrenmiş: *büyük, düz, dikdörtgen alan* — ki bu
+> gerçek görüntüde çatı, otopark ve beton sahaya birebir uyuyor. Sentetik
+> eğitimde sınıf dengesizliği de 1:55 (65.864 nesnenin yalnız %1,8i UAP/UAİ).
 
 ## 5. Güvenilirlik katmanı
 
@@ -99,6 +111,47 @@ Uçtan uca (ön işleme + çıkarım + NMS), gerçek test görüntüleri, ısın
 > gürültü çıktı; daha önce kazanç sanılıyordu. `docs/ablasyon_veri_model.md`.
 
 ---
+
+## 7. Gece ablasyonları (1 Ocak 2027)
+
+Hepsi aynı kontrolde: `ab3_yolo11n_50`, `visdrone_4sinif`, yolo11n.pt, 50 tur,
+batch 8, 640 piksel, tohum 42. Doğrulama VisDrone val (548 görüntü).
+**Gürültü bandı ±0,0111** (2σ) — altı iyileştirme sayılmaz.
+
+| Kol | mAP50 (son tur) | Kontrolden fark | Yargı |
+|---|---|---|---|
+| **Kontrol** | **0,5234** | — | — |
+| yolo12n | 0,5310 | +0,0076 | gürültü içinde |
+| AB-18 NWD → atama | 0,5262 | +0,0028 | gürültü içinde |
+| AB-5 (+HERIDAL) | 0,5211 | −0,0023 | gürültü içinde |
+| AB-8 NWD → kayıp | 0,5198 | −0,0036 | gürültü içinde |
+| AB-21 kopyala-yapıştır | 0,5197 | −0,0037 | gürültü içinde |
+| AB-20 uyarlanan ağırlık | 0,5050 | **−0,0184** | **gerçek kayıp** |
+
+> Tablo "son tur" kuralıyla. "En iyi tur" kuralı da aynı yargıyı veriyor
+> (kontrol 0,5244; AB-20 −0,0186). Kuralın sonuca göre seçilmediğini
+> göstermek için ikisi de `docs/ablasyon_veri_model.md` içinde duruyor.
+
+### Ek veri: gecenin tek kazanan kolu
+
+| HERIDAL test (dağ/kır, 909 parça) | mAP50 | mAP50-95 |
+|---|---|---|
+| Kontrol (yalnız VisDrone) | 0,1992 | 0,1138 |
+| **AB-5 (VisDrone + HERIDAL)** | **0,6599** | **0,3704** |
+
+**+0,4607 — 3,3 kat.** Üstelik VisDrone'daki bedeli sıfır (−0,0023, gürültüde).
+
+> **Bunu söylerken koşulu da söyle:** HERIDAL'in bu sürümünde eğitim/test
+> ayrıklığı sonradan sağlandı (benzeyen 168 eğitim görüntüsü atıldı). Sayı o
+> temizliğin doğruluğuna bağlı. `docs/ablasyon_veri_model.md`, AB-5.
+
+> **Yöntem notu:** aynı kol VisDrone doğrulamasında −0,0023 ("etkisi yok"),
+> HERIDAL testinde +0,4607 ("3,3 kat"). Fark müdahalede değil, **metrik
+> seçiminde.** Rapora bu örnekle yazılacak.
+
+Kaynak: `runs/degerlendirme/ab5_heridal_test.json`, her kolun
+`logs/train/<ad>/results.csv`.
+
 
 ## Bakım
 

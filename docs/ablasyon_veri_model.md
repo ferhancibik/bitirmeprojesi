@@ -273,7 +273,7 @@ YOLO11n v2 (640 pikselde eğitildi), yalnızca **çıkarım** boyutu değişti:
 \* 512'nin süresi eğitim sürerken, ayrı oturumda ölçüldü; öbür sürelerle kabaca karşılaştırılabilir.
 Eğitim boyutunun etkisi ayrı değişkendir: [insan_tespiti_deneyleri.md](insan_tespiti_deneyleri.md).
 
-## AB-5: Ek veri işe yarıyor mu? (eğitim yapılmadı)
+## AB-5: Ek veri işe yarıyor mu? (koşuldu, 1 Ocak 2027)
 
 HERIDAL (Zenodo 5662351, CC BY 3.0) indirildi, MD5 özeti doğrulandı. `scripts/prepare_heridal.py`
 görüntüleri 3×3 parçaya böler ve yalnız İnsan sınıfını yazar.
@@ -285,6 +285,55 @@ vardır (65'i bayt bayt aynı). Test korundu, benzeyen 168 eğitim görüntüsü
 |---|---|---|---|
 | train (ayıklanmış) | 1.378 | 2.865 | 2.522 |
 | test | 101 | 909 | 337 |
+
+### SONUÇ (1 Ocak 2027): kol koştu — ve doğru metrik her şeyi değiştirdi
+
+Kol `ab5_visdrone4_heridal` adıyla koştu: VisDrone train + HERIDAL train,
+doğrulaması VisDrone val. Aynı kontrol (`ab3_yolo11n_50`), aynı tarif.
+
+**Önce yanlış soruyu sorduk.** VisDrone doğrulamasında sonuç şuydu:
+
+| | mAP50 |
+|---|---|
+| Kontrol | 0,5244 |
+| AB-5 (+HERIDAL) | 0,5212 |
+
+Fark −0,0033, gürültü bandının içinde. Buradan okunacak şey "HERIDAL bir şey
+katmadı" gibi görünüyor. **Ama bu, HERIDAL'e sorulacak soru değil.** HERIDAL
+dağ/kır arazisinde kaybolmuş insan görüntüleri; VisDrone şehir trafiği. Bir
+veri kümesinin kattığı şeyi, katmadığı ortamda ölçüyorduk.
+
+**Doğru soru HERIDAL test kümesinde sorulur:**
+
+| | HERIDAL test mAP50 | mAP50-95 |
+|---|---|---|
+| Kontrol (yalnız VisDrone) | 0,1992 | 0,1138 |
+| **AB-5 (VisDrone + HERIDAL)** | **0,6599** | **0,3704** |
+
+Fark **+0,4607** — **3,3 kat**, gürültü bandının (±0,0111) kırk katından
+fazlası. Bu gecenin tek ve açık farkla en büyük kazancı.
+
+**Asıl önemli kısım: bedeli yok.** AB-5 HERIDAL'de 3,3 kat kazanırken
+VisDrone'da hiçbir şey kaybetmedi (−0,0033, gürültüde). Yani ek veri şehir
+performansından ödün vermeden arazi yeteneği ekliyor. Arama-kurtarma
+senaryosu için doğrudan anlamlı: sistemin asıl kullanım ortamı dağ/kır, ve
+orada yalnız VisDrone ile eğitilmiş bir model 0,20'de kalıyor.
+
+**Yöntem dersi — bunu rapora yazıyoruz.** Aynı kol, aynı ağırlıklar, iki
+farklı test kümesi: biri "ölçülebilir etkisi yok", diğeri "3,3 kat". Müdahaleyi
+değil **metriği** yanlış seçmek, bir gecelik GPU işini çöpe attırabilirdi. Gece
+koşan yedi kolun altısı VisDrone doğrulamasında gürültü bandı içinde kaldı;
+AB-5'in bandın dışına çıkması ancak doğru kümede ölçünce görüldü.
+
+**Sızıntıya dair uyarı yerinde duruyor.** Bu sürümde eğitim/test ayrıklığı
+sonradan sağlandı: 101 test görüntüsünün 75'inin eğitimde neredeyse aynısı
+vardı, benzeyen 168 eğitim görüntüsü atıldı (yukarı bakınız). 0,6599 bu
+temizliğin doğruluğuna bağlıdır; temizlik yapılmamış olsaydı sayı iyimser
+yanlı olurdu. Rapora bu koşulla yazılacak.
+
+Ölçüm: `runs/degerlendirme/ab5_heridal_test.json`, `conf=0.001`,
+`max_det=1000`, 640 piksel, her iki model için birebir aynı çağrı.
+
 
 ## AB-6: freeze + replay unutmayı önlüyor mu?
 
@@ -369,7 +418,7 @@ eğitilen 0,89 / 0,96. **Bu tek değişkenli bir deney değildir:** iki modelin 
 çıkarım boyutu da farklıdır. Sonuç sentetiktir, saha başarısı sayılmaz.
 Ayrıntı: [uap_uai_veri_karti.md](uap_uai_veri_karti.md).
 
-## AB-8: NWD kaybı küçük nesneyi kurtarır mı? (eğitim sırada)
+## AB-8: NWD kaybı küçük nesneyi kurtarır mı? (koşuldu, 1 Ocak 2027)
 
 **Bu deney neden var.** 1 Ocak 2027'de ölçtüğümüz boyut kırılımı, darboğazın
 sınıf değil **ölçek** olduğunu gösterdi:
@@ -411,6 +460,12 @@ tutuyor, sıfır kalırsa betik hata ile çıkıyor; (2) eğitim gönderilmeden 
 `v8DetectionLoss`'un gerçekten `NWDBboxLoss` kullandığı ve NWD matematiğinin
 doğru olduğu (aynı kutu → 1,0, çok uzak kutu → 0,0) sınandı.
 
+**SONUÇ (1 Ocak 2027).** Kol koştu, yama tuttu (NWD kaybı 42.200 kez
+çağrıldı). Doğrulama mAP50 **0,5204**, kontrol 0,5244 — fark **−0,0040**,
+gürültü bandının (±0,0111) içinde. Yani NWD kaybı küçük nesneyi kurtarmadı.
+Atama tarafına koyan AB-18 ile karşılaştırması ve üç kolun birlikte yorumu:
+*Küçük nesne müdahaleleri: dört kol, dört negatif sonuç* bölümü.
+
 ### Ultralytics'in iç içe klasör tuzağı (1 Ocak 2027)
 
 Sürüm taramasının çıktısı `runs/detect/logs/train` sanılıyordu; aslında
@@ -422,6 +477,74 @@ Sürüm taramasının çıktısı `runs/detect/logs/train` sanılıyordu; aslın
 beklenen yerde olmadığı için **"eğitim sonucu yok" sanılabilir** ve boşuna
 yeniden koşulabilir. İki saatlik bir eğitim için bu pahalı bir hata olurdu.
 Sonuç okuyan betikler bu yüzden üç kökü birden tarıyor.
+
+## Küçük nesne müdahaleleri: dört kol, dört negatif sonuç (1 Ocak 2027)
+
+Gece boyunca dört müdahale aynı kontrolde koştu. Kontrol `ab3_yolo11n_50`;
+**tek fark müdahalenin kendisi** — aynı veri (`visdrone_4sinif`), aynı ağırlık
+(`yolo11n.pt`), 50 tur, batch 8, 640 piksel, tohum 42. Bu eşitlik her kolun
+`args.yaml`'ından tek tek doğrulandı.
+
+Tabloyu **iki ayrı tur seçme kuralıyla** veriyoruz. Sebebi yöntemsel: "en iyi
+tur" kuralı kola göre farklı tur seçebildiği için sonuca göre kural seçme
+şüphesi doğurur. İki kural da aynı yargıyı veriyor, yani yargı kuraldan
+bağımsız.
+
+| Kol | en iyi tur | fark | son tur | fark | yama doğrulandı mı |
+|---|---|---|---|---|---|
+| **Kontrol** (`ab3_yolo11n_50`) | 0,5244 | — | 0,5234 | — | — |
+| AB-18 NWD → atama | 0,5262 | +0,0018 | 0,5262 | +0,0028 | ✅ 42.589 çağrı |
+| AB-8 NWD → kayıp | 0,5204 | −0,0040 | 0,5198 | −0,0036 | ✅ 42.200 çağrı |
+| AB-21 kopyala-yapıştır | 0,5197 | −0,0048 | 0,5197 | −0,0037 | ⚠ aşağıya bak |
+| **AB-20 uyarlanan ağırlık** | **0,5058** | **−0,0186** | **0,5050** | **−0,0184** | ✅ ort. ağırlık 0,633 |
+
+Gürültü bandı ±0,0111 (2σ; `## Gürültü tabanı` bölümü).
+
+**Bulgu.** Dört müdahalenin üçü gürültü bandının içinde kaldı, dördüncüsü
+(AB-20) bandın dışına **ters yönde** çıktı. Yani:
+
+1. **NWD'nin yerleşimi sorunu çözmüyor.** Atamaya koymak (+0,0018) ile kayba
+   koymak (−0,0040) arasındaki fark da gürültünün içinde. "NWD nereye
+   konmalı?" sorusunun ölçülmüş yanıtı: *fark etmiyor, çünkü ikisi de
+   kazandırmıyor.*
+2. **Agresifleştirmek zarar veriyor.** AB-20, NWD ağırlığını kutu boyuna göre
+   uyarlıyordu — en iddialı kol, en kötü sonuç. Ortalama NWD ağırlığı 0,633
+   ölçüldü, yani yama gerçekten ve güçlü biçimde etkidi; etkisi olumsuz oldu.
+3. **Kopyala-yapıştır da kazandırmadı.** Örnek sayısını artırmak tek başına
+   yetmiyor.
+
+**Bunu neden negatif sonuç olarak yazıyoruz.** Ölçüt `docs/secim_olcutu_onkayit.md`
+içinde **koşulardan önce** yazılmıştı: 0,0111'in altı iyileştirme sayılmaz. Kol
+kazansaydı aynı ölçütle kazanmış sayılacaktı. Eşiği sonradan düşürmek, ölçütü
+ölçüme uydurmak olurdu.
+
+### AB-21'in sayacı yanlış alarm verdi
+
+AB-21'in günlüğü `HIC KUTU EKLENMEDI -- sonuc artirmayi yansitmiyor` yazdı ve
+betik 2 ile çıktı. İlk okumada kol çöpe gitti sanıldı. **Gitmemişti.**
+
+Artırma tek süreçte yeniden koşturuldu: 20 görüntünün 8'inde **154 kutu**
+eklendi (`p=0,5` olduğu için yaklaşık yarısı — beklenen davranış). Sorun
+artırmada değil, sayaçta: Windows'ta veri yükleyici `workers=8` ile sekiz ayrı
+**süreç** açıyor, nesne her sürece kopyalanıyor, sayaç orada artıyor ve ana
+sürece hiç dönmüyor. Ana süreçteki sayaç kaçınılmaz olarak sıfır kalıyor.
+
+Yani AB-21'in 0,5197'si geçerli bir ölçümdür.
+
+**Ders.** Sessiz başarısızlığa karşı koyduğumuz bekçinin kendisi yanlış alarm
+üretebiliyormuş. `workers > 0` iken süreç-içi sayaç bir kanıt değildir; kanıt
+ya paylaşılan bir sayaçtan ya da bu örnekteki gibi tek süreçli bir
+doğrulamadan gelmeli. AB-18/AB-20/AB-8'in sayaçları bu tuzağa düşmedi, çünkü
+onlar veri yükleyicide değil **modelin içinde** (kayıp/atama) sayıyor — orası
+ana süreç.
+
+### Yan kazanç: gürültü tabanı bağımsız olarak doğrulandı
+
+AB-21'in artırma etkisi gürültü bandının içinde kaldığı için bu koşu pratikte
+kontrolün ikinci bir tekrarı gibi davrandı. Kontrolden sapması **0,0048** —
+2σ = 0,0111 tahminimizin rahatça içinde. Gürültü tabanını üç tohumla
+kestirmiştik; bu dördüncü, bağımsız bir doğrulama oldu.
+
 
 ## Gürültü tabanı: hangi fark gerçek, hangisi kuranın şansı
 
@@ -503,6 +626,7 @@ olmalı. Yoksa süreç ölmez, sadece durur — ve bu ölmesinden daha kötüdü
 | yolo11m | 0,6535 | +0,1301 (+23,7σ) | gerçek |
 | yolo11s | 0,5988 | +0,0754 (+13,7σ) | gerçek |
 | yolo11n (kontrol) | 0,5234 | — | — |
+| yolo12n | 0,5310 | +0,0076 (+1,4σ) | **gürültü içinde** |
 | yolov10n (40/50 tur) | 0,5170 | −0,0064 (−1,2σ) | **gürültü içinde** |
 | yolov9t | 0,5162 | −0,0072 (−1,3σ) | **gürültü içinde** |
 

@@ -71,6 +71,31 @@ bugünkü bütçeye uymuyor. `docs/proje_durumu.md`.
 
 ---
 
+### A7. NWD'yi atamaya koymak (AB-18) — *gürültü içinde*
+TaskAlignedAssigner'ın IoU hesabı NWD ile karıştırıldı (oran 0,5, C=18,83).
+Yama tuttuğu doğrulandı: `iou_calculation` 42.589 kez çağrıldı. Sonuç
+**0,5262**, kontrol 0,5234 — fark **+0,0028**, gürültü bandının (±0,0111)
+içinde. Ön ölçümde yamanın 11 piksellik kutuda atama metriğini 15.000 kat
+yükselttiği görülmüştü; **mekanizma çalışıyor, sonuca yansımıyor.**
+
+### A8. NWD'yi kayba koymak (AB-8) — *gürültü içinde*
+Aynı fikrin öbür yerleşimi: CIoU yerine NWD tabanlı kutu kaybı. Yama tuttu
+(NWD kaybı 42.200 kez çağrıldı). Sonuç **0,5198**, fark **−0,0036**. A7 ile
+arasındaki fark da gürültünün içinde. *"NWD nereye konmalı?"* sorusunun
+ölçülmüş yanıtı: **fark etmiyor, ikisi de kazandırmıyor.**
+
+### A9. Uyarlanan NWD ağırlığı (AB-20) — *tek ölçülebilir ZARAR*
+NWD ağırlığını kutu boyuna göre uyarlayan kol — dörtlünün en iddialısı.
+Ortalama NWD ağırlığı 0,633 ölçüldü, yani yama güçlü biçimde etkidi. Sonuç
+**0,5050**, fark **−0,0184** — gürültü bandının dışında, **ters yönde.**
+Gecenin tek gerçek kaybı. Agresifleştirmek yardım etmiyor, zarar veriyor.
+
+### A10. Küçük nesne kopyala-yapıştır (AB-21) — *gürültü içinde*
+Kendi yazdığımız kutu tabanlı artırma (ultralytics'inki maske istiyor, bkz.
+B1). Sonuç **0,5197**, fark **−0,0037**. Örnek sayısını artırmak tek başına
+yetmiyor. Artırmanın gerçekten uygulandığı ayrıca doğrulandı (bkz. D3).
+
+
 ## B. Teknik olarak kullanılamayanlar (kod seviyesinde engel)
 
 ### B1. Ultralytics'in kendi `copy_paste` ayarı
@@ -100,6 +125,13 @@ CC BY-NC. **Yayımlanamaz.**
 UAP/UAİ yalnız sentetik veriyle eğitildi (`models/README.md` da böyle
 diyor). Gerçek veriyle değiştirilmesi/birleştirilmesi gerekiyor —
 **kapanmamış bir eksiktir, rapora böyle yazılacak.**
+**1 Ocak 2027 güncellemesi:** artık yalnız bir şüphe değil, **teşhis edilmiş**
+bir arıza. Modelin UAP ve UAİ başlıkları en kaba ölçekte birbirinin aynısı
+(kosinüs benzerliği 0,998; sağlıklı iki sınıf 0,38) ve ikisi de tek bir şey
+öğrenmiş: *büyük, düz, dikdörtgen alan.* Gerçek görüntüde çatı ve otopark bu
+tanıma uyuyor. Ayrıca 0,896/0,862 sayıları sentetik test kümesinde ölçüldü,
+yani üretece bağlılığı ölçüyor. Tam tanı ve ne yapılması gerektiği:
+`docs/uap_uai_hayalet_tanisi.md`.
 `docs/proje_durumu.md`, `docs/sunum/teknoloji_karar_tablosu.md`.
 
 ---
@@ -125,6 +157,24 @@ NMS dışarıdaydı. Düzeltildi (gerçek görüntü, uçtan uca). **Bu bizim
 kendi hatamızdı ve rapora böyle yazılacak.**
 
 ---
+
+### D3. AB-21'in artırması gerçekten uygulandı mı?
+Günlük `HIC KUTU EKLENMEDI -- sonuc artirmayi yansitmiyor` yazdı ve betik 2
+ile çıktı. **Yanlış alarmdı.** Artırma tek süreçte koşturuldu: 20 görüntünün
+8'inde 154 kutu eklendi (`p=0,5`, beklenen davranış). Sorun sayaçta:
+Windows'ta `workers=8` sekiz ayrı **süreç** açıyor, sayaç orada artıyor, ana
+sürece dönmüyor. `workers > 0` iken süreç-içi sayaç kanıt değildir. AB-18/20/8
+bu tuzağa düşmedi — onlar veri yükleyicide değil modelin içinde sayıyor.
+`docs/ablasyon_veri_model.md`.
+
+### D4. "Sıfır UAP/UAİ etiketi" — *yanlış teşhis, düzeltildi*
+İlk tarama UAP/UAİ için sıfır kutu buldu ve "başlıklar hiç pozitif örnek
+görmedi" sonucuna varıldı. Tarama yanlış dizine bakmıştı: sentetik veri
+`data/processed/synthetic_uap_uai_v3/` altında, 611 UAP + 589 UAİ kutusuyla
+duruyor. Düzeltilmiş teşhis daha ciddi çıktı: başlıklar örnek görmüş ama
+birbirinden ayrışmamış (kosinüs benzerliği 0,998). Tam tanı:
+`docs/uap_uai_hayalet_tanisi.md`.
+
 
 ## Bu defterin kullanımı
 

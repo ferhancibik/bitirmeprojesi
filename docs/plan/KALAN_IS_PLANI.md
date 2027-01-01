@@ -772,3 +772,32 @@ Kalan iş **yeni bir sistem kurmak değil** — mevcut sistemdeki üç boşluğu
       `py scripts/es_gecikme.py --butce-ms 33` icindeki COZUNURLUK listesine
       1920 eklenip yalniz yolo11n kolu kosulabilir.
 
+
+---
+
+## 1 Ocak 2027 gecesinin açtığı işler
+
+Gece yedi kol koştu. Sonuçlar: `docs/rapor_sayilari.md` bölüm 7,
+`docs/ablasyon_veri_model.md`, `docs/elenenler_defteri.md` A7–A10.
+
+- [ ] **AB-5'i dağıtım tarifiyle yeniden eğit (960'ta eğitim, 1600'de ölçüm).**
+  Gecenin tek kazananı: HERIDAL testinde 0,1992 → **0,6599** (3,3 kat),
+  VisDrone'daki bedeli sıfır. **Ama bir ayrımı korumak şart:** ön kayıt
+  ölçütü "VisDrone test-dev'de v3'ü geçmek" diyor ve AB-5 bunu geçmeyecek
+  (VisDrone'da farkı gürültüde). AB-5 sisteme **doğruluk kazancı olarak
+  değil, kapsam kararı olarak** girer: arazi ortamı yeteneği ekliyor,
+  şehirden bir şey götürmüyor. Ölçütü sonradan gevşetmiyoruz, kolu farklı
+  bir gerekçeyle alıyoruz — rapora böyle yazılacak.
+- [ ] **Sert negatif madenciliği (UAP/UAİ).** Çatı, otopark, kort, beton saha
+  içeren gerçek görüntüleri UAP/UAİ etiketi *olmadan* eğitime katmak.
+  Hayaletin tam olarak çıktığı yerler bunlar. Veri toplamadan yapılabilecek
+  en ucuz iyileştirme. `docs/uap_uai_hayalet_tanisi.md`.
+- [ ] **UAP ve UAİ'yi tek sınıfa indirmeyi değerlendir.** Model ikisini zaten
+  ayırt etmiyor (kosinüs benzerliği 0,998); iki ayrı sınıf iddiası ölçümle
+  desteklenmiyor.
+- [ ] **AB-21'in sayacını paylaşılan sayaca çevir.** `workers > 0` iken
+  süreç-içi sayaç yanlış alarm veriyor (bkz. elenenler defteri D3). Bekçinin
+  kendisi güvenilir değilse bekçi değildir.
+- [x] **NWD yerleşimi sorusu kapandı** — atamaya da kayba da koymak
+  kazandırmıyor (A7, A8); uyarlanan ağırlık zarar veriyor (A9).
+- [x] **AB-5 koştu ve doğru metrikle ölçüldü.**
