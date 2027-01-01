@@ -190,7 +190,7 @@ bu tuzağa düşmedi — onlar veri yükleyicide değil modelin içinde sayıyor
 **Düzeltildi (1 Ocak 2027).** Paylaşılan sayaç yerine daha sağlam bir yol
 seçildi: betik artık eğitimden **önce** tek süreçte bir ön uçuş kontrolü
 yapıyor (20 örnek çekip artırmanın kutu eklediğini doğruluyor) ve eklemiyorsa
-eğitimi hiç başlatmıyor. İki kazancı var:  ne olursa olsun çalışıyor,
+eğitimi hiç başlatmıyor. İki kazancı var: `workers` ne olursa olsun çalışıyor,
 ve arıza 1,5 saatlik eğitim boşa gitmeden yakalanıyor. Eğitim sonundaki sıfır
 sayaç artık yanlış alarm değil, beklenen durum olarak yazdırılıyor.
 `docs/ablasyon_veri_model.md`.
