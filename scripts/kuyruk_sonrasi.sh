@@ -39,6 +39,31 @@ gpu_surec() {
   nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | grep -c .
 }
 
+gpu_sicaklik() {
+  nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | tr -d " "
+}
+
+# SICAKLIK KAPISI. 1 Ocak 2027 gecesi AB-5 kosarken GPU 84 dereceye cikti.
+# Bu throttle esiginin dibi: isinmis bir kartta surelerin uzamasi olcumu
+# kirletir -- islemci paylasimi gibi, ama isidan. Gecikme olcumunden once
+# kart 65 derecenin altina insin.
+sogumayi_bekle() {
+  esik=${1:-65}
+  i=0
+  while [ "$i" -lt 30 ]; do
+    t=$(gpu_sicaklik)
+    [ -z "$t" ] && break
+    if [ "$t" -le "$esik" ]; then
+      echo "  GPU $t derece, olcume hazir : $(date +%H:%M)"
+      return 0
+    fi
+    echo "  GPU $t derece, $esik bekleniyor ($((i + 1))/30) : $(date +%H:%M)"
+    sleep 60
+    i=$((i + 1))
+  done
+  echo "  UYARI: sicaklik 30 dakikada $esik altina inmedi, yine de olculuyor"
+}
+
 echo "=== kuyrugun bitmesi bekleniyor : $(date +%H:%M) ==="
 echo "su an GPU'da $(gpu_surec) surec var"
 
@@ -55,8 +80,9 @@ while [ "$bos" -lt 3 ]; do
   fi
 done
 
-echo "=== kuyruk bitti, makine sogumaya birakiliyor (3 dk) : $(date +%H:%M) ==="
-sleep 180
+echo "=== kuyruk bitti, makine soguyor : $(date +%H:%M) ==="
+sleep 120
+sogumayi_bekle 65
 
 echo ""
 echo "=== 1/4 es-gecikme TEMIZ olcumu : $(date +%H:%M) ==="
