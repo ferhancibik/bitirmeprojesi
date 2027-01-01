@@ -533,8 +533,23 @@ kalabalık insan sahnelerinde, yani tam zayıf olduğumuz yerde.
 (0,0111) dörtte biri kadar. Atılan tahminler o kadar düşük güvenli ki
 eğriye anlamlı katkı yapmıyorlar.
 
-**Yan fayda — tutarlılık kanıtı.** 461'deki mAP50 değeri **0,6155**,
-projenin daha önce kaydettiği sistem testi sonucuyla **birebir aynı**.
-Ölçüm hattımız kendini tekrar ediyor.
+**Hangi sayı raporda? — önce yanlış okudum, düzeltiyorum.**
+`docs/model_olcum_v3.json` test mAP50'sini **0,6181** kaydediyor; bu,
+yukarıdaki tablonun **1500 satırı**, yani *tavansız* ölçüm. Taşıt 0,8380 ve
+İnsan 0,3982 de birebir tutuyor. Yani:
+
+- Projenin manşet sayıları **tavan bağlamadan** ölçülmüş (yapılandırmadaki
+  `max_det: 1000` kullanılmış). Rapordaki sayılar doğru.
+- `runs/degerlendirme/sistem_test/predictions.json` ise **461 tavanlı başka
+  bir koşudan** geliyor; o dosya manşet sayıların kaynağı değil.
+- Bu gecenin ölçümü kayıtlı değerleri **dört hanesine kadar yeniden üretti**
+  (0,6181 / 0,8380 / 0,3982) — ölçüm hattımızın tekrarlanabilirlik kanıtı budur.
+
+İlk yazımda 0,6155'i "kayıtlı sonuçla birebir aynı" diye not etmiştim; yanlıştı,
+kayıtlı olan tavansız değerdir.
+
+**UAP/UAİ yanlış pozitif sayımına etkisi yok.** O analiz `predictions.json`
+üzerinden yapıldı ama yalnız **conf > 0,25** tahminleri sayıyor; 461 tavanı en
+düşük güvenlileri kırpar, yüksek güvenlileri değil. Sayım geçerli.
 
 Sayılar: `runs/degerlendirme/max_det_etkisi.json`.

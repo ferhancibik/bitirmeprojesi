@@ -110,10 +110,14 @@ Bunlar elenen yöntem değil; **şüphelenip ölçtüğümüz ve temiz çıkan**
 şeyler. Jüri sorarsa yanıt hazır olsun diye buradalar.
 
 ### D1. Tespit tavanı (max_det) sayılarımızı kırpıyor mu?
-Şüphe yerindeydi: 1037 görüntünün **700'ünde tam 461 tahmin** var, yani
-tavan bağlayıcı. Ölçüldü: tavanı 1500'e çıkarmak mAP50'yi **+0,0026**
-değiştiriyor — gürültü eşiğinin dörtte biri. **Zararsız.**
-`docs/ablasyon_veri_model.md`.
+Şüphe yerindeydi: `predictions.json`'da 1037 görüntünün **700'ünde tam
+461 tahmin** var, yani o koşuda tavan bağlayıcıydı. Ölçüldü: tavanı 1500'e
+çıkarmak mAP50'yi **+0,0026** değiştiriyor — gürültü eşiğinin dörtte biri.
+**Zararsız.**
+
+Dahası: kayıtlı manşet sayı (0,6181) **tavansız** ölçümle birebir tutuyor,
+yani rapordaki sayılar zaten tavan bağlamadan alınmış; `predictions.json`
+başka bir koşudan geliyor. `docs/ablasyon_veri_model.md`.
 
 ### D2. Gecikme ölçümümüz dürüst mü?
 İlk sürüm değildi: yalnız ham ileri geçişi ve sıfır tensörü ölçüyordu,
