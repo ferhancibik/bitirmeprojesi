@@ -86,7 +86,11 @@ def nwd_bbox_loss_sinifi(temel, oran: float, C: float):
 
 def main() -> int:
     a = argparse.ArgumentParser()
-    a.add_argument("--data", required=True)
+    # Varsayilan, kardes betiklerle (train_nwd_atayici / _uyarlanan /
+    # train_kopyala_yapistir) AYNI: hepsi ayni kontrol koluyla kiyaslanmali,
+    # yoksa ablasyon anlamsiz. Zorunlu tutuluyordu ve gece zinciri onu
+    # vermeden cagiriyordu; kol sessizce dusuyordu.
+    a.add_argument("--data", default="data/processed/yolo/visdrone_4sinif/dataset.yaml")
     a.add_argument("--model", default="yolo11n.pt")
     a.add_argument("--epochs", type=int, default=50)
     a.add_argument("--imgsz", type=int, default=640)
