@@ -160,7 +160,8 @@ Görsel biriktirme 5 saniyede 155° sapıyordu.
 |---|---|---|---|
 | Taban, her şey görsel | 5,38 m | 91,8° | %51,1 |
 | + jiroskop yönelim | 2,89 m | 94,0° | %56,0 |
-| **+ bilinen-dönüş öteleme** | **1,22 m** | **24,1°** | **%9,8** |
+| **+ bilinen-dönüş öteleme (RANSAC'lı)** | **1,15 m** | **19,9°** | **%9,0** |
+| *(tavan: ölçek bilinseydi)* | *0,68 m* | *19,3°* | *%9,3* |
 
 ![AB-17](sekiller/sekil9_imu_destekli_vo.png)
 
@@ -173,15 +174,41 @@ kısmı gürültüye döner. Dönüş bileşeni bu durumda hâlâ kurtarılabili
 yüzden görsel R "yerel olarak idare eder ama birikince kayar".
 
 Dönüş dışarıdan bilindiğinde öteleme **doğrusallaşır**: epipolar kısıt
-p₂·(t × R p₁) = 0 her eşleşme için t'de doğrusaldır, yığının en küçük tekil
-vektörü yönü verir. Çözücü sentetik veride 5 cm ötelemeyle 0,0000° hata
-veriyor; `recoverPose`'un çuvalladığı bölge tam orası.
+p₂·(t × R p₁) = 0 her eşleşme için t'de doğrusaldır. t'nin yalnız iki
+serbestlik derecesi (yön) olduğu için **iki eşleşme yeter**, bu da RANSAC'ı
+çok ucuzlatır. Çözücü sentetik veride 5 cm ötelemeyle 0,0000° hata veriyor;
+`recoverPose`'un çuvalladığı bölge tam orası.
 
-**Sonuç: konum hatası 4,4 kat azaldı ve kestirim ilk kez anlamlı.** %51 olan
-"rastgeleden kötü adım" oranı %9,8'e indi.
+### Ölçülüp reddedilen bir "iyileştirme"
 
-**Dürüstlük notu.** 24,1° hâlâ iyi bir sayı değildir ve 1,22 m hata 27 metrelik
-bir yolda %4,5 sürüklenmedir — gerçek seyrüsefer için yetersiz. Ayrıca bu
+`findEssentialMat` zaten bir RANSAC koşup iç nokta maskesi üretiyor. Onu
+çözücüye vermek bedava bir kazanç gibi görünür. Ölçüldü ve **zarar verdiği**
+görüldü:
+
+| Çözücüye verilen | Sağlıklı | Kesinti | Yön |
+|---|---|---|---|
+| Bütün noktalar, RANSAC yok | 0,66 m | 1,22 m | 24,1° |
+| Esas matris iç noktaları + RANSAC | 1,17 m | 1,73 m | 23,4° |
+| **Bütün noktalar + RANSAC** | **0,56 m** | **1,15 m** | **19,9°** |
+
+Sebebi tutarlı: öteleme minicikken esas matrisin uzlaşısı zaten anlamsızdır
+(E ≈ 0 iken hemen her E verileri "açıklar"), dolayısıyla "iç nokta" dediği
+küme keyfidir ve iyi eşleşmeleri atar. Sezgi yanıldı, ölçüm düzeltti.
+
+### Son kullanma tarihi geçen bir sonuç
+
+Daha önce oracle deneyiyle "ölçeği bilmek yön hatasını düzeltmiyor, o yüzden
+stereo yazmak boşa emek" sonucuna varmıştık. O sonuç **o anda doğruydu**: yön
+rastgeleyken doğru ölçek, rastgele yöne daha doğru uzunlukta adım atmaktan
+başka bir işe yaramaz. Yön çalışmaya başlayınca ölçek değer kazandı; tavan
+yeniden ölçüldü ve **1,7 kat** kazanç kaldığı görüldü (1,15 → 0,68 m).
+
+Bu, raporun kendisi için bir not: ölçülmüş bir sonuç, etrafındaki sistem
+değişince geçerliliğini yitirebilir. Karar günlüğünde tarih ve koşul bu
+yüzden yazılıdır.
+
+**Dürüstlük notu.** 19,9° hâlâ iyi bir sayı değildir ve 1,15 m hata 27 metrelik
+bir yolda %4,3 sürüklenmedir — gerçek seyrüsefer için yetersiz. Ayrıca bu
 ölçüm **tek dizide** yapılmıştır; V1_02 ve V1_03 (orta ve zor) koşulmamıştır.
 Ve konum hâlâ görseldir: ivmeölçerden konum tümlenmemiştir, yani bu tam bir
 görsel-ataletsel odometri değil, yönelimi dışarıdan alan bir görsel

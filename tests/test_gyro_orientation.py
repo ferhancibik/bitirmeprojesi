@@ -13,6 +13,7 @@ import pytest
 
 from uav_perception.odometry.gyro_orientation import (
     GyroYonelim,
+    oteleme_yonu,
     sapma_kestir,
     us_donus,
 )
@@ -105,3 +106,90 @@ def test_sapma_kestir_gecersiz_ornek_sayisi():
     for n in (0, -3, len(w) + 1):
         with pytest.raises(ValueError):
             sapma_kestir(w, n)
+
+
+class TestOtelemeYonu:
+    """Donus bilinirken oteleme cozucusu.
+
+    Sinanan sey "bir vektor donuyor mu" degil; KUCUK otelemede dogru yonu
+    bulmasi, aykiri noktalara dayanmasi ve emin olamadiginda None donmesidir.
+    Sessizce kotu bir yon dondurmek, bu projede en pahali hata turudur.
+    """
+
+    K = np.array([[458.654, 0.0, 367.215], [0.0, 457.296, 248.375], [0.0, 0.0, 1.0]])
+
+    def sahne(self, rng, t_yon, oteleme_m=0.05, n=80, R=None):
+        R = us_donus(rng.normal(0, 0.15, 3)) if R is None else R
+        P = rng.uniform(-2.0, 2.0, (n, 3))
+        P[:, 2] = rng.uniform(3.0, 9.0, n)
+        p1 = (self.K @ P.T).T
+        p1 = p1[:, :2] / p1[:, 2:]
+        P2 = (R @ P.T).T + oteleme_m * t_yon
+        p2 = (self.K @ P2.T).T
+        p2 = p2[:, :2] / p2[:, 2:]
+        return p1, p2, R
+
+    @staticmethod
+    def sapma_derece(bulunan, gercek):
+        return float(np.degrees(np.arccos(np.clip(abs(bulunan @ gercek), -1.0, 1.0))))
+
+    def test_kucuk_otelemede_dogru_yon(self):
+        """5 cm oteleme: recoverPose'un coktugu bolge."""
+        rng = np.random.default_rng(3)
+        for _ in range(5):
+            t = rng.normal(0, 1, 3)
+            t /= np.linalg.norm(t)
+            p1, p2, R = self.sahne(rng, t)
+            assert self.sapma_derece(oteleme_yonu(p1, p2, R, self.K), t) < 1.0
+
+    def test_aykiri_noktalara_dayanir(self):
+        """Eslesmelerin %30'u bozuksa bile yon bulunmali."""
+        rng = np.random.default_rng(11)
+        t = np.array([0.3, -0.5, 0.81])
+        t /= np.linalg.norm(t)
+        p1, p2, R = self.sahne(rng, t, n=100)
+        bozuk = rng.choice(100, size=30, replace=False)
+        p2[bozuk] += rng.uniform(-60, 60, (30, 2))      # kacak takip
+        assert self.sapma_derece(oteleme_yonu(p1, p2, R, self.K), t) < 3.0
+
+    def test_ransac_aykiri_noktada_en_kucuk_karelerden_iyi(self):
+        """RANSAC'in varlik sebebi olculur, varsayilmaz."""
+        rng = np.random.default_rng(5)
+        t = np.array([0.1, 0.2, 0.97])
+        t /= np.linalg.norm(t)
+        p1, p2, R = self.sahne(rng, t, n=100)
+        bozuk = rng.choice(100, size=25, replace=False)
+        p2[bozuk] += rng.uniform(-80, 80, (25, 2))
+        ile = self.sapma_derece(oteleme_yonu(p1, p2, R, self.K), t)
+        # deneme=1 + cok genis esik: pratikte tum noktalara en kucuk kareler
+        hepsi = self.sapma_derece(
+            oteleme_yonu(p1, p2, R, self.K, esik_piksel=1e9, deneme=1), t)
+        assert ile < hepsi
+
+    def test_az_eslesmede_none(self):
+        rng = np.random.default_rng(2)
+        t = np.array([0.0, 0.0, 1.0])
+        p1, p2, R = self.sahne(rng, t, n=5)
+        assert oteleme_yonu(p1, p2, R, self.K) is None
+
+    def test_uyusmayan_uzunlukta_none(self):
+        rng = np.random.default_rng(2)
+        p1, p2, R = self.sahne(rng, np.array([0.0, 0.0, 1.0]), n=40)
+        assert oteleme_yonu(p1, p2[:-3], R, self.K) is None
+
+    def test_tamamen_gurultude_none_ya_da_reddedilir(self):
+        """Hicbir tutarli hareket yokken guvenli davranis: None."""
+        rng = np.random.default_rng(9)
+        p1 = rng.uniform(0, 700, (60, 2))
+        p2 = rng.uniform(0, 700, (60, 2))
+        assert oteleme_yonu(p1, p2, np.eye(3), self.K, esik_piksel=0.3) is None
+
+    def test_ayni_tohum_ayni_sonuc(self):
+        """RANSAC rastgeledir; tekrar uretilebilirlik tohumla saglanir."""
+        rng = np.random.default_rng(4)
+        t = np.array([0.2, 0.3, 0.93])
+        t /= np.linalg.norm(t)
+        p1, p2, R = self.sahne(rng, t)
+        a = oteleme_yonu(p1, p2, R, self.K, tohum=7)
+        b = oteleme_yonu(p1, p2, R, self.K, tohum=7)
+        assert np.allclose(a, b)

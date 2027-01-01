@@ -4,15 +4,15 @@
   "sapma_saniye": 2.0,
   "kare": 2871,
   "saglikli_kare": 1722,
-  "saglikli_ortalama_m": 0.6641,
-  "kesinti_ortalama_m": 1.2211,
+  "saglikli_ortalama_m": 0.5555,
+  "kesinti_ortalama_m": 1.1537,
   "saglikli_yon": {
-    "yon_ortanca_derece": 29.5,
-    "yon_90_uzeri_yuzde": 15.6
+    "yon_ortanca_derece": 26.4,
+    "yon_90_uzeri_yuzde": 11.6
   },
   "kesinti_yon": {
-    "yon_ortanca_derece": 24.1,
-    "yon_90_uzeri_yuzde": 9.8
+    "yon_ortanca_derece": 19.9,
+    "yon_90_uzeri_yuzde": 9.0
   },
   "taban_gorsel_yonelim": {
     "saglikli_ortalama_m": 1.1102,

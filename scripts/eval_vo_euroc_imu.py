@@ -76,6 +76,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sapma-saniye", type=float, default=2.0,
                     help="sapma kestirimi icin bastaki durus suresi; 0 = kapali")
+    ap.add_argument("--oracle-olcek", action="store_true",
+                    help="TAVAN deneyi: adim uzunlugunu yer gercegindan al. "
+                         "Sonuc degil ust sinirdir; olcek kaynagi (stereo ya "
+                         "da ivmeolcer) eklemeye deger mi onu gosterir.")
     ap.add_argument("--bilinen-donus", action="store_true",
                     help="otelemeyi recoverPose yerine bilinen-donus cozucusuyle bul")
     ns = ap.parse_args()
@@ -110,14 +114,28 @@ def main() -> int:
     n = len(dosya)
 
     K = np.array([[FX, 0, CX], [0, FY, CY], [0, 0, 1]])
-    vo = BaselineVisualOdometry(CameraIntrinsics(fx=FX, fy=FY, cx=CX, cy=CY),
-                                VisualOdometryConfig(
-                                    known_rotation_translation=ns.bilinen_donus))
+    yapilandirma = VisualOdometryConfig(known_rotation_translation=ns.bilinen_donus)
+    if ns.oracle_olcek:
+        class _OracleVO(BaselineVisualOdometry):
+            """Adim uzunlugunu disaridan alir. YALNIZ tavan olcmek icin."""
+
+            sonraki_adim = 1.0
+
+            def _metric_step(self, *_a, **_k) -> float:
+                return self.sonraki_adim
+
+        vo = _OracleVO(CameraIntrinsics(fx=FX, fy=FY, cx=CX, cy=CY), yapilandirma)
+    else:
+        vo = BaselineVisualOdometry(CameraIntrinsics(fx=FX, fy=FY, cx=CX, cy=CY),
+                                    yapilandirma)
     sinir = int(n * SAGLIKLI_ORAN)
     tahmin = []
     for i, ad in enumerate(dosya):
         gri = cv2.undistort(cv2.imread(str(DIZI / "cam0" / "data" / ad),
                                        cv2.IMREAD_GRAYSCALE), K, BOZULMA)
+        if ns.oracle_olcek:
+            vo.sonraki_adim = (float(np.linalg.norm(konum[i] - konum[i - 1]))
+                               if i else 1.0)
         saglikli = i < sinir
         e = vo.process_frame(
             gri,
@@ -133,6 +151,7 @@ def main() -> int:
     sonuc = {
         "deney": "AB-17: jiroskop destekli yonelim",
         "bilinen_donus_cozucusu": ns.bilinen_donus,
+        "oracle_olcek": ns.oracle_olcek,
         "sapma_saniye": ns.sapma_saniye, "kare": n, "saglikli_kare": sinir,
         "saglikli_ortalama_m": hata(tahmin[:sinir], konum[:sinir]),
         "kesinti_ortalama_m": hata(tahmin[sinir:], konum[sinir:]),
@@ -145,7 +164,7 @@ def main() -> int:
     }
     for k, v in sonuc.items():
         print(f"  {k:24s} {v}")
-    ek = ("_bilinendonus" if ns.bilinen_donus else "") + ("" if ns.sapma_saniye else "_sapmasiz")
+    ek = ("_oracle" if ns.oracle_olcek else "") + ("_bilinendonus" if ns.bilinen_donus else "") + ("" if ns.sapma_saniye else "_sapmasiz")
     cikti = KOK / "runs" / "degerlendirme" / f"vo_euroc_imu{ek}.json"
     cikti.write_text(json.dumps(sonuc, indent=2, ensure_ascii=False), encoding="utf-8")
     np.save(cikti.with_suffix(".tahmin.npy"), tahmin)

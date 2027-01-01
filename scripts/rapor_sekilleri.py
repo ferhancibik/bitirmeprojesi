@@ -435,6 +435,8 @@ def sekil_imu(cikti: Path) -> None:
     K = KOK / "runs" / "degerlendirme"
     a1 = json.loads((K / "vo_euroc_imu.json").read_text(encoding="utf-8"))
     a2 = json.loads((K / "vo_euroc_imu_bilinendonus.json").read_text(encoding="utf-8"))
+    tavan = json.loads((K / "vo_euroc_imu_oracle_bilinendonus.json")
+                       .read_text(encoding="utf-8"))["kesinti_ortalama_m"]
     tb = a1["taban_gorsel_yonelim"]
 
     adlar = ["Taban\n(hepsi gorsel)", "+ jiroskop\nyonelim",
@@ -456,6 +458,10 @@ def sekil_imu(cikti: Path) -> None:
         a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
         a.set_xticks([0, 1, 2], adlar, fontsize=8.5)
 
+    s1.axhline(tavan, color=MUREKKEP, linestyle="--", linewidth=1.3, alpha=0.75)
+    s1.text(2.52, max(konum) * 1.05,
+            f"- - -  tavan {tavan:.2f} m: olcek bilinseydi",
+            fontsize=8.5, color=MUREKKEP, ha="right", va="top", fontweight="bold")
     s1.bar([0, 1, 2], konum, 0.5, color=renkler, zorder=3)
     for i, v in enumerate(konum):
         et = f"{v:.2f} m" if i == 0 else f"{v:.2f} m\n({konum[0] / v:.1f}x iyi)"
@@ -463,6 +469,7 @@ def sekil_imu(cikti: Path) -> None:
                 color=MUREKKEP, fontweight="bold")
     s1.set_ylabel("GPS kesintisinde konum hatasi [m]", color=MUREKKEP, fontsize=9.5)
     s1.set_ylim(0, max(konum) * 1.3)
+    s1.set_xlim(-0.55, 2.55)
     s1.set_title("Konum", color=MUREKKEP, fontsize=10.5,
                  fontweight="bold", loc="left", pad=8)
 
@@ -479,13 +486,13 @@ def sekil_imu(cikti: Path) -> None:
     s2.set_title("Kestirim anlamli mi?", color=MUREKKEP, fontsize=10.5,
                  fontweight="bold", loc="left", pad=8)
 
-    f.suptitle("AB-17: IMU tek basina yetmedi; asil kazanc ikisi birlikte",
+    f.suptitle("AB-17: VO quadrotorda artik calisiyor (4,7 kat iyi)",
                color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
                ha="left", y=1.14)
-    f.text(0.02, 1.025, "Jiroskop yonelimi duzeltti ama yon rastgele kaldi; "
-           "sebebi recoverPose'un oteleme kismiydi. Donus bilinince oteleme "
-           "dogrusal cozulur.", fontsize=9, color=MUREKKEP, alpha=0.78,
-           ha="left", va="bottom")
+    f.text(0.02, 1.025, "Jiroskop tek basina yetmedi: yonelimi duzeltti ama yon "
+           "rastgele kaldi. Suclu recoverPose'un oteleme kismiydi; donus "
+           "bilinince oteleme dogrusal cozulur.", fontsize=9, color=MUREKKEP,
+           alpha=0.78, ha="left", va="bottom")
     f.tight_layout()
     kaydet(f, cikti / "sekil9_imu_destekli_vo.png")
 

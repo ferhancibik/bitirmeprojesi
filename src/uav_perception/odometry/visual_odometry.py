@@ -201,7 +201,10 @@ class BaselineVisualOdometry:
                         if self.cfg.known_rotation_translation and orientation is not None:
                             # Donus disaridan bilindigi icin ayrisima gerek yok.
                             R_dis = np.asarray(orientation, float).T @ self._global_R
-                            t_dis = oteleme_yonu(prev_pts, curr_pts, R_dis, self._camera_matrix)
+                            # Esas matrisin RANSAC'i zaten kacaklari isaretledi;
+                            # cozucuye onlari vermemek bos yere gurultu tasirdi.
+                            t_dis = oteleme_yonu(prev_pts, curr_pts,
+                                                 R_dis, self._camera_matrix)
                             if t_dis is None:
                                 self._track_lost = True
                                 self._prev_gray = gray_image
