@@ -692,6 +692,64 @@ def sekil_baglam(cikti: Path) -> None:
     kaydet(f, cikti / "sekil12_baglam_elendi.png")
 
 
+# ---------------------------------------------------------------- sekil 13
+def sekil_sinif_esigi(cikti: Path) -> None:
+    """UAP/UAI esik takasi: recall'den ne verip yanlis pozitiften ne aliyoruz.
+
+    Tek panel, tek takas egrisi (iki eksen DEGIL): x yanlis pozitif orani,
+    y recall. Her nokta bir esik.
+    """
+    d = json.loads((KOK / "runs" / "degerlendirme" / "sinif_basina_esik.json")
+                   .read_text(encoding="utf-8"))
+    yg, tarama = d["yer_gercegi"], d["tarama"]
+    SECILEN = 0.45
+
+    f, s = plt.subplots(figsize=(8.0, 4.2), dpi=200)
+    for ad, renk in (("UAP", MAVI), ("UAI", TURUNCU)):
+        x = [r[f"{ad}_yp_bin_kare"] for r in tarama]
+        y = [r[f"{ad}_bulunan"] / yg[ad] for r in tarama]
+        s.plot(x, y, "-o", color=renk, linewidth=2.0, markersize=6,
+               label=f"{ad}  (yer gercegi {yg[ad]} kutu)")
+        for r, xi, yi in zip(tarama, x, y, strict=True):
+            if r["esik"] in (0.25, SECILEN, 0.85):
+                s.annotate(f"{r['esik']:.2f}".replace(".", ","),
+                           (xi, yi), textcoords="offset points",
+                           xytext=(7, -11), fontsize=8.5, color=MUREKKEP,
+                           fontweight="bold")
+            if r["esik"] == SECILEN:
+                s.plot([xi], [yi], "o", markersize=13, markerfacecolor="none",
+                       markeredgecolor=MUREKKEP, markeredgewidth=1.6, zorder=5)
+
+    s.set_xlabel("Gercek goruntude yanlis pozitif  [1000 kare basina]",
+                 color=MUREKKEP, fontsize=9.5)
+    s.set_ylabel("Sentetik dogrulamada recall", color=MUREKKEP, fontsize=9.5)
+    s.set_ylim(0.45, 1.0)
+    s.legend(frameon=False, fontsize=9, labelcolor=MUREKKEP, loc="lower right")
+    s.grid(True, color=SILIK, alpha=0.25, linewidth=0.6)
+    s.set_axisbelow(True)
+    for k in ("top", "right"):
+        s.spines[k].set_visible(False)
+    for k in ("left", "bottom"):
+        s.spines[k].set_color(SILIK)
+        s.spines[k].set_linewidth(0.8)
+    s.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+    # Not sag altta gostergeyle cakisiyordu; sol ust bos.
+    s.text(0.02, 0.95, "halkali nokta = secilen esik 0,45",
+           transform=s.transAxes, ha="left", fontsize=8.5,
+           color=MUREKKEP, alpha=0.85, fontweight="bold")
+
+    f.suptitle("UAP/UAI icin esik secimi: hayalet inis pistini yariya indirmek",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.10)
+    f.text(0.02, 1.015,
+           "Esik DOGRULAMADAN secildi (548 gercek kare + synth3_val), test'e "
+           "bakilmadan. Diz 0,45'te: oraya kadar her birim recall kaybi ~350 "
+           "yanlis pozitif eliyor, sonrasinda 109'a dusuyor.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil13_esik_takasi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -709,6 +767,7 @@ def main() -> int:
     sekil_atayici(a.cikti)
     sekil_gurultu(a.cikti)
     sekil_baglam(a.cikti)
+    sekil_sinif_esigi(a.cikti)
     return 0
 
 
