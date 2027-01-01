@@ -19,6 +19,8 @@ Açıklamalar şekillerin kendi üretici belgelerinden alındı.
 | 12 | `sekil12_baglam_elendi.png` | Denenip **elenen** yöntem: bağlam duyarlı kopyala-yapıştır | `elenenler_defteri.md` A1 |
 | 13 | `sekil13_esik_takasi.png` | UAP/UAİ eşik takası: recall'den ne verip yanlış pozitiften ne alıyoruz | `sinif_basina_esik.md` |
 | 14 | `sekil14_es_gecikme.png` | Doğru soru "hangi model" değil, **"bütçede hangi çift"** | `es_gecikme.md` |
+| 15 | `sekil15_gece_ablasyonlari.png` | Dört müdahale denendi; **tek ölçülebilir fark bir kayıp** | `ablasyon_veri_model.md` |
+| 16 | `sekil16_ab5_metrik_secimi.png` | Aynı kol, iki test kümesi: **metriği yanlış seçmek kolu gömüyordu** | `ablasyon_veri_model.md`, AB-5 |
 
 ## Anlatı sırası önerisi
 
@@ -28,7 +30,8 @@ Açıklamalar şekillerin kendi üretici belgelerinden alındı.
 2. **Kolay çareler neden yetmiyor** → 1 ve 4 (kapasite), 14 (bütçe duvarı)
 3. **Ne işe yaradı** → 7 (dilimleme), 3 (çeşitlilik), 9 (jiroskop)
 4. **Neden işe yaradığını biliyoruz** → 10 (atayıcı mekanizması), 11 (gürültü tabanı)
-5. **Neyi eledik** → 12 (bağlam), 6 ve 13 (eşikler)
+5. **Neyi eledik** → 12 (bağlam), 6 ve 13 (eşikler), **15** (gece ablasyonları)
+6. **Neyi yanlış yaptık ve nasıl yakaladık** → **16** (metrik seçimi)
 
 Sıranın mantığı: jüri "sorunu anladınız mı" → "kolay yolu denediniz mi" →
 "ne yaptınız" → "neden işe yaradığını biliyor musunuz" → "neyi elediniz"

@@ -838,6 +838,88 @@ def sekil_es_gecikme(cikti: Path) -> None:
     kaydet(f, cikti / "sekil14_es_gecikme.png")
 
 
+# ---------------------------------------------------------------- sekil 15
+def sekil_gece_ablasyonlari(cikti: Path) -> None:
+    """Dort mudahale denendi, ucu gurultu bandinda kaldi, biri zarar verdi."""
+    kollar = [
+        ("yolo12n", 0.0076, False),
+        ("AB-18  NWD -> atama", 0.0028, False),
+        ("AB-5  +HERIDAL", -0.0023, False),
+        ("AB-8  NWD -> kayip", -0.0036, False),
+        ("AB-21  kopyala-yapistir", -0.0037, False),
+        ("AB-20  uyarlanan agirlik", -0.0184, True),
+    ]
+    band = 0.0111
+    f, a = tuval(7.4, 4.2)
+    y = range(len(kollar))
+    for i, (ad, d, disarida) in zip(y, kollar):
+        renk = TURUNCU if disarida else MAVI
+        a.barh(i, d, height=0.58, color=renk, zorder=3,
+               edgecolor="white", linewidth=2)
+        a.text(d + (0.0008 if d >= 0 else -0.0008), i, f"{d:+.4f}",
+               va="center", ha="left" if d >= 0 else "right",
+               fontsize=9, color=MUREKKEP, fontweight="bold" if disarida else "normal")
+    a.axvspan(-band, band, color=SILIK, alpha=0.22, zorder=1)
+    a.axvline(0, color=MUREKKEP, linewidth=1.1, zorder=2)
+    a.set_yticks(list(y))
+    a.set_yticklabels([ad for ad, _, _ in kollar], fontsize=9, color=MUREKKEP)
+    a.invert_yaxis()
+    a.set_ylim(5.85, -0.65)
+    a.text(0, 5.5, f"gri serit: gurultu bandi  +-{band:.4f}  (2 sigma)",
+           ha="center", va="center", fontsize=8.5, color=MUREKKEP,
+           alpha=0.85, style="italic")
+    yaz(a, "Gece ablasyonlari: tek olculebilir fark bir KAYIP",
+        "Hepsi ayni kontrolde (ab3_yolo11n_50, 640 px, 50 tur, tohum 42). "
+        "Bandin ici = sonuc degil.",
+        "VisDrone mAP50, kontrolden fark", "")
+    a.set_xlim(-0.024, 0.014)
+    kaydet(f, cikti / "sekil15_gece_ablasyonlari.png")
+
+
+# ---------------------------------------------------------------- sekil 16
+def sekil_ab5_metrik(cikti: Path) -> None:
+    """Ayni kol, iki test kumesi: metrigi yanlis secmek kolu gomuyordu."""
+    yol = KOK / "runs" / "degerlendirme" / "ab5_heridal_test.json"
+    h = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+    if h is None:
+        return
+    kumeler = ["VisDrone val" + " " * 2 + "(sehir)", "HERIDAL test  (dag/kir)"]
+    kontrol = [0.5234, h["kontrol_ab3"]["mAP50"]]
+    ab5 = [0.5211, h["ab5_heridal"]["mAP50"]]
+    f, a = tuval(7.2, 4.2)
+    x = [0, 1]
+    g = 0.33
+    a.bar([v - g / 2 - 0.012 for v in x], kontrol, width=g, color=SILIK,
+          label="Kontrol (yalniz VisDrone)", zorder=3,
+          edgecolor="white", linewidth=2)
+    a.bar([v + g / 2 + 0.012 for v in x], ab5, width=g, color=TEAL,
+          label="AB-5 (VisDrone + HERIDAL)", zorder=3,
+          edgecolor="white", linewidth=2)
+    for v, k, m in zip(x, kontrol, ab5):
+        a.text(v - g / 2 - 0.012, k + 0.012, f"{k:.4f}", ha="center",
+               fontsize=9.5, color=MUREKKEP)
+        a.text(v + g / 2 + 0.012, m + 0.012, f"{m:.4f}", ha="center",
+               fontsize=9.5, color=MUREKKEP, fontweight="bold")
+    a.annotate("", xy=(1 + g / 2 + 0.012, ab5[1] - 0.02),
+               xytext=(1 - g / 2 - 0.012, kontrol[1] + 0.02),
+               arrowprops=dict(arrowstyle="->", color=TURUNCU, linewidth=2.2))
+    a.text(0.70, (kontrol[1] + ab5[1]) / 2 + 0.02,
+           "ayni kol," + chr(10) + "3,3 kat", ha="right", va="center",
+           fontsize=11, color=TURUNCU, fontweight="bold", linespacing=1.35)
+    a.text(0.0, max(kontrol[0], ab5[0]) + 0.075, "fark gurultude", ha="center",
+           fontsize=9.5, color=MUREKKEP, alpha=0.8)
+    a.set_xticks(x)
+    a.set_xticklabels(kumeler, fontsize=9.5, color=MUREKKEP)
+    a.set_ylim(0, 0.78)
+    a.legend(frameon=False, fontsize=9, loc="upper left",
+             labelcolor=MUREKKEP)
+    yaz(a, "Ayni kol, iki test kumesi, iki farkli sonuc",
+        "Ek veriyi katmadigi ortamda olcmek kolu gomuyordu. "
+        "Sehirdeki bedeli sifir, arazideki kazanci 3,3 kat.",
+        "", "mAP50")
+    kaydet(f, cikti / "sekil16_ab5_metrik_secimi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -858,6 +940,8 @@ def main() -> int:
     sekil_sinif_esigi(a.cikti)
     if (KOK / "runs" / "degerlendirme" / "es_gecikme.json").exists():
         sekil_es_gecikme(a.cikti)
+    sekil_gece_ablasyonlari(a.cikti)
+    sekil_ab5_metrik(a.cikti)
     return 0
 
 
