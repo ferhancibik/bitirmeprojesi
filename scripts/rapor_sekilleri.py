@@ -497,6 +497,94 @@ def sekil_imu(cikti: Path) -> None:
     kaydet(f, cikti / "sekil9_imu_destekli_vo.png")
 
 
+# ---------------------------------------------------------------- sekil 10
+def sekil_atayici(cikti: Path) -> None:
+    """Kucuk nesne neden ogrenilemiyor: atayici olcutunun IoU^6 cokusu.
+
+    Tek olcu (atama olcutu), tek panel; saga veri kumesinin olculen kutu
+    boyutu dagilimi konur, cunku egrinin hangi bolgesinde yasadigimizi
+    gosteren sey odur.
+    """
+    import sys
+    sys.path.insert(0, str(KOK / "scripts"))
+    import torch
+    from train_nwd import nwd
+    from ultralytics.utils.metrics import bbox_iou
+
+    BETA, C, ORAN = 6.0, 18.83, 0.5
+    kayma = np.linspace(0, 8, 90)
+
+    def egri(kenar):
+        ci, ka = [], []
+        for d in kayma:
+            a = torch.tensor([[0.0, 0.0, kenar, kenar]])
+            b = torch.tensor([[d, d, kenar + d, kenar + d]])
+            i = max(float(bbox_iou(a, b, xywh=False, CIoU=True).squeeze()), 0.0)
+            ci.append(i ** BETA)
+            ka.append(((1 - ORAN) * i + ORAN * float(nwd(a, b, C))) ** BETA)
+        return np.array(ci), np.array(ka)
+
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(8.6, 4.0), dpi=200,
+                               gridspec_kw={"width_ratios": [1.25, 1]})
+    for a in (s1, s2):
+        a.grid(True, color=SILIK, alpha=0.25, linewidth=0.6)
+        a.set_axisbelow(True)
+        for k in ("top", "right"):
+            a.spines[k].set_visible(False)
+        for k in ("left", "bottom"):
+            a.spines[k].set_color(SILIK)
+            a.spines[k].set_linewidth(0.8)
+        a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+
+    for kenar, renk, ad in ((11.0, TURUNCU, "Insan, 11 px (olculen ortalama)"),
+                            (22.0, MAVI, "Tasit, 22 px (olculen ortalama)")):
+        ci, ka = egri(kenar)
+        s1.semilogy(kayma, np.maximum(ci, 1e-12), color=renk, linewidth=2.0,
+                    linestyle="--")
+        s1.semilogy(kayma, np.maximum(ka, 1e-12), color=renk, linewidth=2.2,
+                    label=ad)
+    s1.plot([], [], color=MUREKKEP, linestyle="--", linewidth=1.6, label="saf CIoU")
+    s1.plot([], [], color=MUREKKEP, linewidth=1.8, label="CIoU + NWD karisimi")
+    s1.set_xlabel("Aday kutunun merkez kaymasi [piksel]", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylabel("Atama olcutu  (benzerlik$^{6}$)", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylim(1e-10, 2)
+    s1.legend(frameon=False, fontsize=8, labelcolor=MUREKKEP, loc="lower left")
+    s1.set_title("IoU altinci kuvvette: kucuk nesne yarisi kaybediyor",
+                 color=MUREKKEP, fontsize=10.5, fontweight="bold", loc="left", pad=8)
+
+    be = json.loads((KOK / "runs" / "degerlendirme" / "boyut_esik.json")
+                    .read_text(encoding="utf-8"))
+    _ = be
+    kutu = np.load(KOK / "runs" / "degerlendirme" / "kutu_boyutlari.npy",
+                   allow_pickle=True).item()
+    # Ust uste binen dolgu iki seriyi de okunmaz yapiyordu; cizgi olarak cizilir.
+    kenarlar = np.linspace(0, 60, 46)
+    for ad, renk in (("Tasit", MAVI), ("Insan", TURUNCU)):
+        s2.hist(kutu[ad], bins=kenarlar, histtype="step", color=renk,
+                linewidth=2.0,
+                label=f"{ad} (n={len(kutu[ad]):,})".replace(",", "."))
+    ort = float(np.mean(kutu["Insan"]))
+    s2.axvline(ort, color=MUREKKEP, linestyle="--", linewidth=1.3)
+    s2.text(ort + 1.4, s2.get_ylim()[1] * 0.60, "Insan ortalamasi",
+            fontsize=8.5, color=MUREKKEP, fontweight="bold", va="top")
+    s2.text(ort + 1.4, s2.get_ylim()[1] * 0.54, f"{ort:.1f} px",
+            fontsize=8.5, color=MUREKKEP, fontweight="bold", va="top")
+    s2.set_xlabel(r"Kutu boyu $\sqrt{wh}$ [piksel, 640'ta]", color=MUREKKEP, fontsize=9.5)
+    s2.set_ylabel("Kutu sayisi", color=MUREKKEP, fontsize=9.5)
+    s2.legend(frameon=False, fontsize=8.5, labelcolor=MUREKKEP)
+    s2.set_title("Egrinin neresinde yasiyoruz", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
+
+    f.suptitle("AB-18'in gerekcesi: sorun kayip fonksiyonunda degil, atamada",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.14)
+    f.text(0.02, 1.025, "11 px'lik bir insanda 5 px kayma: CIoU olcutu 2,1e-07'ye "
+           "duser, karisim 3,1e-03'te kalir. Yaklasik 15.000 kat.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil10_atayici_mekanizmasi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -511,6 +599,7 @@ def main() -> int:
     sekil_sahi(a.cikti)
     sekil_vo(a.cikti)
     sekil_imu(a.cikti)
+    sekil_atayici(a.cikti)
     return 0
 
 

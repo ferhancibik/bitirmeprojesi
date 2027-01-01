@@ -169,3 +169,73 @@ derlemesi (2025)](https://link.springer.com/article/10.1007/s10462-025-11150-9),
    kod demek, sunuma bir hafta kala risk taşıyor. SAHI gerekmiyor.
 3. **TinyPerson erişimi.** Kıyas kümesi olarak değerli, erişimi araştırılmalı.
 4. Süper çözünürlük ve ağır mimari değişiklikleri: bu bütçede dışarıda.
+
+---
+
+## Tarama 3 — Etiket atama (1 Ocak 2027 gecesi)
+
+**Neden bu tarama.** Ölçtüğümüz en zayıf sayı İnsan küçük kovada recall **0,284**
+(orta kovada 0,697). Ve İnsan kutularının **%90'ı (18.809/20.999) küçük kovada.**
+Yani sistemin asıl zaafı tek bir yerde toplanmış. Önceki taramalar çözünürlük ve
+dilimlemeye bakmıştı; bu tarama "kutu zaten bulunamıyorsa kayıp fonksiyonu neyi
+düzeltiyor" sorusunu sordu.
+
+**Sorgular.** (ikisi de genişletilmiş arama)
+1. `tiny person detection aerial images state of the art 2026 label assignment small object`
+2. `YOLO task aligned assigner TaskAlignedAssigner NWD Wasserstein small object replace IoU metric`
+
+**Bulunanlar.**
+
+| Çalışma | Yer | Ne diyor | Bize ne |
+|---|---|---|---|
+| NWD-RKA (Xia ve ark.) | ISPRS 2022 | IoU tabanlı atama küçük nesnede çöküyor; NWD + sıralama tabanlı atama | Ana dayanak |
+| CASA-Net | MDPI Remote Sensing 2026 | Küçük hedefe asgari sayıda pozitif çapa garantisi | En yeni; fikri aldık |
+| DroneScan-YOLO | 2025 | SAL-NWD: ağırlık nesne alanıyla **ters** orantılı | AB-20'nin tohumu |
+| CoSWA-YOLOv12 | 2025 | CIoU/NWD karışımı, GT boyutuna göre ağırlık | AB-20'nin tohumu |
+| GS-YOLO | 2025 | Ağırlığı veri kümesindeki küçük hedef oranından türetiyor | Bizde o oran ölçüldü: %90 |
+| MA-YOLO | 2025 | YOLO11n atayıcısını miras alıyor; topk=10, α=0,5, β=6,0 | Ayar aralığı |
+| VisDrone/YOLOv8 çalışması | 2024 | topk 10 → 5 küçük nesnede kazandırmış | AB-19 |
+
+**Sentez — ve bunun AB-8'i nasıl değiştirdiği.** Literatürün ortak noktası şu:
+darboğaz kayıp fonksiyonunda değil, **atamada.** Kayıp fonksiyonu ancak kutu
+*pozitif örnek seçildikten sonra* devreye girer. Küçük nesne hiç pozitif örnek
+alamıyorsa hiçbir kayıp onu kurtaramaz. Bu, kuyruktaki AB-8'i (NWD'yi yalnız
+`BboxLoss`'a koyan kol) yanlış yapmaz ama **sorunun yalnız alt yarısına**
+dokunduğunu gösterir.
+
+**Mekanizma kodda doğrulandı** (ultralytics 8.4.239, `utils/tal.py`):
+
+    align_metric = skor^alpha * IoU^beta,    alpha = 0,5,  beta = 6,0
+
+IoU **altıncı kuvvette**. Ölçülen İnsan kutusu 640 pikselde ortalama 11,3 piksel
+(Taşıt 22,2; tüm kutular 18,8 — `runs/degerlendirme/kutu_boyutlari.npy`).
+Böyle bir kutuda 5 piksel kayma:
+
+| | benzerlik | atama ölçütü (^6) |
+|---|---|---|
+| saf CIoU | 0,077 | 2,1 × 10⁻⁷ |
+| CIoU+NWD karışımı (0,5) | 0,382 | 3,1 × 10⁻³ |
+
+Yaklaşık **15.000 kat**. Aday pratikte sıfırdan yarışabilir hâle geliyor.
+Bkz. `docs/sekiller/sekil10_atayici_mekanizmasi.png`.
+
+**Kurulan deneyler.**
+
+- **AB-18** — NWD'yi `TaskAlignedAssigner.iou_calculation`'a koymak.
+  Tek ve temiz müdahale noktası; `pair_overlaps` oradan geçiyor.
+  C sabiti **ölçüldü, tahmin edilmedi**: atayıcıya kutular piksel biriminde
+  gelir (`pred_bboxes * stride_tensor`), `BboxLoss`'taki stride biriminden
+  farklıdır — o yüzden C = 18,83 (veri kümesi ortalaması), kayıptaki C = 2,0 değil.
+  `scripts/train_nwd_atayici.py`
+- **AB-19** — atayıcı `topk` 10 → 5.
+- **AB-20** — boyuta göre uyarlanan NWD/CIoU ağırlığı; ölçülen %90 küçük
+  oranımızdan türetilir. Özgün kısım burada: literatürdeki ağırlıklar ya sabit
+  ya GT alanından; biz kendi veri kümemizin ölçülen dağılımından türeteceğiz.
+
+AB-18 ile AB-8 birlikte koşunca **"NWD nereye konmalı: atamaya mı, kayba mı?"**
+sorusunun ölçülmüş yanıtı elimizde olacak. Tek başına hiçbiri bunu söylemiyor.
+
+**Sessiz başarısızlığa karşı.** `train_nwd_atayici.py` yamanın tuttuğunu
+eğitimden **önce** sınıf adından doğrular, tutmazsa 2 koduyla durur; ayrıca
+`iou_calculation` hiç çağrılmadıysa sonunda uyarır. Bu gece bir kez sahte
+"sonuç" üretme riski yaşandı (Ultralytics'in iç içe çıktı yolu), bir daha olmasın.
