@@ -45,11 +45,17 @@ Sayılar: `runs/degerlendirme/es_gecikme.json`, şekil 14.
 | model | çözünürlük | süre (ms) | mAP50 |
 |---|---|---|---|
 | yolo11n+P2 | 1600 | 42,9 | 0,5778 |
-| yolo11s | 1600 | 42,8 | 0,6248 |
-| yolo11m | 640 | 49,1 | 0,5530 |
-| yolo11m | 960 | 91,6 | 0,6252 |
-| yolo11s | 960 | *52,5* ⚠ | 0,5897 |
-| yolo11s | 1280 | *93,4* ⚠ | 0,6201 |
+| yolo11s ⚠ | 640 | *19,9* | 0,5110 |
+| yolo11s ⚠ | 960 | *52,5* | 0,5897 |
+| yolo11s ⚠ | 1280 | *93,4* | 0,6201 |
+| yolo11s ⚠ | 1600 | *42,8* | 0,6248 |
+| yolo11m ⚠ | 640 | *49,1* | 0,5530 |
+| yolo11m ⚠ | 960 | *91,6* | 0,6252 |
+| yolo11m ⚠ | 1280 | *57,0* | 0,6489 |
+| yolo11m ⚠ | 1600 | *155,9* | **0,6530** |
+
+⚠ = **süresi güvenilmez**, aşağıdaki H2'ye bak. Bu satırlardaki **mAP50
+değerleri etkilenmedi**; yalnız süreler şişti.
 
 ---
 
@@ -86,10 +92,26 @@ ama bedelini ödetiyor (23,2 → 42,9 ms). **640'taki ablasyon sonucuna bakıp
 P2'yi sisteme almak yanlış olurdu.** `docs/secim_olcutu_onkayit.md`.
 
 ### Bonus: doğruluk istiyorsak bedeli ne?
-Bütçeyi aşmayı göze alırsak en iyi seçenek **yolo11s @1600**: 0,6248
-(+0,038) ama 42,8 ms — yani **bütçenin %30 üstü.** 0,038'lik kazanç için
-gecikmeyi neredeyse iki katına çıkarmak gerekiyor. Bu takas, gerçek zamanlı
-kısıt gevşerse (örneğin kayıttan analiz) yeniden değerlendirilebilir.
+
+Bütçeyi aşmayı göze alırsak doğruluk merdiveni şöyle:
+
+| | mAP50 | n@1600'e göre | süre |
+|---|---|---|---|
+| yolo11n @1600 (sistem) | 0,5868 | — | **23,2 ms** |
+| yolo11s @1600 | 0,6248 | +0,038 | ~43 ms ⚠ |
+| yolo11m @1280 | 0,6489 | +0,062 | ~57 ms ⚠ |
+| **yolo11m @1600** | **0,6530** | **+0,066** | ~156 ms ⚠ |
+
+En yüksek doğruluk yolo11m@1600'de (0,6530) ama **bütçenin 4,7 katı.**
+İlk basamak bile (+0,038 için yolo11s@1600) gecikmeyi neredeyse iki katına
+çıkarıyor ve bütçeyi aşıyor.
+
+Okuma: **33 ms kısıtı, elde edilebilir doğruluğun yaklaşık 0,066'sını
+masada bırakıyor.** Bu bir kayıp değil, bir *seçim* — ve sayısını bilmek
+onu savunulabilir kılıyor. Gerçek zamanlı kısıt gevşerse (kayıttan analiz,
+yer istasyonunda ikinci geçiş) bu merdiven yeniden değerlendirilebilir.
+
+⚠ süreler güvenilmez (H2); doğruluk değerleri güvenilir.
 
 ---
 
@@ -101,22 +123,38 @@ tensör kullanıyordu, yani hiç tespit çıkmadığı için NMS bedava görün�
 (c) `max_det=300` ile koşuyordu, oysa görüntülerde 461 nesneye kadar var.
 Üçü de düzeltildi ve ölçüm baştan alındı.
 
-### H2. İki kolu kendi işimle kirlettim (düzeltilmedi, işaretlendi)
-`yolo11s @960` ve `@1280` ölçümleri ⚠ ile işaretli. Sebep: o sırada ayrı
-bir **işlemci** işi koşturuyordum (`max_det` kontrolü, 1037 görüntü, tüm
-çekirdekler). Ultralytics süre dökümünü Python tarafında ölçtüğü için
-işlemci doluluğu değeri şişirir.
+### H2. İki satırı kendi işimle kirlettim (düzeltilmedi, işaretlendi)
+`yolo11s` ve `yolo11m` satırlarının **tamamı** ⚠ ile işaretli. Sebep: o
+sırada ayrı bir **işlemci** işi koşturuyordum (`max_det` kontrolü, 1037
+görüntü, tüm çekirdekler). Ultralytics süre dökümünü Python tarafında
+ölçtüğü için işlemci doluluğu değeri şişirir.
 
-**Kanıt tutarsızlığın kendisinde:** yolo11s satırında 1600 (42,8 ms),
-1280'den (93,4 ms) *hızlı* görünüyor. Bu fiziksel olarak imkânsız —
-demek ki 960 ve 1280 şişmiş.
+**Kanıt tutarsızlığın kendisinde.** İki satırda da çözünürlük arttıkça süre
+*azalıyor* — fiziksel olarak imkânsız:
 
-**Neden yeniden ölçülmedi:** iki kol da zaten **bütçeyi aşıyor**, ve yukarıdaki
-üç bulgunun hiçbiri onlara dayanmıyor (karar, baştan sona tek seferde ve
-sessiz makinede ölçülen `yolo11n` satırına dayanıyor; o satır 7,7 → 8,0 →
-10,2 → 16,3 ms ile kendi içinde tutarlı). Zinciri üçüncü kez bozmak yerine
-sayı işaretlendi. **GPU boşaldığında yolo11s satırı tek başına yeniden
+| | 640 | 960 | 1280 | 1600 |
+|---|---|---|---|---|
+| yolo11n (temiz) | 10,3 | 11,4 | 15,4 | 23,2 | ✅ tekdüze |
+| yolo11n+P2 (temiz) | 13,0 | 15,2 | 24,2 | 42,9 | ✅ tekdüze |
+| yolo11s ⚠ | 19,9 | 52,5 | 93,4 | **42,8** | ❌ 1600 < 1280 |
+| yolo11m ⚠ | 49,1 | 91,6 | **57,0** | 155,9 | ❌ 1280 < 960 |
+
+Temiz olan iki satır **05:37–05:52 arasında**, ben makineye işlemci işi
+vermeden önce ölçüldü. Bozuk olanlar o işten sonra.
+
+Şekil 14'te bu iki satır **kesik çizgi + içi boş işaretçiyle** çiziliyor ve
+gösterge "süre güvenilmez" diyor — silmek yerine işaretlemek daha dürüst.
+
+**Neden yeniden ölçülmedi:** bu iki modelin **hiçbir ayarı bütçeye sığmıyor**
+(en hızlısı yolo11s@640, 19,9 ms — ama doğruluğu 0,5110, yani n@1600'ün çok
+altında). Yukarıdaki üç bulgunun hiçbiri onlara dayanmıyor. Zinciri üçüncü
+kez bozmak yerine sayı işaretlendi. **GPU boşaldığında iki satır da yeniden
 ölçülecek** — kalan iş listesinde.
+
+**Doğruluk sayıları kullanılabilir.** Şişen şey süre; mAP50 ayrı bir
+doğrulama koşusundan geliyor ve işlemci doluluğundan etkilenmez. Yani
+"yolo11m@1600 0,6530 ile en yüksek doğruluğu veriyor ama 33 ms bütçesine
+yaklaşamıyor" cümlesi güvenli.
 
 **Ders:** süre ölçümü koşarken makineye başka iş verme; GPU'yu boş bıraktım
 ama işlemciyi unuttum. Zincirin kendi yorumunda "boş GPU ister" yazıyordu;

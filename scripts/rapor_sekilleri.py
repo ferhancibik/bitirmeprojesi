@@ -767,27 +767,42 @@ def sekil_es_gecikme(cikti: Path) -> None:
     s.axvspan(0, butce, color=TEAL, alpha=0.07, zorder=0)
     s.axvline(butce, color=MUREKKEP, linestyle="--", linewidth=1.4, zorder=2)
 
+    # yolo11s ve yolo11m satirlari, makinede ayri bir islemci isi kosarken
+    # olculdu ve SURELERI siskin: her iki satirda da daha yuksek cozunurluk
+    # daha HIZLI gorunuyor, ki imkansiz. Silmek yerine kesik cizgi + ici bos
+    # isaretciyle "guvenilmez" diye ciziliyorlar. Karar zaten butceye sigan
+    # kollara dayaniyor ve bu iki model butce disinda.
+    SUPHELI = {"yolo11s", "yolo11m"}
+    sigan = [k for k in kollar if k["butceye_siger"]]
+    en = max(sigan, key=lambda k: k["map50"]) if sigan else None
     for ad, renk in renkler.items():
         nok = sorted((k for k in kollar if k["model"] == ad),
                      key=lambda k: k["imgsz"])
         if not nok:
             continue
-        s.plot([k["ms"] for k in nok], [k["map50"] for k in nok], "-o",
-               color=renk, linewidth=2.0, markersize=6, label=ad, zorder=3)
+        kuskulu = ad in SUPHELI
+        s.plot([k["ms"] for k in nok], [k["map50"] for k in nok],
+               linestyle="--" if kuskulu else "-", marker="o",
+               color=renk, linewidth=1.4 if kuskulu else 2.0, markersize=6,
+               markerfacecolor="white" if kuskulu else renk,
+               markeredgecolor=renk, markeredgewidth=1.6,
+               alpha=0.75 if kuskulu else 1.0,
+               label=ad + (" (sure guvenilmez)" if kuskulu else ""), zorder=3)
         for k in nok:
+            # Vurgu dairesi ~15 px yaricapinda; en iyi kolun etiketi
+            # varsayilan kaymayla dairenin altinda kalip kirpiliyordu.
+            kay = (16, -14) if k is en else (6, -10)
             s.annotate(str(k["imgsz"]), (k["ms"], k["map50"]),
-                       textcoords="offset points", xytext=(6, -10),
+                       textcoords="offset points", xytext=kay,
                        fontsize=7.5, color=MUREKKEP, alpha=0.85)
 
-    sigan = [k for k in kollar if k["butceye_siger"]]
-    if sigan:
-        en = max(sigan, key=lambda k: k["map50"])
+    if en is not None:
         s.plot([en["ms"]], [en["map50"]], "o", markersize=15,
                markerfacecolor="none", markeredgecolor=MUREKKEP,
                markeredgewidth=1.8, zorder=6)
         s.annotate(f"butcede en iyi:\n{en['model']} @{en['imgsz']}",
                    (en["ms"], en["map50"]), textcoords="offset points",
-                   xytext=(-12, 22), fontsize=8.5, color=MUREKKEP,
+                   xytext=(-18, 28), fontsize=8.5, color=MUREKKEP,
                    fontweight="bold", ha="right")
 
     s.text(butce - 1.2, s.get_ylim()[0] + 0.012, f"{butce:g} ms butcesi",
@@ -814,6 +829,12 @@ def sekil_es_gecikme(cikti: Path) -> None:
            "egitim gerekmez. Noktalardaki sayilar cozunurluk.",
            fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
     f.tight_layout()
+    f.text(0.02, -0.055,
+           "Kesik cizgili iki satirin SURELERI guvenilmez: olcum sirasinda makinede ayri bir islemci isi kosuyordu,",
+           fontsize=8, color=SILIK, ha="left", va="top")
+    f.text(0.02, -0.095,
+           "bu yuzden her ikisinde de daha yuksek cozunurluk daha hizli gorunuyor. Dogruluk degerleri etkilenmedi.",
+           fontsize=8, color=SILIK, ha="left", va="top")
     kaydet(f, cikti / "sekil14_es_gecikme.png")
 
 
