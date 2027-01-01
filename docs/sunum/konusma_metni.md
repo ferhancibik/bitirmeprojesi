@@ -207,7 +207,7 @@ Dinlediğiniz için teşekkür ederim. Sorularınızı alabilirim.
 
 Şu ana kadar sistemin **iskeleti kodlandı ve çalışıyor:** dört görev modülü de yazıldı, yetmiş birim testi geçiyor, uçtan uca bir oturum baştan sona hatasız akıyor.
 
-Nesne tespiti için VisDrone veri kümesiyle gerçek bir model eğittim — altı bin beş yüz görüntü, elli epoch. mAP elli skoru **0.589**, taşıt sınıfında 0.766.
+Nesne tespiti için VisDrone veri kümesiyle gerçek bir model eğittim — altı bin beş yüz görüntü, elli epoch. mAP elli skoru, modelin **hiç görmediği resmî test kümesinde**, **sıfır virgül altı bir sekiz**; taşıt sınıfında sıfır virgül seksen dört.
 
 Odometriyi KITTI'den gerçek veriyle test ettim: sağlıklı durumda ortalama hata **0.70 metre**, GPS kesintisi simüle edilince **16.66 metreye** çıkıyor. Yani önerimin çözmeye çalıştığı problemin gerçek olduğunu sayısal olarak gösterdim.
 

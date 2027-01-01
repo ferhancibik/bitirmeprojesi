@@ -204,13 +204,38 @@ Bu ciddi bir eksik, çünkü:
 3. VisDrone'un resmî **test-dev** bölünmesi var ama kullanılmıyor
 
 ### Hoca sorarsa — hazır cevap
+
+> **BU CEVAP ARTIK GECERSIZ (1 Ocak 2027).** Asagidaki eski metin "ayri bir test
+> seti yok" diyordu. **Var.** Bu cevabi oldugu gibi verirsen coktan kapattigin
+> bir eksigi itiraf etmis olursun.
+
+**Guncel durum:** VisDrone'un **resmi test-dev** bolmesi kuruldu ve kullaniliyor:
+**1037 goruntu, 49.503 kutu** (`data/processed/yolo/visdrone_test/`). Raporlanan
+**mAP50 = 0,6181** bu kume uzerinde — yani model seciminin yapildigi kume degil.
+Iyimser yanlilik **ortadan kalkti.**
+
+**Yeni hazir cevap:**
+> *"Ayrimi ucte aldik. Model secimi dogrulama kumesinde yapildi; raporladigim
+> mAP50 = 0,6181 ise modelin hic gormedigi **resmi test-dev** bolmesinde
+> olculdu — 1037 goruntu, 49.503 kutu. Dogrulamada 0,7295 cikiyor; aradaki
+> fark zaten secim yanliliginin buyuklugunu gosteriyor, onu saklamiyoruz.
+> Konformal kalibrasyon katmaninin istedigi ucuncu parca da bu bolunmeyle
+> hazir."*
+
+Bu yanit **daha guclu**, cunku yanliligin varligini kabul edip **sayisini da**
+veriyor (0,7295 → 0,6181).
+
+<details><summary>Eski (gecersiz) cevap — kayit icin</summary>
+
 > *"Haklısınız. Şu an train/val var, ayrı bir test seti yok — yani raporladığım
 > mAP50=0.589 model seçiminin yapıldığı küme üzerinde, dolayısıyla **iyimser yanlı.**
 > Konformal kalibrasyon katmanı zaten üçlü bölünme gerektiriyor: eğitim, kalibrasyon,
 > test. Bu bölünmeyi kurmak **bir sonraki adım**, ve VisDrone'un resmî test-dev
 > kümesi bunun için hazır duruyor."*
 
-👉 Bunu **kendin söylersen** metodolojik olgunluk olur; hoca bulursa eksik olur.
+</details>
+
+👉 Kural aynı kalıyor: yanlılığı **kendin söylersen** metodolojik olgunluk olur.
 
 ---
 

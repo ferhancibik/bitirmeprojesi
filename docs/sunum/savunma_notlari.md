@@ -44,7 +44,7 @@ tereddüt etmeden cevap verebilmelisin. Tereddüt, yapılmamış işten daha kö
 |---|---|---|---|
 | 1 | Dört görev modülü + referans eşleştirme | ✅ **Kodlandı, çalışıyor** | `src/uav_perception/` 10 alt modül; 70 birim testi geçiyor |
 | 2 | Uçtan uca akış (Şekil 1) | ✅ **Çalışıyor** | `run_local_session.py`, 30 karelik oturum 0 hata |
-| 3 | Nesne tespiti | ✅ **Gerçek model eğitildi** | VisDrone 6471 train + 548 val, 50 epoch, mAP50 **0.589** |
+| 3 | Nesne tespiti | ✅ **Gerçek model eğitildi** | VisDrone 6471 train + 548 val + **1037 test-dev**; resmî test kümesinde mAP50 **0,6181** |
 | 4 | İniş alanı (UAP/UAİ) | ⚠️ **Kısmi** | Resmî veri YOK; sentetik veri üretildi, ince ayar sonrası UAP **0.896** / UAİ **0.862** |
 | 5 | Hareket analizi / kamera telafisi | ⚠️ **Kod var, deney yok** | `motion_compensation.py` yazıldı; **H1 deneyi koşulmadı** |
 | 6 | Odometri | ⚠️ **Taban yöntem ölçüldü** | KITTI 151 kare: sağlıklı **0.70 m**, kesintide **16.66 m**. ORB-SLAM3 **başlanmadı** |
@@ -72,21 +72,39 @@ sapması ölçümü ve hepsini birleştiren kayıt katmanı.
 
 | Sayı | Ne demek | Nereden geldi |
 |---|---|---|
-| **0.589** | mAP50, genel | VisDrone val (548 görüntü), YOLO11n, 50 epoch, Colab T4 |
-| **0.326** | mAP50-95, genel | Aynı koşu |
-| **0.766** | Taşıt mAP50 | Güçlü sınıf |
-| **0.412** | İnsan mAP50 | Zayıf — VisDrone'da küçük/yoğun insan bilinen zor alt problem |
+| **0,6181** | mAP50, genel | **resmî test-dev** (1037 görüntü, 49.503 kutu), v3, 1600 piksel |
+| *(0,7295)* | aynı model, doğrulamada | Aradaki fark **seçim yanlılığının büyüklüğü** — saklamıyoruz |
+| **0,3463** | mAP50-95, genel | Aynı koşu |
+| **0,8380** | Taşıt mAP50 | Güçlü sınıf |
+| **0,3982** | İnsan mAP50 | Zayıf — VisDrone'da küçük/yoğun insan bilinen zor alt problem. *Doğrulamada 0,633* |
 | **0.70 m** | VO ortalama konum hatası, sağlıklı | KITTI odometry, 151 kare, resmî ground-truth |
 | **16.66 m** | VO hatası, GPS kesintisi simüle edilince | Aynı dizi — monoküler ölçek belirsizliğinin kanıtı |
 | **6471 / 548** | train / val görüntü sayısı | VisDrone2019-DET resmî ayrım |
-| **70** | geçen birim testi | `python -m pytest` |
+| **285** | geçen birim testi | `py -m pytest` (1 Ocak 2027; eskiden 70'ti) |
 | **13** | kanıt göstergesi | 3 görüntü + 6 geometri + 4 kararlılık |
 | **61** | kaynak sayısı | Rapor EK-1 |
 | **0.896 / 0.862** | UAP / UAİ mAP50, ince ayar sonrası | Sentetik veriyle; **öncesi 0.000'dı** |
 
-> **Dikkat:** 0.589 ile 0.676'yı karıştırma. 0.589 ana modelin genel skoru.
-> 0.676, UAP/UAİ sentetik veriyle ince ayar yapılmış modelin dört sınıflık skoru —
-> farklı bir değerlendirme. Sunumda **0.589** de, detay sorulursa diğerini açıkla.
+> **GUNCELLENDI (1 Ocak 2027) — artik 0.589 DEME.** O sayi eski `yolov10n`
+> modelinindi ve asildi. Guncel sistem modeli (`yolo11n_visdrone_v3.pt`,
+> 1600 piksel) **resmi test-dev kumesinde**:
+>
+> | olcut | deger |
+> |---|---|
+> | mAP50 (genel) | **0,6181** |
+> | mAP50-95 | 0,3463 |
+> | Tasit mAP50 | 0,8380 |
+> | Insan mAP50 | 0,3982 |
+>
+> Bu sayilar 1 Ocak 2027'de bagimsiz olarak **yeniden uretilip dogrulandi**
+> (`runs/degerlendirme/max_det_etkisi.json`).
+>
+> **Slayt 0.589 yaziyorsa** (slaytlar degistirilemiyor): "slayttaki deger ara
+> bir olcumdu; modeli sonra yeniden egittik ve **resmi test kumesinde 0,6181**
+> olctuk" de. Bu bir zayiflik degil, ilerleme.
+>
+> 0.676 ile de karistirma: o, UAP/UAI sentetik veriyle ince ayar yapilmis
+> AYRI bir modelin dort siniflik skoru, farkli bir degerlendirme.
 
 ---
 
@@ -235,7 +253,7 @@ Bu eşlemeyi ezberle. Sorulmasa bile Slayt 14'te söylersen çok güçlü durur.
 
 | Zayıf nokta | Dürüst cevap |
 |---|---|
-| **İnsan mAP50 sadece 0.412** | VisDrone'da insan çok küçük ve yoğun; literatürde de en zor sınıf. Çözüm yönüm: daha büyük girdi çözünürlüğü ve kaydırmalı pencere. Ölçek taramasında girdi 512'den 800'e çıkınca tespit edilen insan sayısı üç katına çıktı — yani problem modelin değil, ölçeğin. |
+| **İnsan mAP50 sadece 0,3982** | VisDrone'da insan çok küçük ve yoğun; literatürde de en zor sınıf. Çözüm yönüm: daha büyük girdi çözünürlüğü ve kaydırmalı pencere. Ölçek taramasında girdi 512'den 800'e çıkınca tespit edilen insan sayısı üç katına çıktı — yani problem modelin değil, ölçeğin. |
 | **UAP/UAİ verisi sentetik** | Resmî TEKNOFEST veri seti takım kaydıyla paylaşılıyor, henüz elimde yok. Sentetik veriyi resmî şartnamedeki görsel özelliklerden (açık mavi/kırmızı daire, beyaz yazı, 4,5 m çap) üretip **gerçek VisDrone arka planlarına** yerleştirdim. Sentetik olduğunu raporda açıkça belirttim; resmî veri gelince değiştirilecek. |
 | **Odometri testi KITTI'de, yani kara aracında** | Evet, bu bir sınırlama. KITTI'yi ilk kanıt olarak kullandım çünkü resmî ground-truth'u var. UAV'ye özgü doğrulama için Mid-Air veri kümesi planlı (kaynak [54]). |
 | **ORB-SLAM3 başlanmadı** | Taban yöntemin yetersizliğini **önce ölçtüm** (16.66 m). Yani ORB-SLAM3'e geçiş gerekçesi artık varsayım değil, ölçüm. Bağımsız bir iş paketi olarak planlı. |
@@ -329,7 +347,10 @@ Bu cevap neredeyse her soruda işe yarar ve zayıflık değil, yöntem bilgisi g
 
 - [ ] Bölüm 0'daki 60 saniyeyi sesli tekrarla
 - [ ] Bölüm 2'deki tabloyu oku — özellikle ❌ olan üç satırı
-- [ ] Şu beş sayıyı ezberden söyle: **0.589 · 0.766 · 0.412 · 0.70 m · 16.66 m**
+- [ ] Şu beş sayıyı ezberden söyle: **0,6181 · 0,8380 · 0,3982 · 0,70 m · 16,66 m**
+      *(1 Ocak 2027'de güncellendi. Eski üçlü 0.589/0.766/0.412 ESKİ modelindi ve
+      doğrulama kümesindeydi; yenisi resmî test kümesinde. Slayt eskisini
+      yazıyorsa bölüm 3'teki hazır yanıtı kullan.)*
 - [ ] "Konformal risk denetimi nedir?" sorusunu tek cümleyle cevapla
 - [ ] Hermann 4/6 ve Lee 5C eşlemesini bir kez oku
 - [ ] Ders notlarından prensip sayısını teyit et
