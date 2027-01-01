@@ -57,6 +57,30 @@ class NullDetector:
         return []
 
 
+def _sinif_esikleri(det_cfg: dict) -> dict | None:
+    """Yapilandirmadaki sinif adlarini ObjectClass'a cevirir.
+
+    Bilinmeyen bir sinif adi SESSIZCE atlanmaz: yazim hatasi yuzunden
+    koruma devre disi kalir ve biz onun acik oldugunu sanirdik.
+    """
+    from uav_perception.schema import ObjectClass
+
+    ham = det_cfg.get("class_conf_thresholds")
+    if not ham:
+        return None
+    esik = {}
+    for ad, deger in ham.items():
+        try:
+            esik[ObjectClass[str(ad).upper()]] = float(deger)
+        except KeyError:
+            gecerli = ", ".join(e.name for e in ObjectClass)
+            raise ValueError(
+                f"class_conf_thresholds icinde bilinmeyen sinif: {ad!r}. "
+                f"Gecerli adlar: {gecerli}"
+            ) from None
+    return esik
+
+
 def build_detector(kind: str, cfg: dict):
     if kind == "none":
         return NullDetector()
@@ -72,6 +96,7 @@ def build_detector(kind: str, cfg: dict):
             max_det=det_cfg["max_det"],
             tile_grid=tuple(det_cfg["tile_grid"]) if det_cfg["tile_inference"] else None,
             iou_merge_threshold=det_cfg["iou_merge_threshold"],
+            class_conf_thresholds=_sinif_esikleri(det_cfg),
         )
     )
 

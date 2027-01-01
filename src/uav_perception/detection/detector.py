@@ -51,13 +51,36 @@ class DetectorConfig:
     tile_grid: tuple[int, int] | None = None
     iou_merge_threshold: float = 0.50
     class_name_map: dict[str, ObjectClass] | None = None
+    # Sinif basina EK guven esigi. conf_threshold kuresel tabandir; burada
+    # verilen deger ondan YUKSEK olmalidir, cunku model zaten tabanin
+    # altindakileri dondurmez. UAP/UAI icin gerekli oldu: o iki sinif
+    # yalnizca sentetik veriyle egitildi ve gercek goruntude hayalet iniz
+    # pisti uretiyor. Esik DOGRULAMA bolmesinden secildi (FR_009), bkz.
+    # docs/sinif_basina_esik.md.
+    class_conf_thresholds: dict[ObjectClass, float] | None = None
 
 
 class ObjectDetector:
     """Ultralytics YOLO (YOLOv10/v8 ailesi) etrafinda ince bir sarmalayici."""
 
+    # Sinif duzeyinde varsayilan: __init__'i atlayarak kurulan test ikizleri
+    # de gecerli bir degere sahip olsun. getattr ile gizlemek yerine boyle,
+    # cunku getattr gercek bir kurulum hatasini da sessizce yutardi.
+    _sinif_esigi: dict = {}
+
     def __init__(self, config: DetectorConfig):
         self.cfg = config
+        # Sinif esigi kuresel tabanin ALTINDA olamaz: model o adaylari zaten
+        # dondurmez, sessizce etkisiz kalirdi. Sessiz etkisizlik yerine hata.
+        self._sinif_esigi = dict(config.class_conf_thresholds or {})
+        for sinif, deger in self._sinif_esigi.items():
+            if deger < config.conf_threshold:
+                raise ValueError(
+                    f"{sinif} icin sinif esigi {deger}, kuresel taban "
+                    f"{config.conf_threshold}'dan kucuk. Model taban altindaki "
+                    "adaylari zaten dondurmedigi icin bu ayar etkisiz kalirdi; "
+                    "kuresel tabani dusurun ya da sinif esigini yukseltin."
+                )
         model_file = Path(config.model_path)
         if not model_file.exists():
             raise FileNotFoundError(
@@ -103,6 +126,9 @@ class ObjectDetector:
                 mapped = self._resolve_class(cls_name)
                 if mapped is None:
                     continue  # bu projenin 4 sinifi disindaki ciktilar atlanir
+                if self._sinif_esigi and mapped in self._sinif_esigi:
+                    if float(box.conf[0]) < self._sinif_esigi[mapped]:
+                        continue
                 x1, y1, x2, y2 = (float(v) for v in box.xyxy[0].tolist())
                 x1, y1, x2, y2 = x1 + left, y1 + top, x2 + left, y2 + top
                 if cut_by_tile(np.array([[x1, y1, x2, y2]]), window, width, height)[0]:

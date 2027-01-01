@@ -23,7 +23,20 @@ classes:
 
 detection:
   model_path: "models/yolo11n_visdrone_v3.pt"   # NFR_001: cevrimdisi; depoda yok, bkz. models/README.md
-  conf_threshold: 0.25
+  conf_threshold: 0.25               # kuresel taban (Tasit/Insan bunu kullanir)
+  # Sinif basina EK esik. UAP/UAI yalnizca SENTETIK veriyle egitildi ve
+  # gercek goruntude hayalet inis pisti uretiyorlar: test kumesinde, hic
+  # gercek UAP/UAI kutusu olmamasina ragmen 1037 karenin 25'inde 26 tespit.
+  # Esik DOGRULAMA bolmesinden secildi (548 gercek kare + synth3_val),
+  # FR_009 geregi test'e bakilmadan. Secim noktasi: 0,45'e kadar her birim
+  # recall kaybi ~350 yanlis pozitif eliyor, sonrasinda 109'a dusuyor.
+  # Bedeli sentetik dogrulamada recall UAP 0,906->0,824, UAI 0,954->0,908.
+  # Test'te BIR KEZ olculen etki: 26 -> 14 yanlis pozitif (%2,4 -> %1,3 kare).
+  # UYARI: en yuksek guvenli hata (0,904) bu esikle ELENMIYOR.
+  # Ayrinti: docs/sinif_basina_esik.md
+  class_conf_thresholds:
+    UAP: 0.45
+    UAI: 0.45
   imgsz: 1600                         # val'de secildi, bkz. docs/insan_tespiti_deneyleri.md
   iou_merge_threshold: 0.50          # FR_006: olculdu 1 Ocak 2027, 0.50 en iyi takas
                                      # (0.40 -> 0.627, 0.50 -> 0.637, 0.60 -> 0.644 recall)

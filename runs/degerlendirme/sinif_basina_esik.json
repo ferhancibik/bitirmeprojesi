@@ -1,0 +1,84 @@
+{
+  "model": "yolo11n_visdrone_v3.pt",
+  "imgsz": 1600,
+  "sentetik_goruntu": 150,
+  "gercek_goruntu": 548,
+  "yer_gercegi": {
+    "UAP": 85,
+    "UAI": 65
+  },
+  "tarama": [
+    {
+      "esik": 0.25,
+      "UAP_bulunan": 77,
+      "UAP_yp": 12,
+      "UAP_yp_bin_kare": 21.9,
+      "UAI_bulunan": 62,
+      "UAI_yp": 6,
+      "UAI_yp_bin_kare": 10.9
+    },
+    {
+      "esik": 0.35,
+      "UAP_bulunan": 73,
+      "UAP_yp": 7,
+      "UAP_yp_bin_kare": 12.8,
+      "UAI_bulunan": 60,
+      "UAI_yp": 4,
+      "UAI_yp_bin_kare": 7.3
+    },
+    {
+      "esik": 0.45,
+      "UAP_bulunan": 70,
+      "UAP_yp": 3,
+      "UAP_yp_bin_kare": 5.5,
+      "UAI_bulunan": 59,
+      "UAI_yp": 3,
+      "UAI_yp_bin_kare": 5.5
+    },
+    {
+      "esik": 0.55,
+      "UAP_bulunan": 68,
+      "UAP_yp": 2,
+      "UAP_yp_bin_kare": 3.6,
+      "UAI_bulunan": 56,
+      "UAI_yp": 2,
+      "UAI_yp_bin_kare": 3.6
+    },
+    {
+      "esik": 0.65,
+      "UAP_bulunan": 65,
+      "UAP_yp": 2,
+      "UAP_yp_bin_kare": 3.6,
+      "UAI_bulunan": 54,
+      "UAI_yp": 2,
+      "UAI_yp_bin_kare": 3.6
+    },
+    {
+      "esik": 0.75,
+      "UAP_bulunan": 62,
+      "UAP_yp": 1,
+      "UAP_yp_bin_kare": 1.8,
+      "UAI_bulunan": 50,
+      "UAI_yp": 1,
+      "UAI_yp_bin_kare": 1.8
+    },
+    {
+      "esik": 0.85,
+      "UAP_bulunan": 52,
+      "UAP_yp": 0,
+      "UAP_yp_bin_kare": 0.0,
+      "UAI_bulunan": 45,
+      "UAI_yp": 0,
+      "UAI_yp_bin_kare": 0.0
+    },
+    {
+      "esik": 0.9,
+      "UAP_bulunan": 45,
+      "UAP_yp": 0,
+      "UAP_yp_bin_kare": 0.0,
+      "UAI_bulunan": 32,
+      "UAI_yp": 0,
+      "UAI_yp_bin_kare": 0.0
+    }
+  ]
+}
