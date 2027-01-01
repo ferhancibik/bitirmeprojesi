@@ -286,3 +286,82 @@ Bu yüzden karşılaştırma **sıralama değil, büyüklük mertebesi** düzeyi
 okunmalı: "aynı mertebede miyiz?" sorusuna evet diyebiliriz, "daha iyiyiz"
 ya da "daha kötüyüz" diyemeyiz. Hakemli tek sağlam referans SF-YOLO;
 diğerleri model kartı ya da öğrenci çalışması.
+
+---
+
+# Tarama 5 — "denenmemiş yeni yöntemler" (1 Ocak 2027)
+
+**Neden bu tarama.** İlk dört taramadan sonra denediğimiz her şey tek bir
+eksende toplanmıştı: **atama/kayıp geometrisi** (NWD'nin üç varyantı) ve
+**veri** (kopyala-yapıştır, HERIDAL). Dördü de VisDrone'da gürültü bandını
+aşmadı. Aynı ekseni beşinci kez denemek yerine literatürün son iki yılına
+bakıp **başka eksenler** arandı.
+
+## Bulunanlar
+
+### Atama ekseni (bizim AB-18/20/8 ile aynı eksen)
+| Yöntem | Kaynak | Fikir |
+|---|---|---|
+| RFLA | ECCV 2022 | Gauss **alıcı alanı** üzerinden hiyerarşik atama |
+| NWD-RKA | — | Kutuyu 2B Gauss kabul edip sıralama ataması (bizim AB-18) |
+| DALA | CAAI Trans. Intel. Tech. 2026 | Nesne başına **pozitif örnek sayısını** oranla seçmek |
+| E-STAL / CASA-Net | MDPI Remote Sensing 2026 | YOLOv26'nın STAL'ı üzerine UAV'ye özgü atama |
+| OTA-E (FO-YOLO) | J. Supercomputing 2025 | **Optimal taşıma** + EIoU ataması |
+
+### Mimari ekseni — *bizde hiç denenmedi*
+| Yöntem | Kaynak | Fikir |
+|---|---|---|
+| **SPD-Conv** | ECML PKDD 2022, 2025 takipleri | Stride'lı conv ve havuzlamayı tamamen kaldır; **uzayı kanala taşı** (space-to-depth), sonra stride'sız conv. Gerekçe: stride'lı indirgeme ince ayrıntıyı yok ediyor, ve kayıp en çok küçük nesnede acıtıyor |
+| CPD-FCOS | MDPI RS 2026 | Ölçek-yalıtılmış P2 yolu |
+| H2-DETR | 2026 | Hiyerarşik hibrit transformer |
+
+### Kayıp geometrisi ekseni
+| Yöntem | Kaynak | Fikir |
+|---|---|---|
+| **Shape-IoU** | arXiv 2312.17663 | Kutunun **şekli ve ölçeği** ağırlıklandırılır; yazarları küçük nesne için Shape-NWD de öneriyor |
+| InterpIoU | arXiv 2507.12420 | *"IoU kayıplarındaki geometrik ceza terimleri küçük kutularda kararsızlaşıyor"* — aradeğerleme tabanlı çözüm |
+| Inner-IoU, MPDIoU | 2023–2024 | Yardımcı kutu / köşe mesafesi |
+| Wise-IoU v3 | 2026 | Gürültülü etikete dayanıklılık |
+
+## Bu taramanın bize söylediği iki şey
+
+**1. InterpIoU bizim AB-20 bulgumuzu bağımsız olarak doğruluyor.** Biz NWD
+ağırlığını kutu boyuna göre uyarlayınca (AB-20) sonucun **kötüleştiğini**
+ölçtük (−0,0184). InterpIoU'nun çıkış noktası tam olarak bu: küçük kutularda
+geometrik ceza terimleri kararsız. Kendi negatif sonucumuzun literatürde
+karşılığı var — rapora bu şekilde yazılacak, çünkü negatif sonucu *açıklanmış*
+bir negatif sonuç yapıyor.
+
+**2. Eş-gecikme çerçevemiz literatürde işaret edilen bir boşluğa denk
+geliyor.** Taramada tekrar eden şikâyet: yayımlanan gecikme sayıları donanım,
+kuantizasyon ve çözme ayarına göre öyle değişiyor ki karşılaştırılamıyor
+(aynı modelin bir NPU kartında 72,9 ms, başka bir ayarda 602,8 ms ölçüldüğü
+bir örnek var). Bir 2026 çalışması da UAV kenar tespitinin **"dağıtım odaklı,
+başarımı donanım maliyetine bağlayan bir analiz"** gerektirdiğini yazıyor.
+Bizim yaptığımız tam olarak bu: 16 (model, çözünürlük) çifti, **tek makinede,
+uçtan uca, aynı boru hattıyla.** Özgün değer iddiamız burada.
+
+## Seçim: ne denenecek, ne denenmeyecek
+
+Ölçüt: (a) bizim **ölçülmüş** bir bulgumuzla bağlantılı mı, (b) 6 GB GPU ve
+kalan bir haftaya sığıyor mu, (c) denediğimiz eksenin tekrarı mı.
+
+### Denenecek
+
+| # | Yöntem | Neden bu |
+|---|---|---|
+| **AB-22** | **SPD-Conv** | **Tamamen yeni eksen.** Üstelik bizim en güçlü bulgumuzla doğrudan bağlantılı: "parayı kapasiteye değil çözünürlüğe harca" dedik, SPD-Conv ise *"indirgerken bilgi kaybetme"* diyor — yani düşük çözünürlükte yüksek çözünürlük etkisi vadediyor. **Özgün soru:** eş-gecikme altında SPD-Conv, çözünürlük artışının ucuz ikamesi mi? Literatür SPD-Conv'u hep sabit çözünürlükte ölçmüş, gecikme bütçesi altında değil |
+| **AB-23** | **Shape-IoU** | Kayıp ekseninde küçük nesne için en doğrudan kanıtı olan yöntem; uygulaması tek fonksiyon |
+| **AB-24** | **Soft-NMS** | **Eğitim gerektirmiyor** — saatler değil dakikalar. VisDrone kalabalık sahne, sert NMS komşu küçük nesneyi siliyor olabilir |
+| **AB-25** | **Sert negatif madenciliği** | Ölçülmüş bir arızayı (hayalet iniş pisti) doğrudan hedefliyor; `docs/uap_uai_hayalet_tanisi.md` |
+
+### Denenmeyecek (gerekçeli)
+
+| Yöntem | Neden değil |
+|---|---|
+| RFLA | Atama ekseni — orada üç varyant (AB-18/20/8) denendi, hiçbiri bandı aşmadı. Dördüncü deneme için beklenti düşük. **Kuyruğun sonuna kondu**, zaman kalırsa koşar |
+| DALA, CASA-Net / E-STAL | 2026 yayını, hazır kod yok ve E-STAL YOLOv26 tabanlı. Sıfırdan uygulama maliyeti kalan haftaya sığmıyor |
+| H2-DETR | Transformer; 6 GB GPU'ya eğitim için sığmaz, ayrıca gerçek zaman hedefimizle çelişiyor |
+| Wise-IoU v3 | Çözdüğü sorun **gürültülü etiket**; bizim etiketlerimiz VisDrone'un resmî etiketleri. Yanlış soruna doğru ilaç |
+| Inner-IoU, MPDIoU | Kanıtları tek birer uygulama makalesinden; Shape-IoU varken ikinci bir kayıp varyantı GPU saatine değmez |
+

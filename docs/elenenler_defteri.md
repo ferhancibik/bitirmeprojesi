@@ -136,6 +136,27 @@ yani üretece bağlılığı ölçüyor. Tam tanı ve ne yapılması gerektiği:
 
 ---
 
+### C4. Literatürde bulunup denenmeyen yöntemler (1 Ocak 2027 taraması)
+Tarama 5 son iki yılın yöntemlerini çıkardı; hepsi denenmedi ve neden
+denenmediği yazıldı. Özet:
+
+| Yöntem | Neden denenmedi |
+|---|---|
+| RFLA (ECCV 2022) | Atama ekseni — orada üç varyant denendi (A7, A8, A9), hiçbiri bandı aşmadı. Kuyruğun sonunda, zaman kalırsa |
+| DALA (2026), CASA-Net / E-STAL (2026) | Hazır kod yok; E-STAL YOLOv26 tabanlı. Sıfırdan uygulama kalan haftaya sığmıyor |
+| H2-DETR (2026) | Transformer; 6 GB GPU’ya eğitim için sığmaz, gerçek zaman hedefiyle çelişiyor |
+| Wise-IoU v3 | Çözdüğü sorun gürültülü etiket; bizim etiketlerimiz VisDrone’un resmî etiketleri |
+| Inner-IoU, MPDIoU | Kanıtları tek birer uygulama makalesinden; Shape-IoU varken ikinci kayıp varyantı GPU saatine değmez |
+
+Denenmeye **seçilenler** ve gerekçeleri: ,
+Tarama 5. Seçim ölçütü: bizim ölçülmüş bir bulgumuzla bağlantılı olması,
+donanıma sığması ve denediğimiz eksenin tekrarı olmaması.
+
+> **Bir yan bulgu:** InterpIoU (arXiv 2507.12420) *“IoU kayıplarındaki
+> geometrik ceza terimleri küçük kutularda kararsızlaşıyor”* diyor. Bu bizim
+> A9 sonucumuzun (uyarlanan ağırlık −0,0184 ile zarar verdi) literatürdeki
+> karşılığı. Negatif sonucumuz artık *açıklanmış* bir negatif sonuç.
+
 ## D. Kontrol edilip "sorun değilmiş" çıkanlar
 
 Bunlar elenen yöntem değil; **şüphelenip ölçtüğümüz ve temiz çıkan**
