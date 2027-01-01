@@ -70,3 +70,6 @@ runs/gece_gunlukleri/*.log
 # Yalniz juriye gosterilecek montaj depoda tutulur.
 runs/degerlendirme/kutulu_kareler/*
 !runs/degerlendirme/kutulu_kareler/montaj.jpg
+
+# rapor taslagi Word ciktisi: betikle yeniden uretilir
+docs/rapor/*.docx
