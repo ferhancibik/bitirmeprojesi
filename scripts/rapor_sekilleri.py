@@ -23,6 +23,7 @@ import matplotlib
 matplotlib.use("Agg")  # ekransiz ortamda cizim icin; pyplot'tan ONCE gelmeli
 
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[1]
 OLCUM = KOK / "runs" / "experiments"
@@ -356,6 +357,72 @@ def sekil_sahi(cikti: Path) -> None:
 
 
 
+# ---------------------------------------------------------------- sekil 8
+def sekil_vo(cikti: Path) -> None:
+    """Gorsel odometri GPS kesintisinde: otomobil (KITTI) ve quadrotor (EuRoC).
+
+    Sol panel yorungeyi gosterir, sag panel yola oranli suruklemeyi.
+    """
+    d = json.loads((KOK / "runs" / "degerlendirme" / "vo_euroc.json")
+                   .read_text(encoding="utf-8"))
+    g = np.load(KOK / "runs" / "degerlendirme" / "vo_euroc.gercek.npy")
+    t = np.load(KOK / "runs" / "degerlendirme" / "vo_euroc.tahmin.npy")
+    s = d["saglikli_kare"]
+
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(8.4, 4.1), dpi=200,
+                               gridspec_kw={"width_ratios": [1.35, 1]})
+    for a in (s1, s2):
+        a.grid(True, color=SILIK, alpha=0.25, linewidth=0.6)
+        a.set_axisbelow(True)
+        for k in ("top", "right"):
+            a.spines[k].set_visible(False)
+        for k in ("left", "bottom"):
+            a.spines[k].set_color(SILIK)
+            a.spines[k].set_linewidth(0.8)
+        a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+
+    s1.plot(g[:, 0], g[:, 1], color=SILIK, linewidth=2.0, label="Gercek yorunge (Vicon)")
+    s1.plot(t[:s, 0], t[:s, 1], color=MAVI, linewidth=2.0, label="VO, saglikli GPS")
+    s1.plot(t[s:, 0], t[s:, 1], color=TURUNCU, linewidth=2.0, label="VO, GPS kesintisi")
+    s1.plot(g[s, 0], g[s, 1], "o", color=MUREKKEP, markersize=8, zorder=5)
+    s1.annotate("kesinti basliyor", (g[s, 0], g[s, 1]), (11, -17),
+                textcoords="offset points", fontsize=8.5, color=MUREKKEP,
+                bbox={"facecolor": "white", "edgecolor": "none",
+                      "alpha": 0.82, "pad": 1.6})
+    s1.set_xlabel("x [m]", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylabel("y [m]", color=MUREKKEP, fontsize=9.5)
+    s1.set_aspect("equal", adjustable="datalim")
+    s1.legend(frameon=False, fontsize=8.5, labelcolor=MUREKKEP, loc="best")
+    s1.set_title("EuRoC V1_01_easy, ustten gorunus", color=MUREKKEP,
+                 fontsize=10.5, fontweight="bold", loc="left", pad=8)
+
+    k = d["kitti_kiyas"]
+    adlar = ["KITTI\n(otomobil)", "EuRoC\n(quadrotor)"]
+    deger = [k["kesinti_surukleme_yuzde"], d["kesinti_surukleme_yuzde"]]
+    yol = [k["kesinti_yol_m"], d["kesinti_yol_m"]]
+    s2.bar([0, 1], deger, 0.45, color=[MOR, MAVI], zorder=3)
+    for i, v in enumerate(deger):
+        s2.text(i, v + 1.4, f"%{v:.1f}", ha="center", fontsize=11,
+                color=MUREKKEP, fontweight="bold")
+        s2.text(i, 2.0, f"{yol[i]:.0f} m yol", ha="center", fontsize=8.5,
+                color="white", fontweight="bold")
+    s2.set_xticks([0, 1], adlar, fontsize=9)
+    s2.set_ylabel("Kesintide surukleme (kat edilen yolun yuzdesi)",
+                  color=MUREKKEP, fontsize=9.5)
+    s2.set_ylim(0, max(deger) * 1.25)
+    s2.set_title("Yola oranli hata", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
+
+    f.suptitle("Baseline VO quadrotorda otomobilden IYI: tahminimiz yanlis cikti",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.13)
+    f.text(0.02, 1.02, "Ayni senaryo (%60 saglikli GPS, %40 kesinti) ve neredeyse "
+           "esit kesinti yolu. Yine de %20 surukleme seyrusefer icin yetersiz.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil8_vo_kesinti.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -368,6 +435,7 @@ def main() -> int:
     sekil_boyut_kirilimi(a.cikti)
     sekil_esik(a.cikti)
     sekil_sahi(a.cikti)
+    sekil_vo(a.cikti)
     return 0
 
 

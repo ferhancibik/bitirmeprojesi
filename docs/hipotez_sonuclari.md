@@ -67,7 +67,41 @@ Spearman(süre, ortanca hata) ≥ 0,9; bu koşudan önce `config/experiments/h3_
 - **Her tek kesintide artış düzenli değildir.** 30. karede başlayan kesintide tabanın hatası 4. saniyede
   4,4 m, 6. saniyede 2,0 m'dir: ölçek hatası yön değişince kısmen geri kapanabilir.
 - **Sınır:** tek araç dizisidir, 7 parça birbiriyle örtüşür ve bağımsız sayılmaz. Ölçüt kör değildir: aynı
-  dizide başka kesinti ortalamaları önceden görülmüştü. İHA uçuşunda H3 hâlâ açıktır (Mid-Air ya da B4).
+  dizide başka kesinti ortalamaları önceden görülmüştü.
+
+### İHA uçuşunda sınama (1 Ocak 2027 eklendi)
+
+Yukarıdaki her şey **otomobil** verisidir. Mid-Air indirilemedi; yerine **EuRoC
+V1_01_easy** kullanıldı (ETH Zurich, DOI 10.3929/ethz-b-000690084): gerçek bir
+quadrotor uçuşu, 2.871 kare, 200 Hz Vicon yer gerçeği. Senaryo KITTI ile birebir
+aynı tutuldu (%60 sağlıklı GPS, %40 kesinti).
+
+| | KITTI (otomobil) | EuRoC (quadrotor) |
+|---|---|---|
+| Kesinti karesi | 61 | 1.149 |
+| Kesinti yolu | 30,1 m | 27,1 m |
+| Sağlıklı bölüm, ortalama hata | 0,628 m | 1,110 m |
+| Kesinti bölümü, ortalama hata | 15,14 m | 5,38 m |
+| **Yola oranlı sürüklenme** | **%50,3** | **%19,9** |
+
+![VO kesinti](sekiller/sekil8_vo_kesinti.png)
+
+**Tahminimiz yanlış çıktı.** Quadrotorun altı serbestlik dereceli, hızlı dönüşlü
+hareketinin otomobilin düzlemsel hareketinden *daha zor* olmasını bekliyorduk;
+tersi oldu. En olası açıklama, otomobilin ileri hareketinin monoküler esas
+matris için **dejenere yakını** bir durum olmasıdır: kaçış noktasına yakın
+noktalar az paralaks üretir. Quadrotor ise bol dönüş ve yanal hareketle iyi
+paralaks veriyor, üstelik iç mekânda dokulu yüzeyler yakında.
+
+**Ne kapandı, ne kapanmadı.** VO artık kendi görev profilinde — gerçek İHA
+uçuşunda — sınanmıştır; bu açık konu kapandı. Ama **H3'ün kendisi EuRoC'ta
+süpürülmedi**: burada tek bir kesinti noktası ölçüldü, KITTI'deki gibi 1-6
+saniyelik süre taraması yapılmadı. H3'ün "hata süreyle tekdüze artar" iddiası
+hâlâ yalnız araç verisinde sınanmıştır.
+
+**Ve %19,9 iyi bir sayı değildir.** 27 metre yol sonunda 5,4 metre hata,
+seyrüsefer için kullanılamaz. Bulgu şudur: baseline VO, GPS kesintisinde
+konumu *kabaca* tutar, ama tek başına yeterli değildir.
 
 ## H4: Kalibrasyon
 

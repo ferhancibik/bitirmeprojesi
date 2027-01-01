@@ -1,0 +1,23 @@
+{
+  "dizi": "EuRoC V1_01_easy",
+  "kare": 2871,
+  "atilan_kare": 41,
+  "saglikli_kare": 1722,
+  "kesinti_kare": 1149,
+  "zaman_sapmasi_ms": 0.0,
+  "saglikli_ortalama_m": 1.1102,
+  "saglikli_rmse_m": 1.3937,
+  "kesinti_ortalama_m": 5.3782,
+  "kesinti_rmse_m": 6.0152,
+  "tum_dizi_ortalama_m": 2.8183,
+  "yol_uzunlugu_m": 58.56,
+  "kesinti_yol_m": 27.06,
+  "kesinti_surukleme_yuzde": 19.88,
+  "kitti_kiyas": {
+    "kesinti_yol_m": 30.09,
+    "kesinti_ortalama_m": 15.141,
+    "kesinti_surukleme_yuzde": 50.33,
+    "saglikli_ortalama_m": 0.628,
+    "kare": 151
+  }
+}
