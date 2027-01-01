@@ -40,10 +40,15 @@ def olc(model_yolu: str, data: str, imgsz: int, max_det: int,
         device: str, ad: str) -> dict:
     from ultralytics import YOLO
 
+    # workers=0: bu makinede ayri veri yukleme surecleri guvenilir degil.
+    # 2 Ocak gecesi sigma taramasi sigma=0,5 kolunu bitirdikten sonra
+    # "DataLoader worker exited unexpectedly" ile dustu; ayni hata temiz
+    # gecikme olcumunu ve AB-23 egitimini de dusurmustu. Degerlendirmede
+    # veri yuklemeyi ana surece almak isin tamamlanmasini garanti ediyor.
     r = YOLO(model_yolu).val(
         data=data, imgsz=imgsz, max_det=max_det, conf=0.001, device=device,
         verbose=False, plots=False, project=str(KOK / "runs/degerlendirme"),
-        name=ad, exist_ok=True)
+        name=ad, exist_ok=True, workers=0)
     d = {"mAP50": float(r.box.map50), "mAP50_95": float(r.box.map)}
     for i, ap in enumerate(r.box.ap50.tolist()):
         d[f"sinif{i}_mAP50"] = float(ap)

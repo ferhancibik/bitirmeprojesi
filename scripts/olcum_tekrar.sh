@@ -69,7 +69,7 @@ while [ "$i" -lt 30 ]; do
 done
 
 echo ""
-echo "=== es-gecikme TEMIZ olcumu (workers=0) : $(date +%H:%M) ==="
+echo "=== 1/2 es-gecikme TEMIZ olcumu (workers=0) : $(date +%H:%M) ==="
 py scripts/es_gecikme.py --butce-ms 33 > "$GUNLUK/es_gecikme_temiz2.log" 2>&1
 kod=$?
 echo "cikis: $kod"
@@ -78,6 +78,21 @@ if [ "$kod" -eq 3 ]; then
 elif [ "$kod" -ne 0 ]; then
   echo "  HATA -- gunluge bak: $GUNLUK/es_gecikme_temiz2.log"
   tail -5 "$GUNLUK/es_gecikme_temiz2.log"
+fi
+
+# Sigma taramasi 2 Ocak gecesi sigma=0,5 kolundan sonra worker cokmesiyle
+# dustu; 1,0 ve 2,0 olculemedi. Ucunu de AYNI parametrelerle yeniden
+# olcuyoruz, cunku 0,5 kolu farkli bir max_det ile kaydedilmisti ve
+# karsilastirilabilir olmasi icin uc kolun ayni kosuda uretilmesi gerekir.
+echo ""
+echo "=== 2/2 AB-24 sigma taramasi (0.5 / 1.0 / 2.0) : $(date +%H:%M) ==="
+py scripts/eval_soft_nms.py --sigma 0.5,1.0,2.0 \
+  > "$GUNLUK/ab24_sigma_tarama2.log" 2>&1
+kod=$?
+echo "cikis: $kod"
+if [ "$kod" -ne 0 ]; then
+  echo "  HATA -- gunluge bak: $GUNLUK/ab24_sigma_tarama2.log"
+  tail -5 "$GUNLUK/ab24_sigma_tarama2.log"
 fi
 
 echo ""
