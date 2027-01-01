@@ -7,7 +7,8 @@
 > kümesinde (1037 görüntü, 49.503 kutu): **mAP50 0,6181 · Taşıt 0,8380 ·
 > İnsan 0,3982** (doğrulamada 0,7295). Kaynak: `docs/model_olcum_v3.json`,
 > 1 Ocak 2027'de bağımsız olarak yeniden üretildi. Test sayısı da 70 değil
-> **285**. Sunumda kullanılacak sayılar için `docs/sunum/savunma_notlari.md`.
+> **285**. Sunumda kullanılacak sayılar için `docs/sunum/savunma_notlari.md`,
+> hepsinin tek kaynağı için [`docs/rapor_sayilari.md`](rapor_sayilari.md).
 
 
 Bu dosya, hoca sunumu/kontrolu oncesi hizli bir ozet olarak tutulur.

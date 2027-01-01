@@ -1,5 +1,8 @@
 # Savunma Notları — İrdeleyen Hocaya Karşı Hazırlık
 
+> **Sayilarin tek kaynagi: [`docs/rapor_sayilari.md`](../rapor_sayilari.md).** Buradaki bir sayiyi degistirmeden once oraya bak; ikisi ayrilirsa o belge dogrudur.
+
+
 > Bu belge sunumda okunmaz. Sunumdan önce okunur, soru gelince kullanılır.
 > **En kritik bölüm 2'dir** — oradaki tabloyu ezberle.
 
