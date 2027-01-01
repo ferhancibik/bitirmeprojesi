@@ -410,3 +410,15 @@ bize sahte bir "NWD sonucu" verirdi. İki önlem alındı: (1) yama çağrı say
 tutuyor, sıfır kalırsa betik hata ile çıkıyor; (2) eğitim gönderilmeden önce
 `v8DetectionLoss`'un gerçekten `NWDBboxLoss` kullandığı ve NWD matematiğinin
 doğru olduğu (aynı kutu → 1,0, çok uzak kutu → 0,0) sınandı.
+
+### Ultralytics'in iç içe klasör tuzağı (1 Ocak 2027)
+
+Sürüm taramasının çıktısı `runs/detect/logs/train` sanılıyordu; aslında
+`runs/detect/runs/detect/logs/train` altına yazılmış. Sebebi, Ultralytics'in
+`project` yolunu kendi ayarlarındaki `runs_dir`'e (zaten `runs/detect`) göre
+çözmesi. Aynı tuzağa `val(save_json=True)` çağrısında da düşülmüştü.
+
+Önemi şu: eğitim çıkış kodu 0 döndürüyor ve sonuçlar gerçekten yazılıyor, ama
+beklenen yerde olmadığı için **"eğitim sonucu yok" sanılabilir** ve boşuna
+yeniden koşulabilir. İki saatlik bir eğitim için bu pahalı bir hata olurdu.
+Sonuç okuyan betikler bu yüzden üç kökü birden tarıyor.

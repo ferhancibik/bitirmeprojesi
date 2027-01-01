@@ -464,7 +464,8 @@ def decide(score, threshold) -> Literal["karar", "cekin"]
 3. ORB-SLAM3 **tekrar dene** (WSL2 altında derlenebilir) — olmazsa **vazgeç ve belgele**
 
 ### Kabul kriteri
-- [ ] Mid-Air'de taban VO ölçüldü (KITTI'deki 0,70 / 16,66 ile aynı protokol) ⛔ **YAPILAMAZ** — Mid-Air alinamadi, gerekcesi Birakilanlar tablosunda
+- [x] İHA uçuşunda taban VO ölçüldü ✅ **EuRoC ile YAPILDI** (1 Ocak 2027) — Mid-Air alınamadı, yerine EuRoC V1_01_easy kullanıldı (ETH Zurich, gerçek quadrotor, Vicon yer gerçeği, KITTI ile aynı protokol). Taban ÇALIŞMADI: adım yönü 91,8° yani rastgele. Sebep teşhis edildi (3 hipotez, 2'si çürütüldü) ve **AB-17 ile düzeltildi**: jiroskop yönelim + bilinen-dönüş öteleme → 1,15 m / 19,9°, yani 4,7 kat iyi. bkz. [hipotez_sonuclari.md](../hipotez_sonuclari.md)
+- [ ] Ölçek kaynağı (stereo ya da ivmeölçer) eklensin mi? — tavan ölçüldü: 1,7 kat kazanç kaldı (1,15 → 0,68 m). KULLANICI KARARI bekliyor; azalan getiri olduğu söylendi
 - [x] En az **bir** ölçek kurtarma yöntemi denendi
 - [x] Önce/sonra tablosu: kesinti hatası ne kadar düştü?
 - [x] İyileşme olmadıysa **neden olmadığı** yazılı
@@ -566,7 +567,7 @@ Senin onayın olmadan ilerlemeyecek kararlar:
 - [x] İnsan mAP hedefi ne? (öneri: 0,55) → hedef 0,55 idi, **0,589** olculdu
 - [x] Hangi model son sürüm olacak? (A4 matrisinden seçim) → `yolo11n_visdrone_v3.pt` @1600; gerekcesi ablasyon belgesinde
 - [x] Bölünme oranı 70/15/15 uygun mu?
-- [ ] Hangi ek veri kümeleri alınacak? (lisans senin sorumluluğunda) ⛔ **SURUYOR** — HERIDAL indiriliyor (AB-5); digerlerinin karari Birakilanlar tablosunda
+- [x] Ek veri kümeleri ✅ **ÜÇÜ DE ALINDI** (1 Ocak 2027) — **HERIDAL** 8,3 GB, hazırlandı (train 1378 görüntü / 2865 parça, test 101 / 909; AB-5 kuyrukta). **TinyPerson** 1610 görüntü, kendi şemamıza çevrildi (746+786, 43.796 kutu); lisansı ticari kullanımı ve tanınabilir insan görüntülerinin yayılmasını yasaklıyor, **hiçbir görüntü depoya veya siteye girmeyecek**. **EuRoC** vicon_room1 6,04 GB, V1_01_easy açıldı ve AB-17'de kullanıldı. Alınmayanların gerekçesi Bırakılanlar tablosunda
 
 ## F5 · Demo sayfası güncelleme *(hafif)*
 `C:\Users\ferhan\Desktop\algin-demo` — yeni sayılar geldikçe güncelle.
