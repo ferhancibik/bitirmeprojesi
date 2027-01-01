@@ -426,6 +426,70 @@ def sekil_vo(cikti: Path) -> None:
     kaydet(f, cikti / "sekil8_vo_kesinti.png")
 
 
+# ---------------------------------------------------------------- sekil 9
+def sekil_imu(cikti: Path) -> None:
+    """AB-17: jiroskop yonelimi ve bilinen-donus oteleme cozucusu.
+
+    Iki olcu iki panelde: konum hatasi (m) ve adim yonu hatasi (derece).
+    """
+    K = KOK / "runs" / "degerlendirme"
+    a1 = json.loads((K / "vo_euroc_imu.json").read_text(encoding="utf-8"))
+    a2 = json.loads((K / "vo_euroc_imu_bilinendonus.json").read_text(encoding="utf-8"))
+    tb = a1["taban_gorsel_yonelim"]
+
+    adlar = ["Taban\n(hepsi gorsel)", "+ jiroskop\nyonelim",
+             "+ bilinen-donus\noteleme"]
+    renkler = [SILIK, MOR, MAVI]
+    konum = [tb["kesinti_ortalama_m"], a1["kesinti_ortalama_m"], a2["kesinti_ortalama_m"]]
+    yon = [tb["kesinti_yon_ortanca"], a1["kesinti_yon"]["yon_ortanca_derece"],
+           a2["kesinti_yon"]["yon_ortanca_derece"]]
+
+    f, (s1, s2) = plt.subplots(1, 2, figsize=(8.0, 4.0), dpi=200)
+    for a in (s1, s2):
+        a.grid(True, axis="y", color=SILIK, alpha=0.25, linewidth=0.6)
+        a.set_axisbelow(True)
+        for k in ("top", "right"):
+            a.spines[k].set_visible(False)
+        for k in ("left", "bottom"):
+            a.spines[k].set_color(SILIK)
+            a.spines[k].set_linewidth(0.8)
+        a.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+        a.set_xticks([0, 1, 2], adlar, fontsize=8.5)
+
+    s1.bar([0, 1, 2], konum, 0.5, color=renkler, zorder=3)
+    for i, v in enumerate(konum):
+        et = f"{v:.2f} m" if i == 0 else f"{v:.2f} m\n({konum[0] / v:.1f}x iyi)"
+        s1.text(i, v + 0.16, et, ha="center", fontsize=9,
+                color=MUREKKEP, fontweight="bold")
+    s1.set_ylabel("GPS kesintisinde konum hatasi [m]", color=MUREKKEP, fontsize=9.5)
+    s1.set_ylim(0, max(konum) * 1.3)
+    s1.set_title("Konum", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
+
+    s2.axhline(90, color=MUREKKEP, linestyle="--", linewidth=1.3, alpha=0.75)
+    s2.text(2.52, 87.5, "90° = rastgele", fontsize=8.5, color=MUREKKEP,
+            ha="right", va="top", fontweight="bold")
+    s2.bar([0, 1, 2], yon, 0.5, color=renkler, zorder=3)
+    for i, v in enumerate(yon):
+        s2.text(i, v + 3.5, f"{v:.1f}°", ha="center", fontsize=10.5,
+                color=MUREKKEP, fontweight="bold")
+    s2.set_ylabel("Adim yonu hatasi, ortanca [derece]", color=MUREKKEP, fontsize=9.5)
+    s2.set_ylim(0, 112)
+    s2.set_xlim(-0.55, 2.55)
+    s2.set_title("Kestirim anlamli mi?", color=MUREKKEP, fontsize=10.5,
+                 fontweight="bold", loc="left", pad=8)
+
+    f.suptitle("AB-17: IMU tek basina yetmedi; asil kazanc ikisi birlikte",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.14)
+    f.text(0.02, 1.025, "Jiroskop yonelimi duzeltti ama yon rastgele kaldi; "
+           "sebebi recoverPose'un oteleme kismiydi. Donus bilinince oteleme "
+           "dogrusal cozulur.", fontsize=9, color=MUREKKEP, alpha=0.78,
+           ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil9_imu_destekli_vo.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -439,6 +503,7 @@ def main() -> int:
     sekil_esik(a.cikti)
     sekil_sahi(a.cikti)
     sekil_vo(a.cikti)
+    sekil_imu(a.cikti)
     return 0
 
 

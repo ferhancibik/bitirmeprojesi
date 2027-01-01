@@ -26,6 +26,7 @@ import numpy as np
 
 from uav_perception.odometry.alignment import SimilarityTransform, umeyama_alignment
 from uav_perception.odometry.ground_scale import ground_distance, triangulate
+from uav_perception.odometry.gyro_orientation import oteleme_yonu
 from uav_perception.schema import HealthStatus, TranslationEstimate
 
 
@@ -53,6 +54,11 @@ class VisualOdometryConfig:
     # Zemin noktalarinin arandigi bolge (x0, y0, x1, y1), goruntu orani. None: poz noktalari kullanilir.
     # One bakan kamerada gerekir: guclu koseler zeminde degil bina ve araclardadir.
     ground_roi: tuple[float, float, float, float] | None = None
+    # Disaridan yonelim verildiginde otelemeyi recoverPose yerine bilinen-donus
+    # cozucusuyle bul. Gerekcesi olculdu: kareler arasi oteleme sahne derinligine
+    # gore cok kucukse (quadrotorda ~2 cm) esas matris sifira yaklasir ve
+    # recoverPose'un t kismi gurultuye doner. bkz. docs/hipotez_sonuclari.md
+    known_rotation_translation: bool = False
 
 
 class BaselineVisualOdometry:
@@ -156,7 +162,16 @@ class BaselineVisualOdometry:
         gray_image: np.ndarray,
         health_status: HealthStatus | None,
         gt_translation: tuple[float, float, float] | None,
+        orientation: np.ndarray | None = None,
     ) -> TranslationEstimate:
+        """orientation: ILK kareye gore kamera yonelimi (3x3), disaridan.
+
+        Verilmezse yonelim gorsel olarak biriktirilir (eski davranis, varsayilan).
+        Verilirse biriktirme YAPILMAZ ve bu deger kullanilir. Gerekcesi olculdu:
+        quadrotor ucusunda gorsel biriktirme 100 karede 155 derece sapiyor,
+        gercek toplam donusten buyuk; bkz. docs/hipotez_sonuclari.md ve
+        scripts/vo_teshis.py. Jiroskop bu pencerede cok daha guvenilirdir.
+        """
         is_first_frame = self._prev_gray is None
 
         if is_first_frame:
@@ -183,13 +198,26 @@ class BaselineVisualOdometry:
                         self._track_lost = True
                     else:
                         _, R, t, _mask_pose = cv2.recoverPose(E, prev_pts, curr_pts, self._camera_matrix, mask=mask)
+                        if self.cfg.known_rotation_translation and orientation is not None:
+                            # Donus disaridan bilindigi icin ayrisima gerek yok.
+                            R_dis = np.asarray(orientation, float).T @ self._global_R
+                            t_dis = oteleme_yonu(prev_pts, curr_pts, R_dis, self._camera_matrix)
+                            if t_dis is None:
+                                self._track_lost = True
+                                self._prev_gray = gray_image
+                                self._prev_points = self._detect_features(gray_image)
+                                self.last_inlier_ratio = 0.0
+                                self._global_R = np.asarray(orientation, dtype=float)
+                                return self._son_konum_dondur()
+                            R, t = R_dis, t_dis.reshape(3, 1)
                         self._track_lost = False
                         # FR_015 notu: t BIRIM uzunluktadir (monokuler olcek belirsizligi, yukarida belgelendi)
                         # recoverPose x2 = R x1 + t verir; ikinci kameranin birinci
                         # kamera eksenlerindeki konumu bu yuzden -R^T t'dir.
                         step = self._metric_step(prev_pts, curr_pts, _mask_pose, R, t, gray_image)
                         self._unscaled_position = self._unscaled_position - step * (self._global_R @ (R.T @ t.flatten()))
-                        self._global_R = self._global_R @ R.T
+                        if orientation is None:
+                            self._global_R = self._global_R @ R.T
                         self.last_inlier_ratio = inliers / len(prev_pts)
                         self._prev_points = curr_pts.reshape(-1, 1, 2)
 
@@ -198,6 +226,12 @@ class BaselineVisualOdometry:
                 # Eski noktalar artik _prev_gray'e ait degil; bu kareden yeniden basla.
                 self._prev_points = self._detect_features(gray_image)
                 self.last_inlier_ratio = 0.0
+
+        if orientation is not None:
+            # Konum guncellemesi yukarida BIR ONCEKI karenin yonelimini kullandi;
+            # burada bu karenin yonelimi yazilir. Takip koptuysa da yazilir,
+            # yoksa jiroskop zinciri kopar.
+            self._global_R = np.asarray(orientation, dtype=float)
 
         if health_status == HealthStatus.SAGLIKLI and gt_translation is not None:
             self._healthy_unscaled.append(self._unscaled_position.copy())
@@ -219,6 +253,13 @@ class BaselineVisualOdometry:
 
         self._last_valid_world_position = world_pos
         return TranslationEstimate(x=float(world_pos[0]), y=float(world_pos[1]), z=float(world_pos[2]))
+
+    def _son_konum_dondur(self) -> TranslationEstimate:
+        """Takip koptugunda donulecek deger; iki yerde ayni olmali."""
+        if self._last_valid_world_position is not None:
+            x, y, z = self._last_valid_world_position
+            return TranslationEstimate(x=x, y=y, z=z, track_lost=True, is_last_valid_fallback=True)
+        return TranslationEstimate(x=0.0, y=0.0, z=0.0, track_lost=True, is_last_valid_fallback=True)
 
     def reset(self) -> None:
         """FR_001: yeni oturumda eski izler ve hizalama temizlenir."""

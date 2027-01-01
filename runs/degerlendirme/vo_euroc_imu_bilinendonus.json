@@ -1,0 +1,23 @@
+{
+  "deney": "AB-17: jiroskop destekli yonelim",
+  "bilinen_donus_cozucusu": true,
+  "sapma_saniye": 2.0,
+  "kare": 2871,
+  "saglikli_kare": 1722,
+  "saglikli_ortalama_m": 0.6641,
+  "kesinti_ortalama_m": 1.2211,
+  "saglikli_yon": {
+    "yon_ortanca_derece": 29.5,
+    "yon_90_uzeri_yuzde": 15.6
+  },
+  "kesinti_yon": {
+    "yon_ortanca_derece": 24.1,
+    "yon_90_uzeri_yuzde": 9.8
+  },
+  "taban_gorsel_yonelim": {
+    "saglikli_ortalama_m": 1.1102,
+    "kesinti_ortalama_m": 5.3782,
+    "saglikli_yon_ortanca": 84.3,
+    "kesinti_yon_ortanca": 91.8
+  }
+}

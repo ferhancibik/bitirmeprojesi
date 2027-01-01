@@ -142,11 +142,50 @@ bozar.
 - **Kapanmadı:** H3'ün kendisi. H3 "hata kesinti süresiyle tekdüze artar" der;
   EuRoC'ta süre taraması yapılmadı. Zaten yön rastgeleyken böyle bir tarama
   anlamlı olmazdı.
-- **Çözüm yönü:** Eksik olan ölçek değil **yönelimdir**. EuRoC'un 200 Hz IMU'su
-  kullanılmıyor; jiroskop kısa pencerede yönelimi görsel kestirimlerden çok
-  daha güvenilir verir. Gerçek sistemlerin görsel-**ataletsel** odometri
-  kullanmasının sebebi tam olarak budur. AB-16'nın ertelenen IMU kolu bu
-  ölçümle gerekçelenmiştir.
+- **Çözüm yönü:** Eksik olan ölçek değil **yönelimdi** — ve bu ölçümden sonra
+  uygulandı; aşağıya bakınız.
+
+### AB-17: jiroskop destekli yönelim (1 Ocak 2027)
+
+EuRoC'un 200 Hz IMU'su kullanılmıyordu. Eklendi
+(`src/uav_perception/odometry/gyro_orientation.py`, 17 birim testi). Sapma
+dizinin ilk 2 saniyesinden kestirildi; betik bunun geçerli olması için aracın
+o sırada durduğunu yer gerçeği hızından **doğrular** ve sağlanmazsa durur
+(ölçülen: ilk 2 sn'de en hızlı 2,25 cm/s, dizi ortalaması 40,8 cm/s).
+
+Jiroskop yönelimi yer gerçeğine karşı doğrulandı: **120 saniyede 6,56° hata**.
+Görsel biriktirme 5 saniyede 155° sapıyordu.
+
+| Kol | Konum hatası (kesinti) | Adım yönü hatası | 90°'den kötü adım |
+|---|---|---|---|
+| Taban, her şey görsel | 5,38 m | 91,8° | %51,1 |
+| + jiroskop yönelim | 2,89 m | 94,0° | %56,0 |
+| **+ bilinen-dönüş öteleme** | **1,22 m** | **24,1°** | **%9,8** |
+
+![AB-17](sekiller/sekil9_imu_destekli_vo.png)
+
+**Jiroskop tek başına yetmedi, ve bu öğreticidir.** Yönelim neredeyse kusursuz
+hale geldiği halde adım yönü rastgele kaldı (94°). Demek ki suçlu dönüş değil,
+`cv2.recoverPose`'un ürettiği **ötelemenin kendisiydi**. Esas matris
+E = [t]×R'dir; kareler arası öteleme sahne derinliğine göre çok küçükse
+(quadrotorda ~2 cm, derinlik metrelerce) E sıfıra yaklaşır ve ayrışımın t
+kısmı gürültüye döner. Dönüş bileşeni bu durumda hâlâ kurtarılabilir — bu
+yüzden görsel R "yerel olarak idare eder ama birikince kayar".
+
+Dönüş dışarıdan bilindiğinde öteleme **doğrusallaşır**: epipolar kısıt
+p₂·(t × R p₁) = 0 her eşleşme için t'de doğrusaldır, yığının en küçük tekil
+vektörü yönü verir. Çözücü sentetik veride 5 cm ötelemeyle 0,0000° hata
+veriyor; `recoverPose`'un çuvalladığı bölge tam orası.
+
+**Sonuç: konum hatası 4,4 kat azaldı ve kestirim ilk kez anlamlı.** %51 olan
+"rastgeleden kötü adım" oranı %9,8'e indi.
+
+**Dürüstlük notu.** 24,1° hâlâ iyi bir sayı değildir ve 1,22 m hata 27 metrelik
+bir yolda %4,5 sürüklenmedir — gerçek seyrüsefer için yetersiz. Ayrıca bu
+ölçüm **tek dizide** yapılmıştır; V1_02 ve V1_03 (orta ve zor) koşulmamıştır.
+Ve konum hâlâ görseldir: ivmeölçerden konum tümlenmemiştir, yani bu tam bir
+görsel-ataletsel odometri değil, yönelimi dışarıdan alan bir görsel
+odometridir.
 
 ## H4: Kalibrasyon
 
