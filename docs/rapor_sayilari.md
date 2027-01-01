@@ -43,7 +43,14 @@ Uçtan uca (ön işleme + çıkarım + NMS), gerçek test görüntüleri, ısın
 |---|---|---|
 | **sistem ayarı** (yolo11n @1600) | **23,2 ms** | 0,5868 |
 | bütçe | 33 ms (30 FPS) | — |
-| en iyi doğruluk, bütçe dışı (yolo11s @1600) | 42,8 ms | 0,6248 |
+| en iyi doğruluk, bütçe dışı (yolo11m @1600) | ~156 ms | 0,6530 |
+
+> **33 ms kısıtının bedeli: ~0,066 mAP50.** Elde edilebilir en yüksek doğruluk
+> 0,6530 ama bütçenin 4,7 katında. Bu bir kayıp değil bir *seçim*; sayısını
+> bilmek onu savunulabilir kılıyor.
+>
+> `yolo11s` ve `yolo11m` satırlarının **süreleri güvenilmez** (ölçüm sırasında
+> makinede başka iş vardı); doğruluk değerleri güvenilir. `docs/es_gecikme.md` H2.
 
 > `docs/es_gecikme.md` tablosundaki mAP50 değerleri **640'ta eğitilmiş kontrol
 > kollarıyla** ölçüldü; bölüm 1'deki 0,6181 sistem modelinindir. İkisini

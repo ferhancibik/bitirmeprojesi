@@ -750,12 +750,16 @@ Kalan iş **yeni bir sistem kurmak değil** — mevcut sistemdeki üç boşluğu
 *doğru veri*, *dürüst ölçüm*, *vaat edilen güvenilirlik katmanı*.
 Üçü de tanımlı, bölünmüş ve ölçülebilir.
 
-- [ ] **yolo11s satırını sessiz makinede yeniden ölç** (eş-gecikme). `@960` ve
-      `@1280` değerleri kirli: ölçüm sırasında ayrı bir işlemci işi koşuyordu
-      ve yolo11s satırında 1600, 1280'den hızlı görünüyor — fiziksel olarak
-      imkânsız. Karar bu kollara dayanmıyor (ikisi de bütçeyi aşıyor) ama
-      tablo düzeltilmeli. GPU boşalınca: `py scripts/es_gecikme.py --butce-ms 33`
-      ve başka hiçbir iş koşmasın. Ayrıntı: `docs/es_gecikme.md` bölüm H2.
+- [ ] **yolo11s VE yolo11m satırlarını sessiz makinede yeniden ölç**
+      (eş-gecikme). İki satırın da **süreleri** kirli: ölçüm sırasında ayrı bir
+      işlemci işi koşuyordu. Kanıt: her ikisinde de daha yüksek çözünürlük daha
+      hızlı görünüyor (`yolo11s` 1600 < 1280; `yolo11m` 1280 < 960) — fiziksel
+      olarak imkânsız. Temiz olan `yolo11n` ve `yolo11n+P2` satırları, ben
+      makineye iş vermeden önce (05:37–05:52) ölçüldü ve karar onlara dayanıyor.
+      **Doğruluk değerleri etkilenmedi**, yalnız süreler. Bu iki modelin hiçbir
+      ayarı bütçeye sığmadığı için sonuç değişmiyor; tablo yine de düzeltilmeli.
+      GPU boşalınca: `py scripts/es_gecikme.py --butce-ms 33`, başka hiçbir iş
+      koşmasın. Ayrıntı: `docs/es_gecikme.md` bölüm H2.
 
 - [ ] **1920 pikseli dene (ucuz, egitim yok)** — es-gecikme olcumu n@1600'un
       23,2 ms'de kaldigini, yani **10 ms bosluk** oldugunu gosterdi; cozunurluk
