@@ -792,10 +792,12 @@ Gece yedi kol koştu. Sonuçlar: `docs/rapor_sayilari.md` bölüm 7,
   içeren gerçek görüntüleri UAP/UAİ etiketi *olmadan* eğitime katmak.
   Hayaletin tam olarak çıktığı yerler bunlar. Veri toplamadan yapılabilecek
   en ucuz iyileştirme. `docs/uap_uai_hayalet_tanisi.md`.
+- [x] **AB-23 Shape-IoU** yazıldı, kuyrukta (7 test).
+- [x] **AB-24 Soft-NMS** yazıldı, kuyrukta (7 test). Eğitim istemiyor.
 - [ ] **UAP ve UAİ'yi tek sınıfa indirmeyi değerlendir.** Model ikisini zaten
   ayırt etmiyor (kosinüs benzerliği 0,998); iki ayrı sınıf iddiası ölçümle
   desteklenmiyor.
-- [ ] **AB-21'in sayacını paylaşılan sayaca çevir.** `workers > 0` iken
+- [x] **AB-21'in sayaç sorunu kapandı** (paylaşılan sayaç yerine ön uçuş kontrolü). `workers > 0` iken
   süreç-içi sayaç yanlış alarm veriyor (bkz. elenenler defteri D3). Bekçinin
   kendisi güvenilir değilse bekçi değildir.
 - [x] **NWD yerleşimi sorusu kapandı** — atamaya da kayba da koymak

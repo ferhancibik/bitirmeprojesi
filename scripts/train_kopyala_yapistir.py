@@ -57,6 +57,36 @@ def yamayi_kur(cogalt: KucukNesneCogalt) -> None:
     YOLODataset.build_transforms = sarmal
 
 
+def on_ucus_kontrolu(cogalt, data_yaml: str, imgsz: int, ornek: int = 20) -> int:
+    """Artirmanin gercekten kutu ekledigini EGITIMDEN ONCE, tek surecte dogrular.
+
+    Neden egitimden once: 1,5 saatlik bir kol bittikten sonra "aslinda
+    calismamis" demek pahali. Neden tek surecte: sayac ancak ayni surecte
+    artarsa gorunur.
+    """
+    import yaml as _yaml
+    from ultralytics.cfg import get_cfg
+    from ultralytics.data.dataset import YOLODataset
+    from ultralytics.utils import DEFAULT_CFG
+
+    d = _yaml.safe_load(Path(data_yaml).read_text(encoding="utf-8"))
+    tr = d["train"]
+    if isinstance(tr, list):
+        tr = tr[0]
+    yol = Path(tr)
+    if not yol.is_absolute():
+        yol = Path(d.get("path", ".")) / tr
+
+    hyp = get_cfg(DEFAULT_CFG)
+    hyp.imgsz = imgsz
+    ds = YOLODataset(img_path=str(yol), imgsz=imgsz, augment=True, hyp=hyp,
+                     data={"names": d["names"], "channels": 3}, task="detect")
+    once = cogalt.sayac["eklenen"]
+    for i in range(min(ornek, len(ds))):
+        _ = ds[i]
+    return cogalt.sayac["eklenen"] - once
+
+
 def main() -> int:
     a = argparse.ArgumentParser()
     a.add_argument("--data", default=str(KOK / "data/processed/yolo/visdrone_4sinif/dataset.yaml"))
@@ -84,6 +114,13 @@ def main() -> int:
     print(f"artirma kuruldu: sinif={ns.sinif} esik={ns.esik_px} "
           f"tekrar={ns.tekrar} p={ns.p} baglam={ns.baglam_esigi}")
 
+    eklenen = on_ucus_kontrolu(cogalt, ns.data, ns.imgsz)
+    if eklenen == 0:
+        print("ON UCUS BASARISIZ: artirma bu veri kumesinde hic kutu eklemedi. "
+              "Egitim baslatilmadi.", file=sys.stderr)
+        return 2
+    print(f"on ucus: {eklenen} kutu eklendi -- artirma calisiyor")
+
     ad = ns.name or f"ab21_kopyala_t{ns.tekrar}_p{ns.p:g}"
     YOLO(ns.model).train(
         data=ns.data, epochs=ns.epochs, imgsz=ns.imgsz, batch=ns.batch,
@@ -95,9 +132,14 @@ def main() -> int:
     if DURUM["takildi"] == 0:
         print("YAMA TAKILMADI -- sonuc artirmayi yansitmiyor", file=sys.stderr)
         return 2
+    # Egitim sonrasi sayac, veri yukleyici ISCI SURECLERINDE arttigi icin ana
+    # surecte sifir kalir (Windows spawn). Bu yuzden burada KANIT degildir --
+    # gercek kanit yukaridaki on ucus kontrolu. Ilk surumde bu ayrim yoktu ve
+    # betik calisan bir kol icin "HIC KUTU EKLENMEDI" diye yanlis alarm verdi
+    # (bkz. docs/elenenler_defteri.md D3).
     if cogalt.sayac["eklenen"] == 0:
-        print("HIC KUTU EKLENMEDI -- sonuc artirmayi yansitmiyor", file=sys.stderr)
-        return 2
+        print("not: ana surec sayaci sifir -- workers>0 ile beklenen durum, "
+              "kanit on ucus kontrolu")
     print(f"artirma {cogalt.sayac['goruntu']} goruntude calisti, "
           f"{cogalt.sayac['eklenen']} kutu eklendi, "
           f"{cogalt.sayac['baglam_reddi']} baglam reddi")

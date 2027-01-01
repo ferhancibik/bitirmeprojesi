@@ -186,6 +186,13 @@ ile çıktı. **Yanlış alarmdı.** Artırma tek süreçte koşturuldu: 20 gör
 Windows'ta `workers=8` sekiz ayrı **süreç** açıyor, sayaç orada artıyor, ana
 sürece dönmüyor. `workers > 0` iken süreç-içi sayaç kanıt değildir. AB-18/20/8
 bu tuzağa düşmedi — onlar veri yükleyicide değil modelin içinde sayıyor.
+
+**Düzeltildi (1 Ocak 2027).** Paylaşılan sayaç yerine daha sağlam bir yol
+seçildi: betik artık eğitimden **önce** tek süreçte bir ön uçuş kontrolü
+yapıyor (20 örnek çekip artırmanın kutu eklediğini doğruluyor) ve eklemiyorsa
+eğitimi hiç başlatmıyor. İki kazancı var:  ne olursa olsun çalışıyor,
+ve arıza 1,5 saatlik eğitim boşa gitmeden yakalanıyor. Eğitim sonundaki sıfır
+sayaç artık yanlış alarm değil, beklenen durum olarak yazdırılıyor.
 `docs/ablasyon_veri_model.md`.
 
 ### D4. "Sıfır UAP/UAİ etiketi" — *yanlış teşhis, düzeltildi*
