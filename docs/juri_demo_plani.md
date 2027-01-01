@@ -39,6 +39,60 @@ telafisiyle), iniş uygunluğu, görsel odometri, referans eşleştirme.
 4. Çökerse panik yok → Katman 2'ye geç, sebebini sonra açıkla. Bir demo
    çökmesi, hazırlıksızlık gibi görünmediği sürece affedilir.
 
+### Kutulu kare görselleri (üretildi)
+
+`py scripts/kutulu_kare_uret.py` → `runs/degerlendirme/kutulu_kareler/`
+
+35 karenin her birine tespit kutuları çizildi, üstlerine sayım şeridi
+kondu (kare no, Taşıt, İnsan, hareketli, toplam) ve altı kareden bir
+**montaj** üretildi: tek görselle jüriye "çalışıyor" göstermek için.
+
+Renkler proje paletinden: Taşıt mavi, İnsan turuncu. Hareketli taşıtlar
+kalın çerçeve + beyaz nokta — TEKNOFEST şemasında insanlar için hareket
+durumu uygulanmıyor (-1), o yüzden onlarda işaret yok.
+
+Montaj kareleri **düzenli aralıkla** seçildi (1, 8, 15, 22, 29, 35), en
+iyiler ayıklanmadı. Kare 1'de 40, kare 22'de 94 tespit var; fark modelden
+değil sahneden — kare 1'in sol yarısını ağaçlar kaplıyor.
+
+**Dürüst not:** demo `conf = 0,25` eşiğinde koşuyor, yani modelin emin
+olduğu tespitler. mAP sayıları `conf = 0,001`'de ölçülür (standart); ikisi
+farklı sorulara cevap verir ve jüri sorarsa böyle açıklanmalı.
+
+---
+
+## ArduPilot / PX4 simülasyonu kurulsun mu? — HAYIR
+
+Değerlendirildi ve **yapılmamasına karar verildi.** Gerekçe:
+
+**1. Kanıt değeri açısından geri adım olurdu.** VisDrone, gerçek bir İHA
+kamerasından çekilmiş gerçek görüntüdür. SITL + Gazebo ise sentetik sahne
+üretir. "Gerçek hava görüntüsünde çalışıyor"dan "simülasyon görüntüsünde
+çalışıyor"a geçmek, jüri gözünde güçlenmek değil **zayıflamaktır**.
+
+**2. Yanlış katmanı simüle eder.** ArduPilot/PX4 SITL *uçuş kontrolünü*
+simüle eder: otopilot, PID döngüleri, MAVLink telemetrisi. Bizim projemiz
+bir **algılama** projesi. SITL'in simüle ettiği şey bizim katkımızın
+bulunmadığı katman.
+
+**3. Zaman.** 1 Ocak'tayız, sunum 8 Ocak. Windows'ta SITL genelde WSL
+ister; üstüne Gazebo/AirSim kamera eklentisi, MAVLink köprüsü ve görüntü
+akışını boru hattına besleme. İyimser tahminle 2–3 gün — raporun ve saha
+çekiminin tam üstüne.
+
+**4. Yeni çökme riski.** Sunum haftasında sisteme yeni bağımlılık eklemek,
+çalışan bir demoyu riske atmaktır.
+
+**Zaten yaptığımız daha iyisi.** Sistem bir dış sunucuyla konuşabildiğini
+TEKNOFEST istemcisiyle gösteriyor (`src/uav_perception/io/`), ve yerel
+benzetim kipi modülleri bağımsız koşturuyor (NFR_002). "Gerçek uçuş
+yığınına bağlanabilir mi" sorusunun cevabı bu.
+
+**Jüri sorarsa verilecek cevap:** *"SITL'i değerlendirdik. Uçuş kontrolünü
+simüle ediyor, algılamayı değil; ve elimizdeki veri zaten gerçek İHA
+görüntüsü — simülasyona geçmek kanıtı zayıflatırdı. Uçuş yığınıyla
+konuşma yeteneğini TEKNOFEST istemcisiyle gösteriyoruz."*
+
 ---
 
 ## Katman 2 — KAYITLI GÖRSEL (risksiz yedek)

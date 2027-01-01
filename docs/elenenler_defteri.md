@@ -148,14 +148,35 @@ denenmediği yazıldı. Özet:
 | Wise-IoU v3 | Çözdüğü sorun gürültülü etiket; bizim etiketlerimiz VisDrone’un resmî etiketleri |
 | Inner-IoU, MPDIoU | Kanıtları tek birer uygulama makalesinden; Shape-IoU varken ikinci kayıp varyantı GPU saatine değmez |
 
-Denenmeye **seçilenler** ve gerekçeleri: ,
-Tarama 5. Seçim ölçütü: bizim ölçülmüş bir bulgumuzla bağlantılı olması,
+Denenmeye **seçilenler**: AB-22 SPD-Conv, AB-23 Shape-IoU ve AB-24
+Soft-NMS — üçü de Tarama 5'ten. Seçim ölçütü: bizim ölçülmüş bir bulgumuzla bağlantılı olması,
 donanıma sığması ve denediğimiz eksenin tekrarı olmaması.
 
 > **Bir yan bulgu:** InterpIoU (arXiv 2507.12420) *“IoU kayıplarındaki
 > geometrik ceza terimleri küçük kutularda kararsızlaşıyor”* diyor. Bu bizim
 > A9 sonucumuzun (uyarlanan ağırlık −0,0184 ile zarar verdi) literatürdeki
 > karşılığı. Negatif sonucumuz artık *açıklanmış* bir negatif sonuç.
+
+### C5 — ArduPilot / PX4 SITL simülasyonu
+
+**Fikir:** Sistemi bir uçuş simülatörüne bağlayıp jüriye orada göstermek.
+
+**Neden yapılmadı.** Üç sebep, en önemlisi ilki:
+
+1. **Kanıtı zayıflatırdı.** VisDrone gerçek İHA kamerası görüntüsüdür;
+   SITL + Gazebo sentetik sahne üretir. "Gerçek hava görüntüsünde
+   çalışıyor"dan "simülasyonda çalışıyor"a geçmek geri adımdır.
+2. **Yanlış katman.** SITL uçuş kontrolünü (otopilot, PID, MAVLink)
+   simüle eder. Bu proje bir algılama projesi; SITL'in simüle ettiği
+   katmanda bizim katkımız yok.
+3. **Zaman ve risk.** Windows'ta WSL + Gazebo kamera eklentisi +
+   MAVLink köprüsü: iyimser 2-3 gün, sunuma 7 gün kala, çalışan bir
+   demoyu riske atarak.
+
+**Yerine ne var.** TEKNOFEST istemcisi (`src/uav_perception/io/`) dış
+sunucuyla konuşabildiğimizi zaten gösteriyor; yerel benzetim kipi
+modülleri bağımsız koşturuyor (NFR_002). Ayrıntı ve jüriye verilecek
+cevap: [juri_demo_plani.md](juri_demo_plani.md).
 
 ## D. Kontrol edilip "sorun değilmiş" çıkanlar
 

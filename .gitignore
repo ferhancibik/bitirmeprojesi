@@ -65,3 +65,8 @@ sim/ornek/k4_ucus_karesi.png
 # belgeler. Egitim gunlukleri bundan cok daha buyuk olacagi icin bu kural
 # sekiz kol daha yazmadan once konuldu.
 runs/gece_gunlukleri/*.log
+
+# Kutulu kare gorselleri: 35 kare ~12 MB, betikle yeniden uretilir.
+# Yalniz juriye gosterilecek montaj depoda tutulur.
+runs/degerlendirme/kutulu_kareler/*
+!runs/degerlendirme/kutulu_kareler/montaj.jpg
