@@ -72,7 +72,8 @@ yok ve araç 5 m adıma hızlanıyor. Kesintideki ortalama hata, 3 tohum:
 - Araçta yükseklik sabittir. İHA'da her karede ölçülmesi gerekir ve zemin düz olmayabilir.
 - Tek dizi olduğu için güven aralığı verilmedi.
 - **Mid-Air** indirilemedi. Yerine **EuRoC V1_01_easy** kullanıldı ve VO ilk kez
-  gerçek İHA uçuşunda sınandı (kesintide %19,9 sürüklenme; otomobilde %50,3).
+  gerçek İHA uçuşunda sınandı ve ÇALIŞMADIĞI ölçüldü: adım yönü hatası 91,8°,
+  yani kestirim rastgele. Eksik olan ölçek değil yönelim.
   Ayrıntı ve şekil: [hipotez_sonuclari.md](hipotez_sonuclari.md). Açık kalan:
   AB-16'nın IMU kolu (EuRoC'ta IMU var, henüz kullanılmadı) ve H3'ün süre
   taramasının İHA verisinde tekrarı.

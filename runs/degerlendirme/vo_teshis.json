@@ -1,0 +1,36 @@
+[
+  {
+    "kume": "KITTI (otomobil, 10 Hz)",
+    "saglikli": {
+      "adim": 89,
+      "yon_ortanca_derece": 1.6,
+      "yon_90_uzeri_yuzde": 0.0,
+      "uzunluk_orani_ortanca": 1.006,
+      "gercek_adim_cm_ortanca": 91.38
+    },
+    "kesinti": {
+      "adim": 60,
+      "yon_ortanca_derece": 2.5,
+      "yon_90_uzeri_yuzde": 0.0,
+      "uzunluk_orani_ortanca": 2.065,
+      "gercek_adim_cm_ortanca": 45.27
+    }
+  },
+  {
+    "kume": "EuRoC (quadrotor, 20 Hz)",
+    "saglikli": {
+      "adim": 1673,
+      "yon_ortanca_derece": 84.3,
+      "yon_90_uzeri_yuzde": 45.4,
+      "uzunluk_orani_ortanca": 3.252,
+      "gercek_adim_cm_ortanca": 1.84
+    },
+    "kesinti": {
+      "adim": 1141,
+      "yon_ortanca_derece": 91.8,
+      "yon_90_uzeri_yuzde": 51.1,
+      "uzunluk_orani_ortanca": 2.352,
+      "gercek_adim_cm_ortanca": 2.43
+    }
+  }
+]

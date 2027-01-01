@@ -86,22 +86,67 @@ aynı tutuldu (%60 sağlıklı GPS, %40 kesinti).
 
 ![VO kesinti](sekiller/sekil8_vo_kesinti.png)
 
-**Tahminimiz yanlış çıktı.** Quadrotorun altı serbestlik dereceli, hızlı dönüşlü
-hareketinin otomobilin düzlemsel hareketinden *daha zor* olmasını bekliyorduk;
-tersi oldu. En olası açıklama, otomobilin ileri hareketinin monoküler esas
-matris için **dejenere yakını** bir durum olmasıdır: kaçış noktasına yakın
-noktalar az paralaks üretir. Quadrotor ise bol dönüş ve yanal hareketle iyi
-paralaks veriyor, üstelik iç mekânda dokulu yüzeyler yakında.
+**İlk yorumumuz yanlıştı ve aynı gece düzeltildi.** Bu tabloya bakıp
+"quadrotor otomobilden iyi, çünkü dönüşleri bol paralaks veriyor" yazmıştık.
+Yanlış. Toplam hata yanıltıcı bir ölçüttür; ardışık adımların **yönü**
+ölçülünce tablo tersine döndü.
 
-**Ne kapandı, ne kapanmadı.** VO artık kendi görev profilinde — gerçek İHA
-uçuşunda — sınanmıştır; bu açık konu kapandı. Ama **H3'ün kendisi EuRoC'ta
-süpürülmedi**: burada tek bir kesinti noktası ölçüldü, KITTI'deki gibi 1-6
-saniyelik süre taraması yapılmadı. H3'ün "hata süreyle tekdüze artar" iddiası
-hâlâ yalnız araç verisinde sınanmıştır.
+### Hata nereden geliyor? (`scripts/vo_teshis.py`)
 
-**Ve %19,9 iyi bir sayı değildir.** 27 metre yol sonunda 5,4 metre hata,
-seyrüsefer için kullanılamaz. Bulgu şudur: baseline VO, GPS kesintisinde
-konumu *kabaca* tutar, ama tek başına yeterli değildir.
+Ölçüt, ardışık kareler arası yer değiştirme vektörüdür: tahmin edilen adımla
+gerçek adım arasındaki açı. 0° = yön doğru, 90° = tahmin gerçekle **ilişkisiz**.
+
+| | Adım yönü hatası (ortanca) | 90°'den kötü adım | Uzunluk oranı | Gerçek adım |
+|---|---|---|---|---|
+| KITTI, sağlıklı | 1,6° | %0,0 | 1,01 | 91,4 cm |
+| KITTI, kesinti | 2,5° | %0,0 | 2,06 | 45,3 cm |
+| EuRoC, sağlıklı | 84,3° | %45,4 | 3,25 | 1,8 cm |
+| EuRoC, kesinti | **91,8°** | **%51,1** | 2,35 | 2,4 cm |
+
+![VO teşhis](sekiller/sekil8_vo_kesinti.png)
+
+Otomobilde VO **çalışıyor**: yön neredeyse kusursuz (1,6°), bütün kesinti
+hatası ölçekten geliyor (uzunluk oranı 2,06) — ve bu zaten yükseklikten ölçek
+koluyla 5,6 kat düzeliyor. Quadrotorda VO **çalışmıyor**: yön rastgele.
+EuRoC'un düşük görünen %19,9 sürüklenmesi bir başarı değil; drone küçük bir
+odada kaldığı için rastgele yürüyüşün sınırlı kalmasının sonucu.
+
+### Üç hipotez, ikisi ölçümle çürütüldü
+
+1. **Paralaks yetersizliği?** 20 Hz'de kare başına hareket 2 cm; monoküler esas
+   matrisin yön kestirmesi için az. Kare atlayıp adımı 48,9 cm'e çıkardık
+   (KITTI'nin 45,3 cm'iyle eşit). Toplam hata 5,38 → 3,19 m düştü **ama yön
+   87,2° kaldı.** Hata, tahminler düzeldiği için değil biriken rastgele adım
+   azaldığı için düşmüştü. ÇÜRÜTÜLDÜ.
+2. **Ölçek bilinmiyor?** Gerçek adım uzunluğu yer gerçeğinden okunup VO'ya
+   verildi (`scripts/vo_olcek_tavani.py`, oracle — sonuç değil üst sınır).
+   Yön 91,8° → 92,3°, yani hiç düzelmedi. **Stereo yazmak boşa emek olurdu.**
+   ÇÜRÜTÜLDÜ.
+3. **Dönüş kayması?** VO dönüşü biriktiriyor (`_global_R`). Yer gerçeği
+   kuaterniyonlarıyla karşılaştırıldı: takip hiç kopmuyor (900 karede 0 kayıp),
+   ama biriken dönüş **100. karede 155° sapmış** — gerçek toplam dönüşten
+   (106°) büyük. Beş saniyede yön tamamen kayboluyor. **DOĞRULANDI.**
+
+Kök neden budur: `_metric_step` yükseklik verilmediğinde her kare için 1.0
+döndürür, yani VO her karede aynı mesafenin kat edildiğini varsayar. Otomobilde
+hız neredeyse sabit (std/ortalama 0,31; duran kare yok) ve varsayım tutar.
+Quadrotorda tutmaz (std/ortalama 0,51; karelerin %5,1'i neredeyse duruyor):
+drone asılı dururken `recoverPose`'un döndürdüğü yön gürültüdür ve VO o
+gürültüye tam boy bir adım çarpar. Bu adımlar hem konumu hem biriken dönüşü
+bozar.
+
+### Ne kapandı, ne kapanmadı
+
+- **Kapandı:** "VO İHA uçuşunda hiç sınanmadı." Sınandı ve çalışmadığı,
+  *nedeniyle birlikte* gösterildi.
+- **Kapanmadı:** H3'ün kendisi. H3 "hata kesinti süresiyle tekdüze artar" der;
+  EuRoC'ta süre taraması yapılmadı. Zaten yön rastgeleyken böyle bir tarama
+  anlamlı olmazdı.
+- **Çözüm yönü:** Eksik olan ölçek değil **yönelimdir**. EuRoC'un 200 Hz IMU'su
+  kullanılmıyor; jiroskop kısa pencerede yönelimi görsel kestirimlerden çok
+  daha güvenilir verir. Gerçek sistemlerin görsel-**ataletsel** odometri
+  kullanmasının sebebi tam olarak budur. AB-16'nın ertelenen IMU kolu bu
+  ölçümle gerekçelenmiştir.
 
 ## H4: Kalibrasyon
 

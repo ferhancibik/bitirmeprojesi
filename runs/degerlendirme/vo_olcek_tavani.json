@@ -1,0 +1,11 @@
+{
+  "deney": "TAVAN (oracle olcek) -- sonuc degil, ust sinir",
+  "kare": 2871,
+  "kesinti_ortalama_m": 5.7842,
+  "yon_ortanca_derece": 92.3,
+  "yon_90_uzeri_yuzde": 51.5,
+  "karsilastirma_olceksiz": {
+    "kesinti_ortalama_m": 5.3782,
+    "yon_ortanca_derece": 91.8
+  }
+}

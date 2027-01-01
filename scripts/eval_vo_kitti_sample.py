@@ -80,6 +80,13 @@ def main() -> None:
 
     preds = np.array(preds)
 
+    # Teshis icin diziler saklanir (scripts/vo_teshis.py bunlari okur).
+    kayit = Path(__file__).resolve().parent.parent / "runs" / "degerlendirme"
+    kayit.mkdir(parents=True, exist_ok=True)
+    np.save(kayit / "vo_kitti.tahmin.npy", preds)
+    np.save(kayit / "vo_kitti.gercek.npy", gt_positions)
+    np.save(kayit / "vo_kitti.sinir.npy", np.array([healthy_until]))
+
     healthy_err = mean_euclidean_error(preds[:healthy_until], gt_positions[:healthy_until])
     healthy_rmse = rmse(preds[:healthy_until], gt_positions[:healthy_until])
     outage_err = mean_euclidean_error(preds[healthy_until:], gt_positions[healthy_until:])

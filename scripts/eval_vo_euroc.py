@@ -83,6 +83,10 @@ def esle(kare_z: np.ndarray, yg_z: np.ndarray) -> np.ndarray:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-kare", type=int, default=0, help="0 = hepsi")
+    ap.add_argument("--kare-atla", type=int, default=1,
+                    help="her N. kare islenir. Teshis: 20 Hz'de kare basina "
+                         "hareket ~2 cm; monokuler esas matris bu kadar kucuk "
+                         "otelemede yon kestiremez. Atlamak paralaksi buyutur.")
     ns = ap.parse_args()
 
     kare_z, dosya = csv_oku(DIZI / "cam0" / "data.csv", 1)
@@ -99,6 +103,9 @@ def main() -> int:
     konum = yg_konum[indis]
     n = len(kare_z) if not ns.max_kare else min(ns.max_kare, len(kare_z))
     dosya, konum = dosya[:n], konum[:n]
+    if ns.kare_atla > 1:
+        dosya, konum = dosya[::ns.kare_atla], konum[::ns.kare_atla]
+        n = len(dosya)
 
     sapma_ms = float(np.abs(kare_z[:n] - yg_z[indis[:n]]).mean() / 1e6)
     print(f"kare {n} (yer gercegi araligi disinda {atilan} kare atildi), "
@@ -129,7 +136,7 @@ def main() -> int:
 
     tahmin = np.array(tahmin)
     sonuc = {
-        "dizi": "EuRoC V1_01_easy", "kare": n, "atilan_kare": atilan, "saglikli_kare": sinir,
+        "dizi": "EuRoC V1_01_easy", "kare_atla": ns.kare_atla, "kare": n, "atilan_kare": atilan, "saglikli_kare": sinir,
         "kesinti_kare": n - sinir, "zaman_sapmasi_ms": round(sapma_ms, 3),
         "saglikli_ortalama_m": round(float(mean_euclidean_error(tahmin[:sinir], konum[:sinir])), 4),
         "saglikli_rmse_m": round(float(rmse(tahmin[:sinir], konum[:sinir])), 4),
@@ -141,7 +148,8 @@ def main() -> int:
     for k, v in sonuc.items():
         print(f"  {k:24s} {v}")
 
-    cikti = KOK / "runs" / "degerlendirme" / "vo_euroc.json"
+    ek = "" if ns.kare_atla == 1 else f"_atla{ns.kare_atla}"
+    cikti = KOK / "runs" / "degerlendirme" / f"vo_euroc{ek}.json"
     cikti.parent.mkdir(parents=True, exist_ok=True)
     cikti.write_text(json.dumps(sonuc, indent=2, ensure_ascii=False), encoding="utf-8")
     np.save(cikti.with_suffix(".tahmin.npy"), tahmin)

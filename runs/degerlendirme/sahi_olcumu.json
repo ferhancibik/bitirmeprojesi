@@ -1,20 +1,20 @@
 {
-  "goruntu": 40,
-  "toplam_gercek_kutu": 3125,
-  "guven_esigi": 0.35,
-  "iou_esigi": 0.5,
-  "imgsz": 1600,
-  "duz": {
-    "ortalama_ms": 484.57668000191916,
-    "yakalanan": 1702.0,
+  "not": "SAHI iki ayri ayarla olculdu; ilk kosu imgsz verilmeden (model varsayilani 640), ikincisi bizim dedektorumuzle esit (1600).",
+  "taban": {
+    "ortalama_ms": 387.14624750136863,
     "recall": 0.54464
   },
-  "sahi": {
-    "ortalama_ms": 1590.6842149983277,
-    "yakalanan": 1878.0,
-    "recall": 0.60096,
-    "dilim": "640x640, %20 ortusme"
+  "sahi_640_varsayilan": {
+    "ortalama_ms": 1590.7,
+    "recall": 0.601,
+    "sure_carpani": 3.28
   },
-  "sure_carpani": 3.282626425588676,
-  "recall_farki": 0.05632000000000004
+  "sahi_1600_esitlenmis": {
+    "ortalama_ms": 3632.34177249833,
+    "recall": 0.57312,
+    "sure_carpani": 9.3823504578473
+  },
+  "goruntu": 40,
+  "guven_esigi": 0.35,
+  "iou_esigi": 0.5
 }

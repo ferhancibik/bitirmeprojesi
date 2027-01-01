@@ -1,0 +1,15 @@
+{
+  "dizi": "EuRoC V1_01_easy",
+  "kare_atla": 10,
+  "kare": 288,
+  "atilan_kare": 41,
+  "saglikli_kare": 172,
+  "kesinti_kare": 116,
+  "zaman_sapmasi_ms": 0.0,
+  "saglikli_ortalama_m": 1.1207,
+  "saglikli_rmse_m": 1.4889,
+  "kesinti_ortalama_m": 3.4311,
+  "kesinti_rmse_m": 3.4852,
+  "tum_dizi_ortalama_m": 2.0513,
+  "yol_uzunlugu_m": 57.55
+}

@@ -1,0 +1,58 @@
+{
+  "goruntu": 40,
+  "imgsz": 1600,
+  "guven": 0.35,
+  "kollar": [
+    {
+      "ad": "parcali KAPALI (sistem varsayilani)",
+      "tile_grid": null,
+      "birlestirme": 0.5,
+      "ortalama_ms": 370.9304024989251,
+      "yakalanan": 1702,
+      "gercek": 3125,
+      "recall": 0.54464
+    },
+    {
+      "ad": "parcali ACIK 2x2, birlestirme 0.40",
+      "tile_grid": [
+        2,
+        2
+      ],
+      "birlestirme": 0.4,
+      "ortalama_ms": 1244.0375125021092,
+      "yakalanan": 1960,
+      "gercek": 3125,
+      "recall": 0.6272,
+      "sure_carpani": 3.3538300018578666,
+      "recall_farki": 0.08255999999999997
+    },
+    {
+      "ad": "parcali ACIK 2x2, birlestirme 0.50",
+      "tile_grid": [
+        2,
+        2
+      ],
+      "birlestirme": 0.5,
+      "ortalama_ms": 1163.1238325018785,
+      "yakalanan": 1990,
+      "gercek": 3125,
+      "recall": 0.6368,
+      "sure_carpani": 3.135692908065817,
+      "recall_farki": 0.09216000000000002
+    },
+    {
+      "ad": "parcali ACIK 2x2, birlestirme 0.60",
+      "tile_grid": [
+        2,
+        2
+      ],
+      "birlestirme": 0.6,
+      "ortalama_ms": 1743.2094350020634,
+      "yakalanan": 2012,
+      "gercek": 3125,
+      "recall": 0.64384,
+      "sure_carpani": 4.699559333120759,
+      "recall_farki": 0.09919999999999995
+    }
+  ]
+}
