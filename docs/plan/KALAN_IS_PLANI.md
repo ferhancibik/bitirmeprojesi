@@ -746,3 +746,10 @@ Proje şunların **hepsi** sağlandığında biter:
 Kalan iş **yeni bir sistem kurmak değil** — mevcut sistemdeki üç boşluğu kapatmak:
 *doğru veri*, *dürüst ölçüm*, *vaat edilen güvenilirlik katmanı*.
 Üçü de tanımlı, bölünmüş ve ölçülebilir.
+
+- [ ] **yolo11s satırını sessiz makinede yeniden ölç** (eş-gecikme). `@960` ve
+      `@1280` değerleri kirli: ölçüm sırasında ayrı bir işlemci işi koşuyordu
+      ve yolo11s satırında 1600, 1280'den hızlı görünüyor — fiziksel olarak
+      imkânsız. Karar bu kollara dayanmıyor (ikisi de bütçeyi aşıyor) ama
+      tablo düzeltilmeli. GPU boşalınca: `py scripts/es_gecikme.py --butce-ms 33`
+      ve başka hiçbir iş koşmasın. Ayrıntı: `docs/es_gecikme.md` bölüm H2.
