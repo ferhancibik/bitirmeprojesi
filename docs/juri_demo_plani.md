@@ -61,7 +61,7 @@ farklı sorulara cevap verir ve jüri sorarsa böyle açıklanmalı.
 
 ---
 
-## ArduPilot / PX4 simülasyonu kurulsun mu? — HAYIR
+## ArduPilot / PX4 simülasyonu kurulsun mu? — DEMO için HAYIR
 
 Değerlendirildi ve **yapılmamasına karar verildi.** Gerekçe:
 
@@ -87,6 +87,12 @@ akışını boru hattına besleme. İyimser tahminle 2–3 gün — raporun ve s
 TEKNOFEST istemcisiyle gösteriyor (`src/uav_perception/io/`), ve yerel
 benzetim kipi modülleri bağımsız koşturuyor (NFR_002). "Gerçek uçuş
 yığınına bağlanabilir mi" sorusunun cevabı bu.
+
+> **Ama odometri ÖLÇÜMÜ için Gazebo ayrı bir konu ve kurulacak.**
+> Görsel odometrinin hatasını ölçmek kesin gerçek konum ister; gerçek
+> videoda o yok. TEKNOFEST şartnamesi pozisyonu **%40** ile puanlıyor.
+> Bkz. [elenenler_defteri.md](elenenler_defteri.md) C5 ve
+> [plan/GAZEBO_PLANI.md](plan/GAZEBO_PLANI.md).
 
 **Jüri sorarsa verilecek cevap:** *"SITL'i değerlendirdik. Uçuş kontrolünü
 simüle ediyor, algılamayı değil; ve elimizdeki veri zaten gerçek İHA

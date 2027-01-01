@@ -157,7 +157,12 @@ donanıma sığması ve denediğimiz eksenin tekrarı olmaması.
 > A9 sonucumuzun (uyarlanan ağırlık −0,0184 ile zarar verdi) literatürdeki
 > karşılığı. Negatif sonucumuz artık *açıklanmış* bir negatif sonuç.
 
-### C5 — ArduPilot / PX4 SITL simülasyonu
+### C5 — ArduPilot / PX4 SITL: DEMO için hayır, ÖLÇÜM için evet
+
+**Bu madde 1 Ocak 2027'de DÜZELTİLDİ.** İlk hâli "simülasyon kurulmayacak"
+diyordu; bu yanlıştı, çünkü iki ayrı soruyu tek soru sanmıştım.
+
+**Soru A — jüriye göstermek için SITL kuralım mı? HAYIR.**
 
 **Fikir:** Sistemi bir uçuş simülatörüne bağlayıp jüriye orada göstermek.
 
@@ -172,6 +177,23 @@ donanıma sığması ve denediğimiz eksenin tekrarı olmaması.
 3. **Zaman ve risk.** Windows'ta WSL + Gazebo kamera eklentisi +
    MAVLink köprüsü: iyimser 2-3 gün, sunuma 7 gün kala, çalışan bir
    demoyu riske atarak.
+
+**Soru B — odometriyi ÖLÇMEK için Gazebo kuralım mı? EVET, kurulacak.**
+
+Bu bambaşka bir gerekçe ve hâlâ geçerli: görsel odometrinin hatasını
+ölçmek için her karenin **kesin gerçek konumu** gerekiyor; gerçek İHA
+videosunda o yok. Şu an odometri yalnız KITTI **araç** verisinde
+ölçülmüş durumda, havada hiç ölçülmedi.
+
+Üstelik TEKNOFEST şartnamesi pozisyon kestirimini **%40** ile
+puanlıyor — en büyük kalem, ve bizim en zayıf tarafımız
+([teknofest_sartname_ozeti.md](teknofest_sartname_ozeti.md)).
+
+Plan 31 Aralık 2026'da yazıldı ([plan/GAZEBO_PLANI.md](plan/GAZEBO_PLANI.md))
+ve Soru A'nın gerekçeleriyle çelişmiyor: ROS 2 atılıyor, PX4 isteğe
+bağlı, yalnız **kamera + yörünge + kesin konum** kuruluyor (S1, ~1 gün).
+Kritik basamak K2 (WSL'de kameranın görüntü üretmesi) ve ona **2
+saatten fazla uğraşılmayacak** kuralı var.
 
 **Yerine ne var.** TEKNOFEST istemcisi (`src/uav_perception/io/`) dış
 sunucuyla konuşabildiğimizi zaten gösteriyor; yerel benzetim kipi
