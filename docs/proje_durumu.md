@@ -1,5 +1,15 @@
 # Proje Durumu (guncelleme: 2026-12-27)
 
+> **GÜNCEL SAYILAR BURADA DEĞİL (1 Ocak 2027).** Aşağıdaki
+> `mAP50=0.589 / Taşıt 0.766 / İnsan 0.412` üçlüsü **eski** `yolov10n`
+> modelinin **doğrulama** kümesindeki sonucudur ve tarihsel kayıt olarak
+> duruyor. Güncel sistem modeli `yolo11n_visdrone_v3.pt`, **resmî test-dev**
+> kümesinde (1037 görüntü, 49.503 kutu): **mAP50 0,6181 · Taşıt 0,8380 ·
+> İnsan 0,3982** (doğrulamada 0,7295). Kaynak: `docs/model_olcum_v3.json`,
+> 1 Ocak 2027'de bağımsız olarak yeniden üretildi. Test sayısı da 70 değil
+> **285**. Sunumda kullanılacak sayılar için `docs/sunum/savunma_notlari.md`.
+
+
 Bu dosya, hoca sunumu/kontrolu oncesi hizli bir ozet olarak tutulur.
 Detaylar icin README.md (mimari + kurulum) ve docs/ altindaki diger
 notlara bakin.
