@@ -465,7 +465,18 @@ def decide(score, threshold) -> Literal["karar", "cekin"]
 
 ### Kabul kriteri
 - [x] İHA uçuşunda taban VO ölçüldü ✅ **EuRoC ile YAPILDI** (1 Ocak 2027) — Mid-Air alınamadı, yerine EuRoC V1_01_easy kullanıldı (ETH Zurich, gerçek quadrotor, Vicon yer gerçeği, KITTI ile aynı protokol). Taban ÇALIŞMADI: adım yönü 91,8° yani rastgele. Sebep teşhis edildi (3 hipotez, 2'si çürütüldü) ve **AB-17 ile düzeltildi**: jiroskop yönelim + bilinen-dönüş öteleme → 1,15 m / 19,9°, yani 4,7 kat iyi. bkz. [hipotez_sonuclari.md](../hipotez_sonuclari.md)
-- [ ] Ölçek kaynağı (stereo ya da ivmeölçer) eklensin mi? — tavan ölçüldü: 1,7 kat kazanç kaldı (1,15 → 0,68 m). KULLANICI KARARI bekliyor; azalan getiri olduğu söylendi
+- [x] Ölçek kaynağı (stereo ya da ivmeölçer) eklensin mi? — **KARAR: stereo EKLENMEYECEK.**
+  Gerekçe ölçüme dayanıyor ve üçü birden: (1) İhtiyaç duyulan yetenek **zaten kodda**:
+  `_metric_step`, `camera_height_m` verilince zemin düzlemini üçgenleyip ölçeği
+  metrikleştiriyor. (2) **Zaten ölçüldü ve çalışıyor**: AB-16 kol B, KITTI kesinti
+  hatasını 15,14 m → **1,70 m**'ye indirdi (8,9 kat). (3) Stereo ikinci kamera,
+  yeni kalibrasyon ve yeni arıza kipi demek; sunuma bir hafta kala bunu almak
+  kazancıyla orantısız. Gerçek İHA'da irtifa ölçer zaten var, ikinci kamera yok.
+  **Dürüstlük notu:** yükseklikten ölçek nadir bakan bir İHA dizisinde yer
+  gerçeğiyle sınanmadı (elimizde öyle bir dizi yok). EuRoC'ta denenmedi çünkü
+  oradaki kamera ileri bakıyor ve ortam kapalı — zemin düzlemi varsayımı tutmaz.
+  Kanıt KITTI'den geliyor; nadir kamera için varsayım KITTI'dekinden **daha**
+  elverişli, ama bu bir çıkarım, ölçüm değil. Rapora böyle yazılacak.
 - [x] En az **bir** ölçek kurtarma yöntemi denendi
 - [x] Önce/sonra tablosu: kesinti hatası ne kadar düştü?
 - [x] İyileşme olmadıysa **neden olmadığı** yazılı
