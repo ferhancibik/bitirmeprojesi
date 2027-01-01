@@ -63,3 +63,44 @@ iyimserlikten değerlidir.
 - Kollar 50 turda, 640 pikselde koşuldu; sistem 1600 pikselde çalışıyor.
   Bir kolun 640'taki kazancı 1600'de aynen tekrarlanmayabilir.
 - Test kümesi bir kez kullanılır. Eşik ve ayar seçimleri doğrulamada yapılır.
+
+---
+
+## Ek (05:50, eş-gecikme sonucundan sonra; kol sonuçları HÂLÂ yok)
+
+Bu ek, **kolların sonuçları görülmeden** yazıldı; yalnız eş-gecikme
+ölçümünün ilk 11 kolu görüldü. Yukarıdaki seçim ölçütü değişmiyor;
+eklenen şey seçimden *sonraki* adım.
+
+### Neden ek gerekti: P2 örneği
+
+Eş-gecikme ölçümü somut bir uyarı verdi. P2 başlıklı model:
+
+| çözünürlük | yolo11n | yolo11n+P2 | fark |
+|---|---|---|---|
+| 640 | 0,4512 | 0,4714 | **+0,0202** |
+| 1600 | 0,5868 | 0,5778 | **−0,0090** |
+
+640'ta kazandıran şey 1600'de **kaybettiriyor** — üstelik süre 23,2 ms'den
+42,9 ms'ye çıkıp bütçeyi de aşıyor.
+
+**Yorum:** P2 başlığı çözünürlüğün *tamamlayıcısı* değil, **ikamesi.**
+İkisi de ince ölçek detayı ekliyor; biri varken öteki pek bir şey katmıyor
+ama bedelini ödetiyor. Bu, M5 kolunun 640'taki +0,0354'lük kazancına
+bakıp P2'yi sisteme almanın **yanlış** olacağını gösteriyor.
+
+### Eklenen adım: kazanan kol dağıtım koşullarında doğrulanacak
+
+AB-18/20/8/21 hepsi 640'ta, 50 turda koşuluyor (kontrolle kıyaslanabilsin
+diye). Ama sistem **1600 piksel**te çalışıyor. P2 örneği iki düzeyin aynı
+şeyi söylemediğini kanıtladı. Bu yüzden:
+
+1. 640'ta eleme yapılır (yukarıdaki ölçütle).
+2. Kazanan kol, **dağıtılan modelin tarifiyle** yeniden eğitilir: v3 gibi
+   960 pikselte eğitim, 1600 pikselte kullanım.
+3. Sistem modeliyle (v3, 1600'de mAP50 0,6155) karşılaştırılır.
+4. **O karşılaştırmayı geçmeyen kol sisteme alınmaz**, 640'ta ne kadar
+   kazandırmış olursa olsun.
+
+Rapora girecek cümle: *640'taki ablasyon bir eleme aracıdır, dağıtım
+kararı değildir.*

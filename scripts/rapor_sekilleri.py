@@ -750,6 +750,73 @@ def sekil_sinif_esigi(cikti: Path) -> None:
     kaydet(f, cikti / "sekil13_esik_takasi.png")
 
 
+# ---------------------------------------------------------------- sekil 14
+def sekil_es_gecikme(cikti: Path) -> None:
+    """Es-gecikme secimi: 33 ms butcesinde hangi (model, cozunurluk) cifti?
+
+    Tek panel, tek takas: x uctan uca sure, y mAP50. Her egri bir model,
+    her nokta bir cozunurluk. Butce dikey cizgi.
+    """
+    d = json.loads((KOK / "runs" / "degerlendirme" / "es_gecikme.json")
+                   .read_text(encoding="utf-8"))
+    butce = d["butce_ms"]
+    kollar = d["kollar"]
+    renkler = {"yolo11n": MAVI, "yolo11n+P2": TURUNCU, "yolo11s": TEAL, "yolo11m": MOR}
+
+    f, s = plt.subplots(figsize=(8.4, 4.4), dpi=200)
+    s.axvspan(0, butce, color=TEAL, alpha=0.07, zorder=0)
+    s.axvline(butce, color=MUREKKEP, linestyle="--", linewidth=1.4, zorder=2)
+
+    for ad, renk in renkler.items():
+        nok = sorted((k for k in kollar if k["model"] == ad),
+                     key=lambda k: k["imgsz"])
+        if not nok:
+            continue
+        s.plot([k["ms"] for k in nok], [k["map50"] for k in nok], "-o",
+               color=renk, linewidth=2.0, markersize=6, label=ad, zorder=3)
+        for k in nok:
+            s.annotate(str(k["imgsz"]), (k["ms"], k["map50"]),
+                       textcoords="offset points", xytext=(6, -10),
+                       fontsize=7.5, color=MUREKKEP, alpha=0.85)
+
+    sigan = [k for k in kollar if k["butceye_siger"]]
+    if sigan:
+        en = max(sigan, key=lambda k: k["map50"])
+        s.plot([en["ms"]], [en["map50"]], "o", markersize=15,
+               markerfacecolor="none", markeredgecolor=MUREKKEP,
+               markeredgewidth=1.8, zorder=6)
+        s.annotate(f"butcede en iyi:\n{en['model']} @{en['imgsz']}",
+                   (en["ms"], en["map50"]), textcoords="offset points",
+                   xytext=(-12, 22), fontsize=8.5, color=MUREKKEP,
+                   fontweight="bold", ha="right")
+
+    s.text(butce - 1.2, s.get_ylim()[0] + 0.012, f"{butce:g} ms butcesi",
+           rotation=90, fontsize=8.5, color=MUREKKEP, ha="right", va="bottom")
+    s.set_xscale("log")
+    s.set_xlabel("Uctan uca sure [ms]  (on isleme + cikarim + NMS, log olcek)",
+                 color=MUREKKEP, fontsize=9.5)
+    s.set_ylabel("Test mAP50", color=MUREKKEP, fontsize=9.5)
+    s.legend(frameon=False, fontsize=9, labelcolor=MUREKKEP, loc="lower right")
+    s.grid(True, color=SILIK, alpha=0.25, linewidth=0.6)
+    s.set_axisbelow(True)
+    for k in ("top", "right"):
+        s.spines[k].set_visible(False)
+    for k in ("left", "bottom"):
+        s.spines[k].set_color(SILIK)
+        s.spines[k].set_linewidth(0.8)
+    s.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+
+    f.suptitle("Dogru soru: \"hangi model\" degil, \"butcede hangi cift\"",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.10)
+    f.text(0.02, 1.015,
+           "Cikarim cozunurlugu egitimden bagimsiz degistirilebilir, yeniden "
+           "egitim gerekmez. Noktalardaki sayilar cozunurluk.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil14_es_gecikme.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -768,6 +835,8 @@ def main() -> int:
     sekil_gurultu(a.cikti)
     sekil_baglam(a.cikti)
     sekil_sinif_esigi(a.cikti)
+    if (KOK / "runs" / "degerlendirme" / "es_gecikme.json").exists():
+        sekil_es_gecikme(a.cikti)
     return 0
 
 
