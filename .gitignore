@@ -73,3 +73,4 @@ runs/degerlendirme/kutulu_kareler/*
 
 # rapor taslagi Word ciktisi: betikle yeniden uretilir
 docs/rapor/*.docx
+docs/rapor/*.pptx
