@@ -1,0 +1,16 @@
+# AB-26: v3 egitim listesi + 182 sert negatif goruntu.
+#
+# Sert negatifler: gercek VisDrone goruntuleri, v3 bunlarda hayalet
+# UAP/UAI gordu (206 hayalet, en yuksek guven 0,9265). Etiketlerinde
+# UAP/UAI kutusu YOK -- Tasit/Insan kutulari duruyor. Amac modele
+# "cati ve otopark iniss pisti degildir" dedirtmek.
+#
+# Dogrulama seti v3 ile AYNI birakildi ki karsilastirma gecerli olsun.
+names:
+  0: Tasit
+  1: Insan
+  2: UAP
+  3: UAI
+path: C:\Users\ferhan\Desktop\bitirme-projesi\runs\experiments\ab26_sert_negatif
+train: C:\Users\ferhan\Desktop\bitirme-projesi\runs\experiments\ab26_sert_negatif\ab26.txt
+val: C:\Users\ferhan\Desktop\bitirme-projesi\data\processed\synth3_val\images\val

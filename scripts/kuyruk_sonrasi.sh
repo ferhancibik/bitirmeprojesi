@@ -14,7 +14,14 @@
 #    yani cok daha fazla kutu dondurur -- cokusun sebebi tahmin degil
 #    olcum olsun diye goruntu basina kutu sayisi da kaydediliyor.
 #
-# SIRA: once gecikme (sessiz makine ister), sonra tarama (GPU kullanir).
+# 3) AB-26 SERT NEGATIF EGITIMI. Madencilik 182 goruntu hasat etti ama
+#    onlarla egitim kuyrukta yoktu -- hasat tek basina bir sonuc degil.
+#    v3'un egitim listesine (800 goruntu) 182 sert negatif eklendi;
+#    dogrulama seti v3 ile AYNI birakildi ki karsilastirma gecerli olsun.
+#    Tarif de v3 ile ayni: 20 tur, 640 px, v3 agirligindan devam.
+#
+# SIRA: once gecikme (sessiz makine ister), sonra tarama (kisa, GPU),
+# en sonda egitim (uzun, GPU).
 #
 # BEKLEME KOSULU: "dosya su kadar satir oldu" gibi dolayli bir olcut degil,
 # GPU'da hesap yapan surec kalmamasi. Uc ARDISIK dakika bos gorulmeli;
@@ -47,7 +54,7 @@ echo "=== kuyruk bitti, makine sogumaya birakiliyor (3 dk) : $(date +%H:%M) ==="
 sleep 180
 
 echo ""
-echo "=== 1/2 es-gecikme TEMIZ olcumu : $(date +%H:%M) ==="
+echo "=== 1/3 es-gecikme TEMIZ olcumu : $(date +%H:%M) ==="
 py scripts/es_gecikme.py --butce-ms 33 > "$G/es_gecikme_temiz.log" 2>&1
 kod=$?
 echo "cikis: $kod"
@@ -56,8 +63,13 @@ if [ "$kod" -eq 3 ]; then
 fi
 
 echo ""
-echo "=== 2/2 AB-24 sigma taramasi (0.5 / 1.0 / 2.0) : $(date +%H:%M) ==="
+echo "=== 2/3 AB-24 sigma taramasi (0.5 / 1.0 / 2.0) : $(date +%H:%M) ==="
 py scripts/eval_soft_nms.py --sigma 0.5,1.0,2.0 > "$G/ab24_sigma_tarama.log" 2>&1
+echo "cikis: $?"
+
+echo ""
+echo "=== 3/3 AB-26 sert negatif egitimi : $(date +%H:%M) ==="
+py scripts/train_detector.py   --data runs/experiments/ab26_sert_negatif/ab26.yaml   --model models/yolo11n_visdrone_v3.pt   --imgsz 640 --batch 8 --epochs 20 --device 0 --seed 42 --patience 100   --name ab26_sert_negatif > "$G/ab26_sert_negatif.log" 2>&1
 echo "cikis: $?"
 
 echo ""
