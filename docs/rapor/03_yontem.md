@@ -24,7 +24,7 @@ hattı olarak tasarlanmıştır. Akış sırasıyla şu aşamalardan geçer:
 5. **İniş uygunluğu.** Tespit edilen aday alanlar, üzerlerinde hareketli nesne
    bulunup bulunmadığına ve zamansal tutarlılığa göre değerlendirilir.
 6. **Görsel odometri.** GPS kesintisi senaryosunda ardışık karelerden özellik
-   eşleştirme ve öz matris çözümüyle göreli hareket kestirilir. Tek kamera
+   eşleştirme ve öz matris çözümüyle [15] göreli hareket kestirilir. Tek kamera
    ölçek belirsizliği taşıdığından, bilinen uçuş yüksekliği ölçek kaynağı
    olarak kullanılabilmektedir.
 7. **Referans eşleme.** Verilen bir referans görüntünün akış içinde hangi
@@ -64,7 +64,7 @@ Tezin yöntemsel çekirdeği budur. Model karşılaştırmaları literatürde
 çoğunlukla sabit girdi boyutunda yapılır; bu tezde karşılaştırma **gecikme
 bütçesi** ekseninde kurulmuştur.
 
-Dört model ailesi (yolo11n, yolo11n+P2, yolo11s, yolo11m) dört çözünürlükle
+Dört model ailesi (yolo11n [10], yolo11n+P2, yolo11s, yolo11m) dört çözünürlükle
 (640, 960, 1280, 1600 piksel) çaprazlanarak 16 yapılandırma oluşturulmuştur.
 Her yapılandırma için ön işleme, çıkarım ve maksimum olmayanı bastırma dahil
 **uçtan uca** süre ölçülmüş; ölçüm öncesinde ısınma geçişleri yapılmış ve

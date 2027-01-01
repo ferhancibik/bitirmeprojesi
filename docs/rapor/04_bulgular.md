@@ -38,8 +38,8 @@ olarak sunulur; bu ölçüm koşulu göstermektedir.
 
 ## 5.2. İki bütçe: 33 ms ve 1000 ms
 
-TEKNOFEST teknik şartnamesi, algoritmanın çalışma hızını puanlama kriteri
-saymamakta ve saniyede tek kare işleyen donanımı yeterli görmektedir. Bu,
+TEKNOFEST teknik şartnamesi [18], algoritmanın çalışma hızını puanlama
+kriteri saymamakta ve saniyede tek kare işleyen donanımı yeterli görmektedir. Bu,
 33 ms yerine 1000 ms'lik bir bütçe anlamına gelir ve kazananı değiştirir.
 
 **Tablo 2. Bütçe seçiminin sonuca etkisi**
@@ -76,7 +76,7 @@ koşulmuştur. Gürültü tabanı 2σ = 0,0111'dir.
 Dört müdahalenin hiçbiri bandı yukarı aşmamıştır. İkisi ise bandı **aşağı**
 yönde aşmıştır; bunlar açıklanabilir negatif sonuçlardır:
 
-- **AB-20.** InterpIoU (2025) çalışması, IoU tabanlı kayıplardaki geometrik
+- **AB-20.** InterpIoU [9] çalışması, IoU tabanlı kayıplardaki geometrik
   ceza terimlerinin küçük kutularda kararsızlaştığını belirtmektedir. Ağırlığı
   kutu boyuna göre uyarlamak tam olarak bu kararsızlığı artırmaktadır.
 - **AB-22.** SPD-Conv katmanı, girdisi dört katına çıkan yeni bir evrişimdir;
@@ -114,7 +114,7 @@ pozitiflerin altına düşmektedir. Tek bir σ değerinden genelleme yapmamak i�
 | yolo11n (kontrol) | 0,5234 | — | — |
 | yolo12n | 0,5310 | +0,0076 | gürültü içinde |
 | yolo26n (40/50 tur) | 0,5292 | +0,0058 | gürültü içinde |
-| yolov10n (40/50 tur) | — | — | gürültü içinde |
+| yolov10n [20] (40/50 tur) | — | — | gürültü içinde |
 
 Yeni sürümlerin hiçbiri, aynı eğitim tarifi altında gürültü bandını
 aşmamıştır. Bu bulgu, mimari sürüm yükseltmenin bu veri ve bu bütçede
@@ -159,7 +159,7 @@ yapılmıştır; hava aracı verisinde doğrulama henüz tamamlanmamıştır.
 |---|---|---|
 | Taban (doğrulama yok) | 0,260 | 0,761 |
 | **SIFT + RANSAC** | **0,040** | **0,964** |
-| ORB + RANSAC | 0,119 | 0,817 |
+| ORB [16] + RANSAC | 0,119 | 0,817 |
 
 Geometrik doğrulama yanlış kabulü 6,5 kat azaltırken bulma oranını da
 yükseltmektedir; yani bir takas değil, iki yönlü kazançtır.

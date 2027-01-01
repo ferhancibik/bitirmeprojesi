@@ -93,15 +93,14 @@ TEZ_ADI = "Hava Aracı Görüntülerinden Çok Görevli Algılama ve Konum Kesti
 
 CALISMA_PLANI = [
     ("Literatür taraması ve sistem tasarımı", "1 ay (Ekim)"),
-    ("Veri temini, lisans envanteri, bölme disiplini", "3 ay (Ekim–Aralık)"),
-    ("Dedektör eğitimi, değerlendirme altyapısı, ablasyonlar",
-     "3 ay (Kasım–Ocak)"),
+    ("Veri temini, lisans envanteri, bölme disiplini", "2 ay (Ekim–Kasım)"),
+    ("Boru hattı iskeleti ve modül geliştirme", "2 ay (Ekim–Kasım)"),
+    ("Dedektör eğitimi ve değerlendirme altyapısı", "2 ay (Kasım–Aralık)"),
     ("Takip, görsel odometri, referans eşleme", "1 ay (Aralık)"),
-    ("Eş-gecikme ölçüm çerçevesi ve ölçüm hijyeni", "2 ay (Ocak–Şubat)"),
+    ("Hipotez sınamaları (H1–H4)", "2 ay (Aralık–Ocak)"),
+    ("Eş-gecikme ölçümü ve ablasyon kolları", "2 ay (Aralık–Ocak)"),
     ("Güvenilirlik katmanı (konformal risk kontrolü)", "1 ay (Ocak)"),
     ("Raporlama ve sunum", "1 ay (Ocak)"),
-    ("Saha çekimi, hedef donanımda gecikme ölçümü", "3 ay (Şubat–Nisan)"),
-    ("Yarışma oturumlarına hazırlık", "2 ay (Mayıs–Haziran)"),
 ]
 
 KAYNAKCA_SLAYT = [

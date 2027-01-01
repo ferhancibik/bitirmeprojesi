@@ -92,12 +92,15 @@ Literatüre katkı iddiası üç başlıkta:
 
 ## 11. İş Paketleri ve Zamanlama
 
+Tez çalışmasının tamamı **tek öğrenci** tarafından yürütülmüştür; çizelge kişiler arası paylaşımı değil, işin zamana bölünmesini gösterir. Çalışma dört ayda tamamlanmıştır.
+
 - **İP1 — Literatür ve tasarım** (Ekim): problem tanımı, yöntem ailelerinin taranması, mimari tasarım.
-- **İP2 — Veri** (Ekim–Aralık): küme temini, lisans envanteri, dizi düzeyinde bölme, sızıntı denetimi.
-- **İP3 — Algılama** (Kasım–Ocak): dedektör eğitimi, değerlendirme altyapısı, ablasyon kolları.
+- **İP2 — Veri** (Ekim–Kasım): küme temini, lisans envanteri, dizi düzeyinde bölme, sızıntı denetimi.
+- **İP3 — Algılama** (Kasım–Aralık): dedektör eğitimi, değerlendirme altyapısı, sınıf şeması.
 - **İP4 — Modüller** (Aralık): takip ve hareket telafisi, görsel odometri, referans eşleme.
-- **İP5 — Ölçüm** (Ocak–Şubat): eş-gecikme çerçevesi, gürültü tabanı, ölçüm hijyeni bekçileri.
-- **İP6 — Güvenilirlik** (Ocak): konformal risk kontrolü, çekinme mekanizması.
-- **İP7 — Saha ve yarışma** (Şubat–Haziran): çekim, hedef donanımda ölçüm, yarışma oturumları.
+- **İP5 — Hipotez sınamaları** (Aralık–Ocak): H1–H4, ölçüm kümelerinin ayrılması.
+- **İP6 — Ölçüm ve ablasyon** (Aralık–Ocak): eş-gecikme çerçevesi, gürültü tabanı, ablasyon kolları, ölçüm hijyeni bekçileri.
+- **İP7 — Güvenilirlik** (Ocak): konformal risk kontrolü, çekinme mekanizması.
+- **İP8 — Raporlama** (Ocak): rapor, sunum, belgelerin derlenmesi.
 
 **Başlıca risk:** hedef donanımda gecikmenin dizüstü ölçümünden sapması. Azaltma: çerçeve donanımdan bağımsız kurgulandı, ölçüm hedef kartta yinelenecek.

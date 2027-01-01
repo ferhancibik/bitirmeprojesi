@@ -2,11 +2,11 @@
 
 ## 3.1. Sorunun literatürdeki tanımı
 
-Nesne tespiti literatüründe "küçük nesne" terimi genellikle MS-COCO ölçütüyle
+Nesne tespiti literatüründe "küçük nesne" terimi genellikle MS-COCO ölçütüyle [11]
 tanımlanır: alanı 32×32 pikselin altında kalan hedefler. Hava aracı
-görüntülerinde bu sınıf istisna değil **kuraldır**. Zhu vd. (2021) tarafından
+görüntülerinde bu sınıf istisna değil **kuraldır**. Zhu vd. [27] tarafından
 yayımlanan VisDrone veri kümesinde nesnelerin önemli bir bölümü bu eşiğin
-altında kalmakta, Yu vd. (2020) tarafından tanıtılan TinyPerson kümesinde ise
+altında kalmakta, Yu vd. [23] tarafından tanıtılan TinyPerson kümesinde ise
 ortalama insan yüksekliği yalnızca birkaç piksel düzeyindedir. Küçük nesnenin
 zorluğu üç mekanizmaya dayandırılır: (i) evrişimli omurgalarda ardışık
 indirgeme sonucu ince ayrıntının yok olması, (ii) çapa (anchor) tabanlı ya da
@@ -18,7 +18,7 @@ Bu üç mekanizma, literatürdeki çözüm ailelerinin de ayrım çizgisini beli
 
 ## 3.2. Çıkarım anında dilimleme
 
-Akyon vd. (2022) tarafından önerilen SAHI (Slicing Aided Hyper Inference),
+Akyon vd. [1] tarafından önerilen SAHI (Slicing Aided Hyper Inference),
 görüntüyü örtüşen dilimlere bölüp her dilimi tam çözünürlükte işleyerek küçük
 nesnenin etkin piksel sayısını artırır. Yöntemin cazibesi eğitim gerektirmemesi
 ve herhangi bir dedektörün üzerine takılabilmesidir. Bedeli ise doğrudan
@@ -28,58 +28,58 @@ karşılanamayacağı görülmüştür; ayrıntı Bölüm 5'te verilmiştir.
 
 ## 3.3. Etiket ataması ve kayıp fonksiyonu
 
-Wang vd. (2021), küçük nesnelerde IoU'nun kararsızlığını gidermek için
+Wang vd. [21], küçük nesnelerde IoU'nun kararsızlığını gidermek için
 Normalleştirilmiş Wasserstein Mesafesi'ni (NWD) önermiştir: kutu iki boyutlu
 bir Gauss dağılımı kabul edilerek dağılımlar arası mesafe ölçülür. NWD hem
 atama ölçütü hem kayıp terimi olarak kullanılabilir; bu tezde her iki yerleşim
 de ayrı ayrı denenmiştir.
 
-Xu vd. (2022) tarafından ECCV'de sunulan RFLA (Receptive Field based Label
+Xu vd. [22] tarafından ECCV'de sunulan RFLA (Receptive Field based Label
 Assignment), atamayı çapa kutusu yerine **alıcı alan** üzerinden kurar ve
-küçük nesnelerin pozitif örnek açlığını doğrudan hedefler. Daha güncel
-çalışmalar bu ekseni sürdürmektedir: DALA (2026) nesne başına pozitif örnek
-sayısını orana göre seçmeyi, E-STAL ve CASA-Net (2026) ise YOLO ailesinin
-atama mekanizmasını İHA'ya özgü biçimde yeniden düzenlemeyi önerir. FO-YOLO
-kapsamında sunulan OTA-E (2025), optimal taşıma tabanlı atamayı EIoU ile
-birleştirir.
+küçük nesnelerin pozitif örnek açlığını doğrudan hedefler. Atama ekseninin bir başka
+kolu, eşleştirmeyi bir atama problemi olarak kuran yaklaşımlardır: Ge vd. [6]
+tarafından önerilen OTA, tespit-hedef eşleşmesini optimal taşıma problemi
+olarak çözer. Bu eksende 2025–2026 tarihli güncel çalışmalar da taranmış,
+ancak tam künyelerine erişilemediği için rapora kaynak olarak
+alınmamıştır.
 
-Kayıp geometrisi ekseninde Zhang ve Zhang (2023) tarafından önerilen
-**Shape-IoU**, cezayı kutunun şekli ve ölçeğiyle ağırlıklandırır ve küçük nesne
-için ayrıca Shape-NWD varyantı önerir. Inner-IoU ve MPDIoU (2023–2024) yardımcı
-kutu ve köşe mesafesi üzerinden benzer bir amacı güder; Wise-IoU v3 ise
+Kayıp geometrisi ekseninde Zhang ve Zhang [24] tarafından önerilen
+**Shape-IoU** [24], cezayı kutunun şekli ve ölçeğiyle ağırlıklandırır ve küçük nesne
+için ayrıca Shape-NWD varyantı önerir. Inner-IoU [25] ve MPDIoU [14] yardımcı kutu ve köşe mesafesi üzerinden benzer bir amacı güder; Wise-IoU [19] ise
 gürültülü etikete dayanıklılığı hedefler.
 
-Bu ailede tezimiz açısından en öğretici kaynak **InterpIoU** (2025)
-çalışmasıdır. Yazarlar, IoU tabanlı kayıplardaki geometrik ceza terimlerinin
+Bu ailede tezimiz açısından en öğretici kaynak **InterpIoU** [9] çalışmasıdır. Yazarlar, IoU tabanlı kayıplardaki geometrik ceza terimlerinin
 küçük kutularda **kararsızlaştığını** belirtir ve ara değerlemeye dayalı bir
 çözüm önerir. Bu tezde, NWD ağırlığını kutu boyuna göre uyarlayan kol
 (AB-20) ölçülmüş ve gürültü bandının dışında **zarar verdiği** (−0,0184)
-görülmüştür. InterpIoU bu negatif sonucun nedenini bağımsız olarak
+görülmüştür. InterpIoU [9] bu negatif sonucun nedenini bağımsız olarak
 açıklamaktadır; dolayısıyla tezde bildirilen negatif sonuç, açıklaması olan
 bir negatif sonuçtur.
 
 ## 3.4. Mimari: yüksek çözünürlüklü özellik
 
-Küçük nesne için en yaygın mimari müdahale, özellik piramidine daha yüksek
-çözünürlüklü bir seviye (P2) eklemektir. Literatürde bu seçenek çoğunlukla
+Küçük nesne için en yaygın mimari müdahale, Lin vd. [12] tarafından
+önerilen özellik piramidine daha yüksek çözünürlüklü bir seviye (P2)
+eklemektir. Literatürde bu seçenek çoğunlukla
 koşulsuz bir iyileştirme olarak sunulur. Bu tezin bulgusu koşulu
 göstermektedir: P2, düşük çözünürlükte kazandırırken yüksek çözünürlükte
 kaybettirmektedir (Bölüm 5).
 
-Sunkara ve Luo (2022) tarafından ECML PKDD'de sunulan **SPD-Conv**, sorunu
+Sunkara ve Luo [17] tarafından ECML PKDD'de sunulan **SPD-Conv** [17], sorunu
 indirgeme katmanının kendisinde görür: adımlı (stride) evrişim ve havuzlama
 tamamen kaldırılıp yerine "uzayı kanala taşıma" (space-to-depth) ve adımsız
 evrişim konur. Gerekçe, adımlı indirgemenin ince ayrıntıyı yok etmesi ve bu
-kaybın en çok küçük nesnede acıtmasıdır. CPD-FCOS (2026) ölçek-yalıtılmış bir
-P2 yolu önerirken, H2-DETR (2026) hiyerarşik hibrit bir transformer mimarisi
-sunar; ikincisi bu tezin donanım bütçesine sığmamaktadır.
+kaybın en çok küçük nesnede acıtmasıdır. Taramada ölçek-yalıtılmış P2 yolu
+ve hiyerarşik hibrit transformer öneren 2026 tarihli çalışmalar da
+görülmüştür; transformer tabanlı olanlar bu tezin donanım bütçesine
+sığmadığı için denenmemiştir.
 
 ## 3.5. Süper çözünürlük ve veri yaklaşımları
 
 Girdiyi süper çözünürlükle büyütme yaklaşımı literatürde denenmiş, ancak
 hesap maliyeti ile kazanç oranı çoğu durumda doğrudan yüksek çözünürlükte
-çalışmanın gerisinde kalmıştır. Veri tarafında ise kopyala-yapıştır türü
-artırmalar ve sentetik örnek üretimi öne çıkar. Bu tezde her iki yol da
+çalışmanın gerisinde kalmıştır. Veri tarafında ise Ghiasi vd. [8] tarafından önerilen kopyala-yapıştır
+türü artırmalar ve sentetik örnek üretimi öne çıkar. Bu tezde her iki yol da
 denenmiş; sentetik veriyle eğitilen sınıfların gerçek görüntüde yanlış
 pozitif ürettiği gösterilmiştir (Bölüm 5).
 
@@ -87,18 +87,18 @@ pozitif ürettiği gösterilmiştir (Bölüm 5).
 
 Değerlendirmede kullanılan kümeler ve gerekçeleri şöyledir. **VisDrone**
 (Zhu vd., 2021) şehir içi İHA görüntülerinden oluşan ve küçük nesne
-yoğunluğu yüksek referans kümedir. **HERIDAL** (Božić-Štulić vd., 2019) arama
+yoğunluğu yüksek referans kümedir. **HERIDAL** [4] arama
 kurtarma bağlamında dağ ve kır arazisinde insan tespitine odaklanır; şehir
 dışı ortamı temsil etmesi bakımından bu tezde ayrı bir sınama kümesi olarak
 kullanılmıştır. **TinyPerson** (Yu vd., 2020) çok küçük insan hedefleri
 içerir; lisansı ticari kullanıma kapalı olduğundan yalnızca iç değerlendirmede
-kullanılmıştır. Görsel odometri sınaması için **KITTI** (Geiger vd., 2012)
+kullanılmıştır. Görsel odometri sınaması için **KITTI** [7]
 odometri dizileri kullanılmıştır.
 
 ## 3.6b. Son işlem: bastırma aşaması
 
 Küçük nesne tespitinde az tartışılan ama etkili bir eksen, ardıl işlem
-aşamasıdır. Bodla vd. (2017) tarafından ICCV'de önerilen **Soft-NMS**, klasik
+aşamasıdır. Bodla vd. [3] tarafından ICCV'de önerilen **Soft-NMS**, klasik
 maksimum olmayanı bastırma yönteminin örtüşen kutuları doğrudan silmesini
 eleştirir ve silme yerine güven skorunu örtüşme oranıyla orantılı biçimde
 azaltmayı önerir. Gerekçe, kalabalık sahnelerde birbirine yakın iki gerçek
@@ -110,8 +110,7 @@ komşusu bulunan gerçek bir tespit sıralamada aşağı düşmekte ve ortalama
 kesinlik gerilemektedir (Bölüm 5).
 
 Değerlendirme ölçütü tarafında ise literatürde mAP yaygın olarak IoU 0,5
-eşiğiyle raporlanır; TEKNOFEST teknik şartnamesi de aynı eşiği
-benimsemektedir. Bu tezde birincil ölçüt mAP50 olarak seçilmiş, ikincil
+eşiğiyle raporlanır; TEKNOFEST teknik şartnamesi [18] de aynı eşiği benimsemektedir. Bu tezde birincil ölçüt mAP50 olarak seçilmiş, ikincil
 olarak mAP50-95 izlenmiştir. Ayrıca ölçümlerin tekrarlanabilirliği için
 üç tohumla gürültü tabanı kestirilmiş ve bu bandın altındaki farklar
 sonuç sayılmamıştır; bu yaklaşım, küçük nesne literatüründe sıkça
@@ -120,12 +119,12 @@ sunulması" sorununa karşı alınmış bir önlemdir.
 
 ## 3.7. Takip, eşleme ve güvenilirlik
 
-Çoklu nesne takibinde Zhang vd. (2022) tarafından önerilen **ByteTrack**,
+Çoklu nesne takibinde Zhang vd. [26] tarafından önerilen **ByteTrack**,
 düşük güvenli tespitleri de ilişkilendirmeye katarak kalabalık sahnelerde
-kimlik tutarlılığını artırır. Referans görüntü eşlemede Lowe (2004)
-tarafından önerilen **SIFT** betimleyicileri ile Fischler ve Bolles (1981)
+kimlik tutarlılığını artırır. Referans görüntü eşlemede Lowe [13]
+tarafından önerilen **SIFT** betimleyicileri ile Fischler ve Bolles [5]
 tarafından önerilen **RANSAC** geometrik doğrulaması birlikte kullanılmıştır.
-Güvenilirlik katmanında Angelopoulos vd. (2024) tarafından ICLR'de sunulan
+Güvenilirlik katmanında Angelopoulos vd. [2] tarafından ICLR'de sunulan
 **konformal risk kontrolü** uygulanmış; böylece tespit çıktılarına istatistiksel
 garanti taşıyan bir çekinme mekanizması eklenmiştir.
 

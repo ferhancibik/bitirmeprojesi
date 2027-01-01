@@ -38,7 +38,8 @@ SATIR_BOLUM = {
 def bolumleri_oku() -> dict[str, list[str]]:
     """Butun md dosyalarini okuyup '# N.' basliklarina gore boler."""
     satirlar: list[str] = []
-    for yol in sorted(ICERIK_KLASORU.glob("*.md")):
+    # 07_sunum.md sunum betiginin girdisidir, rapora girmez
+    for yol in sorted(ICERIK_KLASORU.glob("0[1-6]_*.md")):
         satirlar.extend(yol.read_text(encoding="utf-8").splitlines())
         satirlar.append("")
 
@@ -169,7 +170,14 @@ def bolumu_yaz(hucre, satirlar: list[str]) -> None:
             p = hucre.add_paragraph()
             p.paragraph_format.left_indent = Pt(18)
             p.paragraph_format.space_after = Pt(4)
-            kalin_yaz(p, "\u2022 " + govde if not madde.group(2)[0].isdigit() else govde)
+            # numarali maddede numara KORUNUR: kaynakca numaralari metindeki
+            # koseli parantez atiflarinin karsiligidir, dusurulemez.
+            isaret = (
+                madde.group(2) + " "
+                if madde.group(2)[0].isdigit()
+                else "\u2022 "
+            )
+            kalin_yaz(p, isaret + govde)
             continue
 
         # duz paragraf: bos satira kadar birlestir
@@ -205,6 +213,12 @@ def main() -> int:
     kapak = d.tables[0]
     for r in kapak.rows:
         for h in r.cells:
+            if h.text.strip().startswith("2. Öğrencinin"):
+                p = h.add_paragraph()
+                r = p.add_run("(Tez tek öğrenci tarafından yürütülmüştür.)")
+                r.italic = True
+                r.font.size = Pt(9)
+                continue
             if h.text.strip().startswith("TEZİN ADI"):
                 p = h.add_paragraph()
                 kalin_yaz(
@@ -228,38 +242,29 @@ def main() -> int:
 
 AYLIK_PLAN = {
     "EKİM": ("Literatür taraması, veri kümelerinin incelenmesi ve lisans "
-             "denetimi, sistem mimarisinin tasarlanması", "1, 2, 3"),
-    "KASIM": ("Boru hattı iskeleti, veri hazırlama ve bölme disiplini, ilk "
-              "dedektör eğitimi", "2, 3"),
-    "ARALIK": ("Takip ve hareket telafisi, görsel odometri, referans görüntü "
-               "eşleme modülleri; hipotez sınamaları", "2, 3"),
-    "OCAK": ("Eş-gecikme ölçümü, ablasyon kolları, güvenilirlik katmanı, "
-             "raporlama ve sunum", "1, 2, 3"),
-    "ŞUBAT": ("Saha çekimi, hava aracı verisiyle odometri doğrulaması, "
-              "yarışma ön raporu", "1, 3"),
-    "MART": ("Sert negatif madenciliğiyle yeniden eğitim, sınıf şemasının "
-             "gözden geçirilmesi", "2"),
-    "NİSAN": ("Çevrimiçi benzetim yarışmasına hazırlık, uçtan uca dayanıklılık "
-              "sınamaları", "1, 2, 3"),
-    "MAYIS": ("Donanım üzerinde alan denemeleri, gecikme ölçümünün hedef "
-              "donanımda yinelenmesi", "2, 3"),
-    "HAZİRAN": ("Yarışma oturumlarına hazırlık, nihai rapor ve sunum", "1, 2, 3"),
+             "envanteri, sistem mimarisinin tasarlanması", "Tez öğrencisi"),
+    "KASIM": ("Boru hattı iskeleti, veri hazırlama ve dizi düzeyinde bölme, "
+              "ilk dedektör eğitimi, değerlendirme altyapısı", "Tez öğrencisi"),
+    "ARALIK": ("Takip ve hareket telafisi, görsel odometri, referans eşleme; "
+               "hipotez sınamaları ve eş-gecikme ölçümünün kurulması",
+               "Tez öğrencisi"),
+    "OCAK": ("Ablasyon kolları, sert negatif madenciliği, güvenilirlik "
+             "katmanı, raporlama ve sunum", "Tez öğrencisi"),
 }
 
 GANTT = [
     ("Literatür taraması ve problem tanımı", ["EKİM"]),
     ("Veri kümelerinin temini ve lisans envanteri", ["EKİM", "KASIM"]),
-    ("Sistem mimarisi ve boru hattı iskeleti", ["KASIM"]),
-    ("Veri hazırlama ve bölme disiplini", ["KASIM", "ARALIK"]),
-    ("Dedektör eğitimi ve değerlendirme altyapısı", ["KASIM", "ARALIK", "OCAK"]),
+    ("Sistem mimarisi ve boru hattı iskeleti", ["EKİM", "KASIM"]),
+    ("Veri hazırlama ve bölme disiplini", ["KASIM"]),
+    ("Dedektör eğitimi ve değerlendirme altyapısı", ["KASIM", "ARALIK"]),
     ("Takip ve kamera hareketi telafisi", ["ARALIK"]),
-    ("Görsel odometri", ["ARALIK", "ŞUBAT"]),
+    ("Görsel odometri", ["ARALIK"]),
     ("Referans görüntü eşleme", ["ARALIK"]),
     ("Hipotez sınamaları (H1–H4)", ["ARALIK", "OCAK"]),
-    ("Eş-gecikme ölçümü ve ablasyon kolları", ["OCAK", "ŞUBAT"]),
+    ("Eş-gecikme ölçümü ve ablasyon kolları", ["ARALIK", "OCAK"]),
     ("Güvenilirlik katmanı (konformal risk kontrolü)", ["OCAK"]),
-    ("Saha çekimi, raporlama, sunum ve yarışma hazırlığı",
-     ["OCAK", "ŞUBAT", "MART", "NİSAN", "MAYIS", "HAZİRAN"]),
+    ("Raporlama ve sunum", ["OCAK"]),
 ]
 
 

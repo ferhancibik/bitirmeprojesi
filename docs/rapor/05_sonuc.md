@@ -56,17 +56,28 @@ sayılmamış ve denenip başarısız olan her yol gerekçesiyle kayda geçirilm
 
 # 8. İş - Zaman - Görev Paylaşım Planı
 
-Proje üç kişilik bir ekiple yürütülmüş, dosya sahipliği çakışmayacak biçimde
-bölünmüştür.
+Tez çalışmasının tamamı tek öğrenci tarafından yürütülmüştür; literatür
+taraması, veri hazırlama, model eğitimi, ölçüm altyapısı, yazılım geliştirme
+ve raporlama işlerinin hepsi aynı kişiye aittir. Bu nedenle aşağıdaki çizelge
+kişiler arası bir paylaşım değil, **işin zamana bölünmesidir.**
 
-| Kişi | Sorumluluk alanı | Başlıca çıktılar |
+Çalışma dört ayda (Ekim – Ocak) tamamlanmıştır. İşler birbirine bağımlı olduğu
+için sıra rastgele değildir: veri bölme disiplini kurulmadan eğitim, gürültü
+tabanı kestirilmeden de ablasyon yorumlanmamıştır.
+
+| İş paketi | Dönem | İçerik |
 |---|---|---|
-| Öğrenci 1 | Proje yönetimi, raporlama, sunum, lisans envanteri | Rapor, sunum, veri lisans denetimi, saha çekimi |
-| Öğrenci 2 | Veri ve model mühendisliği | Veri hazırlama, eğitim koşuları, ablasyon kolları, eş-gecikme ölçümü |
-| Öğrenci 3 | Sistem ve güvenilirlik mühendisliği | Boru hattı, takip, odometri, referans eşleme, güvenilirlik katmanı, testler |
+| İP1 — Literatür ve tasarım | Ekim | Problem tanımı, yöntem ailelerinin taranması, sistem mimarisinin tasarlanması |
+| İP2 — Veri | Ekim – Kasım | Küme temini, lisans envanteri, dizi düzeyinde bölme, sızıntı denetimi |
+| İP3 — Algılama | Kasım – Aralık | Dedektör eğitimi, değerlendirme altyapısı, sınıf şeması |
+| İP4 — Modüller | Aralık | Takip ve hareket telafisi, görsel odometri, referans eşleme |
+| İP5 — Hipotez sınamaları | Aralık – Ocak | H1–H4 sınamaları, ölçüm kümelerinin ayrılması |
+| İP6 — Ölçüm ve ablasyon | Aralık – Ocak | Eş-gecikme çerçevesi, gürültü tabanı, ablasyon kolları, ölçüm hijyeni bekçileri |
+| İP7 — Güvenilirlik | Ocak | Konformal risk kontrolü, çekinme mekanizması |
+| İP8 — Raporlama | Ocak | Rapor, sunum, belgelerin derlenmesi |
 
-Aylık iş dağılımı ve Gantt çizelgesi aşağıdaki şablon
-tablolarında verilmiştir.
+Aylık iş dağılımı ve Gantt çizelgesi aşağıdaki şablon tablolarında
+verilmiştir.
 
 ---
 
