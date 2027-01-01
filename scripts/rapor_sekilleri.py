@@ -643,6 +643,55 @@ def sekil_gurultu(cikti: Path) -> None:
     kaydet(f, cikti / "sekil11_gurultu_tabani.png")
 
 
+# ---------------------------------------------------------------- sekil 12
+def sekil_baglam(cikti: Path) -> None:
+    """Denenip ELENEN yontem: baglam duyarli kopyala-yapistir.
+
+    Tek olcu (cevre rengi farki), tek panel. Iki dagilim ust uste bindigi
+    icin dolgu degil cizgi kullanilir.
+    """
+    d = np.load(KOK / "runs" / "degerlendirme" / "baglam_dagilim.npy",
+                allow_pickle=True).item()
+    gg, gr = d["gercek"], d["rastgele"]
+    kenarlar = np.linspace(0, 90, 46)
+
+    f, s = plt.subplots(figsize=(8.2, 3.9), dpi=200)
+    s.hist(gg, bins=kenarlar, histtype="step", color=TEAL, linewidth=2.2,
+           label=f"iki GERCEK insan konumu arasi (n={len(gg)})")
+    s.hist(gr, bins=kenarlar, histtype="step", color=TURUNCU, linewidth=2.2,
+           label=f"gercek konum ile RASTGELE nokta arasi (n={len(gr)})")
+    for v, renk in ((np.median(gg), TEAL), (np.median(gr), TURUNCU)):
+        s.axvline(v, color=renk, linestyle="--", linewidth=1.2, alpha=0.8)
+    s.text(np.median(gg) - 1.5, s.get_ylim()[1] * 0.93, f"ortanca {np.median(gg):.1f}",
+           fontsize=8.5, color=MUREKKEP, ha="right", fontweight="bold")
+    s.text(np.median(gr) + 1.5, s.get_ylim()[1] * 0.93, f"ortanca {np.median(gr):.1f}",
+           fontsize=8.5, color=MUREKKEP, ha="left", fontweight="bold")
+
+    s.set_xlabel("Cevre rengi farki (kanal basina ortalama mutlak fark)",
+                 color=MUREKKEP, fontsize=9.5)
+    s.set_ylabel("Cift sayisi", color=MUREKKEP, fontsize=9.5)
+    s.legend(frameon=False, fontsize=8.5, labelcolor=MUREKKEP)
+    s.grid(True, color=SILIK, alpha=0.25, linewidth=0.6)
+    s.set_axisbelow(True)
+    for k in ("top", "right"):
+        s.spines[k].set_visible(False)
+    for k in ("left", "bottom"):
+        s.spines[k].set_color(SILIK)
+        s.spines[k].set_linewidth(0.8)
+    s.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+
+    f.suptitle("Denendi ve ELENDI: baglam duyarli kopyala-yapistir",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.12)
+    f.text(0.02, 1.015,
+           "Fikir: yayayi agac tepesine yapistirma, cevresi benzesen yere yapistir. "
+           "Olcum fikri curuttu -- esik 28'de gercek ciftlerin %63,9'u gecerken "
+           "rastgelelerin de %45,4'u geciyor.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil12_baglam_elendi.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -659,6 +708,7 @@ def main() -> int:
     sekil_imu(a.cikti)
     sekil_atayici(a.cikti)
     sekil_gurultu(a.cikti)
+    sekil_baglam(a.cikti)
     return 0
 
 
