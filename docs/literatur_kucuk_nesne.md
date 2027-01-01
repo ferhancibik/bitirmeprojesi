@@ -239,3 +239,50 @@ sorusunun ölçülmüş yanıtı elimizde olacak. Tek başına hiçbiri bunu sö
 eğitimden **önce** sınıf adından doğrular, tutmazsa 2 koduyla durur; ayrıca
 `iou_calculation` hiç çağrılmadıysa sonunda uyarır. Bu gece bir kez sahte
 "sonuç" üretme riski yaşandı (Ultralytics'in iç içe çıktı yolu), bir daha olmasın.
+
+---
+
+## Tarama 4 — Sayılarımız literatüre göre nerede duruyor?
+
+**Neden bu tarama.** Jürinin soracağı kaçınılmaz soru: *"İnsan'da 0,1965
+iyi bir sayı mı?"* Tek başına bakıldığında kötü görünür. Bağlamı olmadan
+savunulamaz.
+
+**Sorgu:** `VisDrone pedestrian person class AP small object YOLO reported
+results benchmark comparison 2025` (genişletilmiş arama)
+
+**Bulunanlar ve sayıları.**
+
+| Kaynak | Ne bildiriyor |
+|---|---|
+| SF-YOLO, IET Image Processing 2025 (hakemli) | pedestrian mAP50 %32,8; People %23,6. **YOLOv8n tabanı: pedestrian %24,1, People %13,7** |
+| YOLOv12 tabanlı çerçeve (PMC) | Pedestrian 68,80; Person 55,0 — ölçüt ve bölme belirtilmemiş |
+| HuggingFace yolo26 kartları | biri pedestrian 36,78 / people 21,58; diğeri 65,63 / 51,64 — aynı aileden iki kart, iki farklı dünya |
+| Çözünürlük çalışması (GitHub) | çözünürlük iki katına çıkınca en küçük sınıflarda en büyük kazanç (pedestrian +%78, people +%85) |
+
+**Bizim yerimiz.** İnsan sınıfımız VisDrone'un `pedestrian` ve `people`
+sınıflarının **birleşimi**. Test-dev'de mAP50 **0,1965**. SF-YOLO'nun
+YOLOv8n tabanı bu iki sınıfta %24,1 ve %13,7 veriyor; birleşik bir sınıfın
+ikisinin arasına düşmesi beklenir — **0,1965 tam oraya düşüyor.**
+
+Yani: sayı düşük, ama bu veri kümesinde bir nano-model için **beklenen
+aralıkta.** Zaaf bizim hattımıza özgü bir kusur değil; VisDrone'da insan
+sınıfı herkes için zor. SF-YOLO gibi özel mimariler %32,8'e çıkıyor ve
+bunu ağır mimari değişiklikleriyle yapıyor.
+
+**Ve bu tam olarak AB-18/AB-20/AB-21'in saldırdığı yer.** Çözünürlük
+çalışmasının bulgusu da bizimkiyle uyuşuyor: en küçük sınıflarda en büyük
+kazanç. Biz çözünürlüğü zaten 1600'e çıkarmıştık (AB-1); şimdi atama ve
+veri tarafını deniyoruz.
+
+**Kıyas sınırları — rapora mutlaka yazılacak.** Bu tablodaki sayılar
+birbiriyle bile kıyaslanamaz, bizimkiyle de tam kıyaslanamaz:
+- kimi `val`, kimi `test-dev` bildiriyor (test-dev daha zordur)
+- kimi mAP@0,5, kimi mAP@0,5:0,95
+- kimi `pedestrian` ile `people`yi ayrı, kimi birleşik veriyor
+- bizim sınıf şemamız 4 sınıfa indirgenmiş, onlarınki 10 sınıf
+
+Bu yüzden karşılaştırma **sıralama değil, büyüklük mertebesi** düzeyinde
+okunmalı: "aynı mertebede miyiz?" sorusuna evet diyebiliriz, "daha iyiyiz"
+ya da "daha kötüyüz" diyemeyiz. Hakemli tek sağlam referans SF-YOLO;
+diğerleri model kartı ya da öğrenci çalışması.
