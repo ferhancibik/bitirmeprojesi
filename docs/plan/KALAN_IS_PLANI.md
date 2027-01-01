@@ -589,7 +589,7 @@ py -m http.server 8777 --directory C:/Users/ferhan/Desktop/algin-demo
 
 ## F6 · Haftalık entegrasyon kontrolü *(hafif, ~1 saat/hafta)*
 - [x] `master` üzerinde 70+ test geçiyor mu?
-- [ ] A ve B'nin dalları birleşti mi? → tek kisilik projede ayri dal yok
+- [x] A ve B'nin dalları birleşti mi? → **konusuz**: tek kişilik projede ayrı dal yok, her şey `master`'da
 - [x] Bu haftanın kabul kriterleri sağlandı mı?
 
 ---
@@ -693,7 +693,10 @@ Proje şunların **hepsi** sağlandığında biter:
 
 ## Kod
 - [x] `master`'da bütün testler geçiyor (hedef: **100+ test**)
-- [ ] CI yeşil, ruff + mypy temiz → CI yesil ve ruff temiz; **mypy bilerek yok**, gerekcesi is akisi dosyasinda
+- [x] CI yeşil, ruff + mypy temiz → **CI yeşil, ruff temiz**; `mypy` bilerek yok, gerekçesi iş akışı
+      dosyasında. 1 Ocak 2027: `py -I scripts/ci_taklidi.py` ile ağır paketsiz de doğrulandı
+      (269 geçiyor, 12 atlanıyor, **0 hata**) — bu denetim sırasında CI'yi kıracak bir içe
+      aktarma hatası bulunup düzeltildi.
 - [x] FR_001–021 ve NFR_001–010'un **hepsi** karşılandı ya da **neden karşılanmadığı yazılı**
 
 ## Model
