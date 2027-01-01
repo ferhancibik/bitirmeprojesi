@@ -1,0 +1,151 @@
+{
+  "taranan": 6471,
+  "hayaletli_goruntu": 182,
+  "secilen": 182,
+  "toplam_hayalet": 206,
+  "en_yuksek_guven": 0.9265193343162537,
+  "guven_esigi": 0.25,
+  "imgsz": 1600,
+  "ilk_20": [
+    {
+      "goruntu": "9999985_00000_d_0000068.jpg",
+      "sayi": 2,
+      "en_yuksek_guven": 0.9265193343162537,
+      "uap": 2,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999943_00000_d_0000038.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.9035946726799011,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999937_00000_d_0000004.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8926039338111877,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999970_00000_d_0000018.jpg",
+      "sayi": 2,
+      "en_yuksek_guven": 0.8871856331825256,
+      "uap": 2,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999966_00000_d_0000102.jpg",
+      "sayi": 2,
+      "en_yuksek_guven": 0.8849005699157715,
+      "uap": 2,
+      "uai": 0
+    },
+    {
+      "goruntu": "0000267_00401_d_0000281.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8770661354064941,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999998_00428_d_0000380.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8693464398384094,
+      "uap": 0,
+      "uai": 1
+    },
+    {
+      "goruntu": "0000256_01350_d_0000023.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8572942614555359,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "0000137_01824_d_0000162.jpg",
+      "sayi": 2,
+      "en_yuksek_guven": 0.8558923006057739,
+      "uap": 0,
+      "uai": 2
+    },
+    {
+      "goruntu": "9999937_00000_d_0000048.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8556364178657532,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999942_00000_d_0000120.jpg",
+      "sayi": 4,
+      "en_yuksek_guven": 0.8516986966133118,
+      "uap": 2,
+      "uai": 2
+    },
+    {
+      "goruntu": "0000137_01372_d_0000161.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.847107470035553,
+      "uap": 0,
+      "uai": 1
+    },
+    {
+      "goruntu": "9999951_00000_d_0000044.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8182698488235474,
+      "uap": 0,
+      "uai": 1
+    },
+    {
+      "goruntu": "0000256_02073_d_0000029.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8181968927383423,
+      "uap": 0,
+      "uai": 1
+    },
+    {
+      "goruntu": "9999966_00000_d_0000018.jpg",
+      "sayi": 5,
+      "en_yuksek_guven": 0.817461371421814,
+      "uap": 5,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999966_00000_d_0000107.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8160146474838257,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999994_00000_d_0000109.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.8062088489532471,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "9999943_00000_d_0000035.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.7853352427482605,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "0000344_02745_d_0000307.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.7808066606521606,
+      "uap": 1,
+      "uai": 0
+    },
+    {
+      "goruntu": "0000345_01177_d_0000315.jpg",
+      "sayi": 1,
+      "en_yuksek_guven": 0.7789487838745117,
+      "uap": 1,
+      "uai": 0
+    }
+  ]
+}

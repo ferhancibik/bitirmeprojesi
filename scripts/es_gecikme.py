@@ -97,6 +97,31 @@ def gecikme_olc(model: YOLO, imgsz: int, device: str, n: int = 40) -> dict:
     return d
 
 
+def tutarlilik_bekcisi(sonuc: list[dict]) -> list[str]:
+    """Ayni model icin cozunurluk arttikca sure de artmali.
+
+    SESSIZ BASARISIZLIK BEKCISI. 1 Ocak 2027 olcumunde yolo11m 1280 pikselde
+    960 pikselden HIZLI cikti (60,3 ms < 92,8 ms). Bu fiziksel olarak
+    imkansiz: ayni model, daha cok piksel, daha az sure olamaz. Sebep
+    olcumun paylasilan islemcide yapilmis olmasiydi. Boyle bir tablo
+    sessizce rapora girmesin diye betik hata ile cikar.
+    """
+    ihlal: list[str] = []
+    modeller: dict[str, list[dict]] = {}
+    for k in sonuc:
+        modeller.setdefault(k["model"], []).append(k)
+    for ad, kollar in modeller.items():
+        sirali = sorted(kollar, key=lambda k: k["imgsz"])
+        for onceki, simdiki in zip(sirali, sirali[1:]):
+            if simdiki["ms"] < onceki["ms"]:
+                ihlal.append(
+                    f"{ad}: {simdiki['imgsz']} px {simdiki['ms']:.1f} ms, "
+                    f"{onceki['imgsz']} px {onceki['ms']:.1f} ms "
+                    f"-- buyuk cozunurluk daha hizli gorunuyor"
+                )
+    return ihlal
+
+
 def main() -> int:
     a = argparse.ArgumentParser()
     a.add_argument("--butce-ms", type=float, default=33.0)
@@ -149,6 +174,16 @@ def main() -> int:
     else:
         print("hicbir kol butceye sigmadi")
     print(f"yazildi: {ns.cikti}")
+
+    ihlal = tutarlilik_bekcisi(sonuc)
+    if ihlal:
+        print()
+        print("OLCUM KIRLI -- cozunurluk/sure siralamasi ters:")
+        for satir in ihlal:
+            print("  " + satir)
+        print("Makine olcum sirasinda bos degildi. Bu tablo rapora GIRMEMELI;")
+        print("olcumu hicbir is kosmazken tekrarla.")
+        return 3
     return 0
 
 
