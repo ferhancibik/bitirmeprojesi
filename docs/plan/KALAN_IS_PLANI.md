@@ -756,3 +756,15 @@ Kalan iş **yeni bir sistem kurmak değil** — mevcut sistemdeki üç boşluğu
       imkânsız. Karar bu kollara dayanmıyor (ikisi de bütçeyi aşıyor) ama
       tablo düzeltilmeli. GPU boşalınca: `py scripts/es_gecikme.py --butce-ms 33`
       ve başka hiçbir iş koşmasın. Ayrıntı: `docs/es_gecikme.md` bölüm H2.
+
+- [ ] **1920 pikseli dene (ucuz, egitim yok)** — es-gecikme olcumu n@1600'un
+      23,2 ms'de kaldigini, yani **10 ms bosluk** oldugunu gosterdi; cozunurluk
+      artisi da tekduze kazandiriyordu (0,4512 → 0,5392 → 0,5757 → 0,5868).
+      1920 butceye sigarsa kazanc bedavaya gelir. **Beklenti dusuk tutulmali:**
+      1280→1600 yalnizca +0,011 verdi, yani 1600→1920 buyuk olasilikla gurultu
+      esiginin (0,0111) icinde kalir; ayrica model 960'ta egitildi, cozunurluk
+      acildikca olcek uyumsuzlugu buyuyor. Yine de 6 dakikalik bir dogrulama
+      kosusu. GPU bosalinca:
+      `py scripts/es_gecikme.py --butce-ms 33` icindeki COZUNURLUK listesine
+      1920 eklenip yalniz yolo11n kolu kosulabilir.
+
