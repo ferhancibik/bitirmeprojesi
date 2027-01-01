@@ -69,6 +69,8 @@ def main() -> int:
     a.add_argument("--batch", type=int, default=8)
     a.add_argument("--device", default="0")
     a.add_argument("--seed", type=int, default=42)
+    a.add_argument("--workers", type=int, default=2,
+                   help="1 Ocak 2027: 8 isciyle kosarken bir isci cokup egitim dustu")
     a.add_argument("--olcek", type=float, default=0.7,
                    help="sekil agirligi ussu; makalenin varsayilani 0,7")
     a.add_argument("--name", default=None)
@@ -85,7 +87,8 @@ def main() -> int:
     ad = ns.name or f"ab23_shapeiou_o{ns.olcek:g}"
     YOLO(ns.model).train(
         data=ns.data, epochs=ns.epochs, imgsz=ns.imgsz, batch=ns.batch,
-        seed=ns.seed, device=ns.device, name=ad, project=ns.project)
+        seed=ns.seed, device=ns.device, name=ad, project=ns.project,
+        workers=ns.workers)
 
     if SAYAC["cagri"] == 0:
         print("YAMA TUTMADI -- sonuc Shape-IoU'yu yansitmiyor", file=sys.stderr)

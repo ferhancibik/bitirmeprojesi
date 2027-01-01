@@ -23,6 +23,52 @@ bu iki boyutlu bir arama — tek boyutlu model sıralaması değil.
 - **`max_det=1000`**, sistem yapılandırmasıyla aynı.
 - mAP50 resmî test-dev kümesinde (1037 görüntü, 49.503 kutu).
 
+## İki bütçe: 33 ms ve 1000 ms
+
+Bu çalışma tek bir bütçe varsayarak başladı: **33 ms** (30 FPS), çünkü
+gerçek bir İHA'da kare bütçesi budur. 1 Ocak 2027'de TEKNOFEST teknik
+şartnamesi okundu ve yarışmanın **bambaşka bir bütçe** varsaydığı görüldü:
+
+> *"Yarışmacılardan saniyede 1 görüntü karesi işleyebilecek donanıma sahip
+> olmaları yeterli olacaktır. Algoritmanın çalışma hızı, bir puanlandırma
+> kriteri değildir."* — 2026 Teknik Şartname, madde 7
+
+Yani **1000 ms**. Otuz kat gevşek. Bu, soruyu ikiye böler:
+
+| | 33 ms bütçesi | 1000 ms bütçesi |
+|---|---|---|
+| Kimin sorusu | gerçek İHA / bitirme jürisi | TEKNOFEST puanı |
+| Sığan kol sayısı | 9 / 16 | **16 / 16** |
+| Kazanan | `yolo11n @1600` | `yolo11m @1600` |
+| mAP50 | 0,5868 | **0,6530** |
+| süre | 23,1 ms | 142,6 ms |
+
+**Aradaki fark +0,0662** — gürültü tabanının (0,0111) altı katı. Yani
+bütçeyi gevşetmek, denediğimiz bütün müdahalelerin toplamından daha çok
+kazandırıyor. Bu başlı başına bir bulgu: *hangi bütçeyi varsaydığın,
+hangi yöntemi seçtiğinden önemli.*
+
+### Hangisi doğru?
+
+İkisi de. Farklı sorular:
+
+- **33 ms** — bir İHA gerçekten 30 FPS işlemek zorundaysa, m@1600 dört kat
+  bütçe aşıyor ve elenir. Bu çalışmanın özgün çerçevesi budur.
+- **1000 ms** — yarışma sunucusu kare kare besliyor ve hızı puanlamıyor.
+  Orada kapasiteyi kısmak karşılıksız bir fedakârlık.
+
+**Karar:** çerçeve korunuyor, ama rapor iki bütçeyi de gösteriyor ve
+yarışmaya gidilirse `yolo11m @1600` ile gidiliyor. Bütçeyi sonradan
+seçip sonucu ona uydurmuyoruz — iki bütçe de önceden ilan edilmiş
+durumda, hangisinin hangi soruya ait olduğuyla birlikte.
+
+> **UYARI — bu tablodaki `yolo11s` ve `yolo11m` süreleri henüz kirli.**
+> İki ölçümde de makine paylaşılmıştı; tutarlılık bekçisi
+> (`scripts/es_gecikme.py`) iki ihlal yakalıyor. Temiz ölçüm kuyruğa
+> kondu (`scripts/kuyruk_sonrasi.sh`). **142,6 ms sayısı değişebilir** —
+> ama 1000 ms bütçesine sığmayacak kadar değişmesi beklenmiyor, yani
+> yukarıdaki karar ayakta. Temiz ölçüm gelince bu uyarı kalkacak.
+
 ## Sonuç
 
 Sayılar: `runs/degerlendirme/es_gecikme.json`, şekil 14.

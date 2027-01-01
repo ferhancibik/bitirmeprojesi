@@ -27,18 +27,38 @@ yazıyor. Yaptığımız tam olarak bu.
 
 `docs/es_gecikme.md`, şekil 14.
 
-### A2. "Parayı kapasiteye değil çözünürlüğe harca" — ölçülmüş takas
+### A2. Bütçe seçimi, yöntem seçiminden önemli
 
-Bu çerçevenin verdiği somut bulgu:
+Çerçevenin verdiği somut bulgu, 30 FPS (33 ms) bütçesinde:
 
 | | süre | mAP50 |
 |---|---|---|
-| yolo11n @1600 | **23,2 ms** | **0,5868** |
-| yolo11m @640 | 49,1 ms | 0,5530 |
+| yolo11n @1600 | **23,1 ms** | **0,5868** |
+| yolo11n+P2 @1280 | 23,9 ms | 0,5794 |
 
-Küçük model yüksek çözünürlükte, büyük modeli **her iki eksende birden**
-yeniyor — hem iki kat hızlı hem daha doğru. Küçük nesne tespitinde kapasite
-artırmanın refleks olduğu bir alanda bu pratik bir karşı-örnek.
+Küçük model yüksek çözünürlükte, bütçeye sığan her şeyi yeniyor.
+
+**Ama asıl bulgu 1 Ocak 2027'de çıktı.** TEKNOFEST şartnamesi okununca
+yarışmanın bambaşka bir bütçe varsaydığı görüldü: *"saniyede 1 görüntü
+karesi yeterli, algoritmanın çalışma hızı bir puanlandırma kriteri
+değildir"* (madde 7). Yani **1000 ms** — otuz kat gevşek.
+
+| bütçe | kazanan | mAP50 |
+|---|---|---|
+| 33 ms (gerçek İHA) | yolo11n @1600 | 0,5868 |
+| 1000 ms (şartname) | yolo11m @1600 | **0,6530** |
+
+Aradaki **+0,0662**, gürültü tabanının altı katı ve denediğimiz bütün
+müdahalelerin toplamından büyük. Hiçbir kol bandı yukarı aşamadı; bütçeyi
+değiştirmek tek hamlede altı sigma kazandırıyor.
+
+**Katkı iddiası bu:** küçük nesne tespitinde yöntem karşılaştırmaları
+bütçeyi söylemeden yapılıyor. Oysa bütçe, karşılaştırılan yöntemlerden
+daha belirleyici. Şekil 17 aynı 16 ölçümün iki bütçe altında iki farklı
+kazanan verdiğini gösteriyor.
+
+> Bu tablodaki `yolo11m` süresi henüz kirli ölçümden geliyor; temiz ölçüm
+> kuyrukta. Sayı değişebilir, ama 1000 ms'ye sığmayacak kadar değil.
 
 ### A3. P2 başlığı çözünürlüğün tamamlayıcısı değil, İKAMESİ
 

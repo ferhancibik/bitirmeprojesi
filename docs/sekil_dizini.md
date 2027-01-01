@@ -21,6 +21,7 @@ Açıklamalar şekillerin kendi üretici belgelerinden alındı.
 | 14 | `sekil14_es_gecikme.png` | Doğru soru "hangi model" değil, **"bütçede hangi çift"** | `es_gecikme.md` |
 | 15 | `sekil15_gece_ablasyonlari.png` | Dört müdahale denendi; **tek ölçülebilir fark bir kayıp** | `ablasyon_veri_model.md` |
 | 16 | `sekil16_ab5_metrik_secimi.png` | Aynı kol, iki test kümesi: **metriği yanlış seçmek kolu gömüyordu** | `ablasyon_veri_model.md`, AB-5 |
+| 17 | `sekil17_iki_butce.png` | Ayni 16 kol, iki gecikme butcesi: 33 ms'de yolo11n@1600, 1000 ms'de yolo11m@1600 kazaniyor | es_gecikme.md, teknofest_sartname_ozeti.md |
 
 ## Anlatı sırası önerisi
 

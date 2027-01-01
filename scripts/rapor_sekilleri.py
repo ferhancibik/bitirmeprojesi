@@ -920,6 +920,98 @@ def sekil_ab5_metrik(cikti: Path) -> None:
     kaydet(f, cikti / "sekil16_ab5_metrik_secimi.png")
 
 
+def sekil_iki_butce(cikti: Path) -> None:
+    """Sekil 17: ayni 16 kol, iki farkli gecikme butcesi altinda.
+
+    33 ms gercek IHA butcesi (bu calismanin cercevesi), 1000 ms TEKNOFEST
+    sartnamesinin butcesi ("saniyede 1 kare yeterli, hiz puanlanmiyor").
+    Ayni olcum, iki farkli kazanan.
+    """
+    import json
+    veri = json.loads((KOK / "runs/degerlendirme/es_gecikme.json").read_text(
+        encoding="utf-8"))
+    kollar = veri["kollar"]
+
+    # Kirli satirlari isaretle: ayni model icin cozunurluk artarken sure
+    # azaliyorsa o modelin butun satirlari supheli.
+    kirli = set()
+    aile = {}
+    for k in kollar:
+        aile.setdefault(k["model"], []).append(k)
+    for ad, grup in aile.items():
+        sirali = sorted(grup, key=lambda k: k["imgsz"])
+        for onceki, simdiki in zip(sirali, sirali[1:]):
+            if simdiki["ms"] < onceki["ms"]:
+                kirli.add(ad)
+
+    renkler = {"yolo11n": MAVI, "yolo11n+P2": TEAL, "yolo11s": TURUNCU,
+               "yolo11m": MOR}
+    f, eksen = tuval(10.0, 5.8)
+
+    for ad in ("yolo11n", "yolo11n+P2", "yolo11s", "yolo11m"):
+        grup = sorted((k for k in kollar if k["model"] == ad),
+                      key=lambda k: k["ms"])
+        if not grup:
+            continue
+        x = [k["ms"] for k in grup]
+        yv = [k["map50"] for k in grup]
+        supheli = ad in kirli
+        eksen.plot(x, yv, "-", color=renkler[ad], linewidth=1.4,
+                   alpha=0.35 if supheli else 0.75, zorder=2)
+        eksen.scatter(x, yv, s=62, zorder=3, color="white",
+                      edgecolors=renkler[ad], linewidths=2.0 if supheli else 0.0)
+        if not supheli:
+            eksen.scatter(x, yv, s=62, zorder=4, color=renkler[ad])
+        etiket = ad + (" (olcum kirli)" if supheli else "")
+        eksen.plot([], [], "o", color=renkler[ad],
+                   markerfacecolor="white" if supheli else renkler[ad],
+                   markeredgewidth=2.0 if supheli else 0.0,
+                   label=etiket, linestyle="-")
+
+    eksen.axvline(33, color=MUREKKEP, linestyle="--", linewidth=1.3, zorder=1)
+    eksen.text(33 * 0.94, 0.436, "33 ms  gercek IHA butcesi", rotation=90,
+               ha="right", va="bottom", fontsize=9, color=MUREKKEP)
+
+    etiketler = (
+        (max((k for k in kollar if k["ms"] <= 33), key=lambda k: k["map50"]),
+         MAVI, "33 ms'de kazanan", 0.40, -0.055),
+        (max(kollar, key=lambda k: k["map50"]), MOR,
+         "1000 ms'de kazanan", 0.60, 0.012),
+    )
+    for kol, renk, not_, kaydir, yukari in etiketler:
+        eksen.scatter([kol["ms"]], [kol["map50"]], s=300, facecolors="none",
+                      edgecolors=renk, linewidths=2.2, zorder=5)
+        metin = (not_ + chr(10)
+                 + f"{kol['model']} @{kol['imgsz']}" + chr(10)
+                 + f"{kol['map50']:.4f}  ({kol['ms']:.0f} ms)")
+        eksen.annotate(
+            metin, xy=(kol["ms"], kol["map50"]),
+            xytext=(kol["ms"] * kaydir, kol["map50"] + yukari),
+            fontsize=9, color=MUREKKEP,
+            arrowprops={"arrowstyle": "-", "color": SILIK, "linewidth": 1.0})
+
+    # Not kutusu eksen koordinatiyla sol uste konur: veri koordinatiyla
+    # sag alta konunca lejantin uzerine biniyordu.
+    eksen.text(0.015, 0.99,
+               "1000 ms butcesinde 16 kolun 16'si da siger;" + chr(10)
+               + "sartname hizi puanlamiyor",
+               transform=eksen.transAxes, fontsize=9, color=MUREKKEP,
+               ha="left", va="top",
+               bbox={"boxstyle": "round,pad=0.45", "facecolor": "#F3F5F8",
+                     "edgecolor": SILIK, "linewidth": 0.8})
+
+    eksen.set_xscale("log")
+    eksen.set_xlim(8, 170)
+    eksen.set_ylim(0.43, 0.685)
+    eksen.set_xticks([10, 20, 33, 50, 100, 150])
+    eksen.set_xticklabels(["10", "20", "33", "50", "100", "150"])
+    yaz(eksen, "Ayni olcum, iki butce, iki farkli kazanan",
+        "33 ms gercek IHA butcesi; 1000 ms TEKNOFEST sartnamesinin butcesi",
+        "ucdan uca gecikme (ms, logaritmik)", "mAP50 (VisDrone val)")
+    eksen.legend(loc="lower right", frameon=False, fontsize=9)
+    kaydet(f, cikti / "sekil17_iki_butce.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -942,6 +1034,8 @@ def main() -> int:
         sekil_es_gecikme(a.cikti)
     sekil_gece_ablasyonlari(a.cikti)
     sekil_ab5_metrik(a.cikti)
+    if (KOK / "runs" / "degerlendirme" / "es_gecikme.json").exists():
+        sekil_iki_butce(a.cikti)
     return 0
 
 
