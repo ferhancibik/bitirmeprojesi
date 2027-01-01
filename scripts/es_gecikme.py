@@ -141,8 +141,16 @@ def main() -> int:
             model.to(f"cuda:{ns.device}" if torch.cuda.is_available() else "cpu")
             sure = gecikme_olc(model, imgsz, ns.device)
             ms = sure["toplam"]
+            # workers=0: veri yukleme ANA SURECTE yapilir.
+            # Iki gerekce var. (1) Dayaniklilik: ayri worker surecleri bu
+            # makinede iki kez "DataLoader worker exited unexpectedly" ile
+            # coktu (AB-23 egitimi ve 2 Ocak gecesi temiz olcum) -- 15 GB RAM
+            # paylasilirken baska bir Python sureci calisirsa worker oluyor.
+            # (2) Dogruluk: olctugumuz sey model hizidir, veri yukleme degil;
+            # worker sayisi olcume girmemeli.
             m = model.val(data=str(TEST), imgsz=imgsz, device=ns.device,
-                          max_det=MAX_DET, conf=0.001, verbose=False, plots=False)
+                          max_det=MAX_DET, conf=0.001, verbose=False,
+                          plots=False, workers=0)
             kayit = {
                 "model": ad, "imgsz": imgsz, "ms": ms, "sure_dokumu": sure,
                 "map50": round(float(m.box.map50), 4),

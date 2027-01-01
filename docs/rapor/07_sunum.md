@@ -24,14 +24,14 @@ Erişilmek istenen sonuç: 30 FPS bütçesinde en yüksek doğruluğu veren yap�
 
 Küçük nesne tespitinde çözümler dört ailede toplanıyor:
 
-- **Çıkarım anında dilimleme** (SAHI, 2022): doğruluk kazancı gerçek, bedeli doğrudan gecikme.
-- **Etiket ataması ve kayıp** (NWD 2021, RFLA 2022, Shape-IoU 2023): IoU küçük kutularda kararsız.
-- **Mimari** (P2 başlığı, SPD-Conv 2022): indirgeme katmanı ince ayrıntıyı yok ediyor.
-- **Veri** (kopyala-yapıştır, sentetik üretim).
+- **Çıkarım anında dilimleme** (SAHI [1]): doğruluk kazancı gerçek, bedeli doğrudan gecikme.
+- **Etiket ataması ve kayıp** (NWD [21], RFLA [22], Shape-IoU [24]): IoU küçük kutularda kararsız.
+- **Mimari** (P2 başlığı [12], SPD-Conv [17]): indirgeme katmanı ince ayrıntıyı yok ediyor.
+- **Veri** (kopyala-yapıştır [8], sentetik üretim).
 
 **Literatürdeki boşluk:** yayımlanan gecikme sayıları donanım ve ayara göre öyle değişiyor ki karşılaştırılamıyor — aynı modelin bir ayarda 72,9 ms, başka birinde 602,8 ms ölçüldüğü örnekler var. 2026 tarihli bir çalışma İHA kenar tespiti için "dağıtım odaklı, başarımı donanım maliyetine bağlayan" bir analiz gerektiğini yazıyor.
 
-27 kaynak tarandı; taramalar ve seçim gerekçeleri tezde belgelenmiştir.
+27 kaynak tarandı ve numaralandırıldı; taramalar ile seçim gerekçeleri tezde belgelenmiştir. Slayt numaraları raporun Kaynaklar bölümüyle aynıdır.
 
 ## 5. Özgün Değer
 

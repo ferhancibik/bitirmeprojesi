@@ -104,29 +104,31 @@ CALISMA_PLANI = [
 ]
 
 KAYNAKCA_SLAYT = [
-    "Akyon, F. C., Altinuc, S. O. ve Temizel, A. 2022. Slicing Aided Hyper "
-    "Inference and Fine-tuning for Small Object Detection. ICIP, 966–970.",
-    "Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. ve Schuster, T. 2024. "
-    "Conformal Risk Control. ICLR.",
-    "Bodla, N., Singh, B., Chellappa, R. ve Davis, L. S. 2017. Soft-NMS — "
+    "[1] Akyon, F. C., Altinuc, S. O. ve Temizel, A. 2022. Slicing Aided "
+    "Hyper Inference and Fine-tuning for Small Object Detection. ICIP, "
+    "966–970.",
+    "[2] Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L. ve Schuster, T. "
+    "2024. Conformal Risk Control. ICLR.",
+    "[3] Bodla, N., Singh, B., Chellappa, R. ve Davis, L. S. 2017. Soft-NMS — "
     "Improving Object Detection With One Line of Code. ICCV, 5562–5570.",
-    "Božić-Štulić, D., Marušić, Ž. ve Gotovac, S. 2019. Deep Learning "
+    "[4] Božić-Štulić, D., Marušić, Ž. ve Gotovac, S. 2019. Deep Learning "
     "Approach in Aerial Imagery for Supporting Land Search and Rescue "
     "Missions. IJCV, 127, 1256–1278.",
-    "Sunkara, R. ve Luo, T. 2022. No More Strided Convolutions or Pooling: A "
-    "New CNN Building Block for Low-Resolution Images and Small Objects. "
-    "ECML PKDD.",
-    "Wang, J., Xu, C., Yang, W. ve Yu, L. 2021. A Normalized Gaussian "
+    "[17] Sunkara, R. ve Luo, T. 2022. No More Strided Convolutions or "
+    "Pooling: A New CNN Building Block for Low-Resolution Images and Small "
+    "Objects. ECML PKDD.",
+    "[21] Wang, J., Xu, C., Yang, W. ve Yu, L. 2021. A Normalized Gaussian "
     "Wasserstein Distance for Tiny Object Detection. arXiv:2110.13389.",
-    "Xu, C., Wang, J., Yang, W., Yu, H., Yu, L. ve Xia, G.-S. 2022. RFLA: "
-    "Gaussian Receptive Field based Label Assignment for Tiny Object "
+    "[22] Xu, C., Wang, J., Yang, W., Yu, H., Yu, L. ve Xia, G.-S. 2022. "
+    "RFLA: Gaussian Receptive Field based Label Assignment for Tiny Object "
     "Detection. ECCV, 526–543.",
-    "Zhang, H. ve Zhang, S. 2023. Shape-IoU: More Accurate Metric considering "
-    "Bounding Box Shape and Scale. arXiv:2312.17663.",
-    "Zhu, P., Wen, L., Du, D., Bian, X., Fan, H., Hu, Q. ve Ling, H. 2021. "
-    "Detection and Tracking Meet Drones Challenge. IEEE TPAMI, 44(11), "
+    "[24] Zhang, H. ve Zhang, S. 2023. Shape-IoU: More Accurate Metric "
+    "considering Bounding Box Shape and Scale. arXiv:2312.17663.",
+    "[27] Zhu, P., Wen, L., Du, D., Bian, X., Fan, H., Hu, Q. ve Ling, H. "
+    "2021. Detection and Tracking Meet Drones Challenge. IEEE TPAMI, 44(11), "
     "7380–7399.",
-    "(Tam liste — 27 kaynak — final raporunun Kaynaklar bölümündedir.)",
+    "(Numaralar final raporunun Kaynaklar bölümüyle aynıdır; tam liste "
+    "27 kaynaktan oluşmaktadır.)",
 ]
 
 
