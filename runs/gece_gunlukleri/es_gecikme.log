@@ -1,0 +1,5 @@
+Ultralytics 8.4.239  Python-3.12.10 torch-2.14.1+cu130 CUDA:0 (NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144MiB)
+YOLO11n summary (fused): 101 layers, 2,597,780 parameters, 0 gradients, 6.4 GFLOPs
+[34m[1mval: [0mFast image access  (ping: 0.1±0.0 ms, read: 208.1±38.4 MB/s, size: 263.5 KB)
+[K[34m[1mval: [0mScanning C:\Users\ferhan\Desktop\bitirme-projesi\data\processed\yolo\visdrone_test\labels\test.cache... 1037 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 1037/1037  0.0s
+WARNING Dataset images contain up to 461 objects (val=461), but max_det=300. This mismatch can cap recall and produce invalid validation metrics. Raising it may increase validation cost but cannot increase model or export capacity, which may cap recall. Setting max_det=461 to match the observed maximum.

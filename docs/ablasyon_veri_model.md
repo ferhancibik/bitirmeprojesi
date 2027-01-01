@@ -468,3 +468,44 @@ Sayılar: `runs/degerlendirme/tohum_gurultusu.json`.
 **Sınırı da söyleyelim:** σ iki koşuldan, üçer tohumla kestirildi (4 serbestlik
 derecesi). Kaba bir kestirim; eğitim bütçesi elverseydi her kol üç tohumla
 koşulurdu. Yine de hiç olmamasından iyidir ve eldeki en dürüst taban budur.
+
+## İşletim dersi: kapalı boruya yazan eğitim asılı kalıyor
+
+**Ne oldu.** Sürüm taramasını sıraya sokan kabuk betiğini durdurdum (kolları
+yeniden önceliklendirmek için), kosan eğitimi bilerek hayatta bıraktım.
+Süreç gerçekten hayatta kaldı — ama **çalışmayı bıraktı**: GPU %0,
+17 dakika boyunca tek satır yazılmadı, `results.csv` 40. turda dondu.
+
+**Neden.** Ultralytics her toplu iş için ilerleme çubuğunu standart çıktıya
+basıyor. Ebeveyn kabuk ölünce o borunun okuyan ucu kapandı; süreç kapalı
+boruya yazmaya çalışırken bloke oldu. Klasik bir yetim-süreç tuzağı.
+Süreç listesinde "canlı" görünüyor, aslında hiçbir şey yapmıyor.
+
+**Maliyet.** v10n kolu 40/50 turda kaldı. Şanslıyız ki sonuç zaten yaylaya
+oturmuştu: 36. turda mAP50 **0,5170**, son beş tur 0,5170 / 0,5142 / 0,5130
+/ 0,5167 / 0,5163. Kontrolden farkı **−0,0064**, yani ölçülen gürültü
+bandının (0,0111) **içinde** — kalan 10 tur sonucu değiştirmezdi.
+Kol tabloya "40/50 tur" notuyla girecek.
+
+**Alınan önlem.** Gece zincirindeki her komutun çıktısı artık kendi dosyasına
+yönlendiriliyor (`runs/gece_gunlukleri/*.log`). Dosyaya yazmak ebeveyn
+borusundan bağımsızdır; görev durdurulsa da eğitim yazmaya devam eder.
+
+**Genel kural:** uzun süren bir süreci "ebeveyni öldür, çocuk yaşasın"
+diyerek yetim bırakacaksan, çıktısının gideceği yer bir boru değil dosya
+olmalı. Yoksa süreç ölmez, sadece durur — ve bu ölmesinden daha kötüdür,
+çünkü fark edilmesi zordur.
+
+### Sürüm taramasının güncel tablosu
+
+| Sürüm | mAP50 (doğrulama) | Kontrolden fark | Yargı |
+|---|---|---|---|
+| yolo11m | 0,6535 | +0,1301 (+23,7σ) | gerçek |
+| yolo11s | 0,5988 | +0,0754 (+13,7σ) | gerçek |
+| yolo11n (kontrol) | 0,5234 | — | — |
+| yolov10n (40/50 tur) | 0,5170 | −0,0064 (−1,2σ) | **gürültü içinde** |
+| yolov9t | 0,5162 | −0,0072 (−1,3σ) | **gürültü içinde** |
+
+**Bulgu değişmedi, güçlendi:** yeni sürüm otomatik olarak daha iyi değil.
+v9t ve v10n, yolo11n'den ölçülebilir biçimde farklı değil. Fark yaratan
+şey sürüm numarası değil, **model boyutu**.
