@@ -546,6 +546,30 @@ kontrolün ikinci bir tekrarı gibi davrandı. Kontrolden sapması **0,0048** �
 kestirmiştik; bu dördüncü, bağımsız bir doğrulama oldu.
 
 
+### İkinci asılma: bu kez close_mosaic aninda (1 Ocak 2027)
+
+yolo26n kolu 40. turda **askıda kaldı**: GPU kullanımı sıfıra düştü, sıcaklık
+boşta seviyesine indi, günlük 64 dakika boyunca tek satır yazmadı ama süreç
+yaşamaya ve 2,1 GB GPU belleği tutmaya devam etti. Son satır
+`Closing dataloader mosaic` idi.
+
+**Neden orası.** `close_mosaic=10` son 10 turda mozaik artırmayı kapatır ve
+bunu yapmak için **veri yükleyiciyi yeniden kurar** (50-10+1 = 41. tur).
+Yeni işçi süreçleri doğarken kolu başlatan kabuk çoktan ölmüştü; süreç o
+noktada kilitlendi.
+
+**İki sonucu oldu.** (1) Kol 40 turda kesildi; tabloya (40/50 tur, askıda
+kaldı) notuyla girdi -- yolov10n için de aynı not var, emsalsiz değil.
+(2) Arkasındaki kuyruk bitmesini bekliyordu, yani GPU bir saat boyunca hem
+boş hem meşgul göründü.
+
+**Alınan önlem.** Kuyruk artık arka plan görevi olarak değil, kullanıcının
+terminal sekmesinde koşuyor (`scripts/kuyruk.sh`): o kabuk oturumdan
+bağımsız. Ayrıca bekleme koşulu dolaylı bir ölçüt değil, işin kendi çıkış
+kodu.
+
+Bu, aynı ailedeki **ikinci** işletim arızası; birincisi bir üstteki bölümde.
+
 ## Gürültü tabanı: hangi fark gerçek, hangisi kuranın şansı
 
 **Eksikti.** Bütün ablasyon karşılaştırmalarımız tek tohumlu nokta tahminiydi.
@@ -627,6 +651,7 @@ olmalı. Yoksa süreç ölmez, sadece durur — ve bu ölmesinden daha kötüdü
 | yolo11s | 0,5988 | +0,0754 (+13,7σ) | gerçek |
 | yolo11n (kontrol) | 0,5234 | — | — |
 | yolo12n | 0,5310 | +0,0076 (+1,4σ) | **gürültü içinde** |
+| yolo26n (40/50 tur, askıda kaldı) | 0,5292 | +0,0058 (+1,1σ) | **gürültü içinde** |
 | yolov10n (40/50 tur) | 0,5170 | −0,0064 (−1,2σ) | **gürültü içinde** |
 | yolov9t | 0,5162 | −0,0072 (−1,3σ) | **gürültü içinde** |
 
