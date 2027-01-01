@@ -585,6 +585,64 @@ def sekil_atayici(cikti: Path) -> None:
     kaydet(f, cikti / "sekil10_atayici_mekanizmasi.png")
 
 
+# ---------------------------------------------------------------- sekil 11
+def sekil_gurultu(cikti: Path) -> None:
+    """Hangi fark gercek, hangisi kosu gurultusu.
+
+    AB-7'de ayni ayar uc tohumla kosulmustu; o tekrarlardan kosudan kosuya
+    sapma olculebiliyor. Tek olcu (kontrole gore mAP50 farki), tek panel.
+    """
+    veri = json.loads((KOK / "runs" / "degerlendirme" / "tohum_gurultusu.json")
+                      .read_text(encoding="utf-8"))
+    esik = veri["iki_sigma"]
+    kollar = veri["kollar"]
+    ad = [k["ad"] for k in kollar]
+    fark = np.array([k["fark"] for k in kollar])
+    y = np.arange(len(ad))
+
+    f, s = plt.subplots(figsize=(8.0, 3.4), dpi=200)
+    s.axvspan(-esik, esik, color=SILIK, alpha=0.20, zorder=0)
+    s.axvline(0, color=MUREKKEP, linewidth=1.0, zorder=2)
+
+    renk = [SILIK if abs(v) < esik else (MAVI if v > 0 else TURUNCU) for v in fark]
+    s.barh(y, fark, color=renk, height=0.52, zorder=3)
+    for i, v in enumerate(fark):
+        sig = v / veri["fark_std"]
+        hiz = "left" if v > 0 else "right"
+        s.text(v + (0.004 if v > 0 else -0.004), i,
+               rf"{v:+.4f}  ({sig:+.1f}$\sigma$)", va="center", ha=hiz,
+               fontsize=9, color=MUREKKEP, fontweight="bold", zorder=4)
+
+    s.set_yticks(y)
+    s.set_yticklabels(ad, fontsize=9.5, color=MUREKKEP)
+    s.set_xlabel("Kontrole gore mAP50 farki  (ab3_yolo11n_50 = 0,5234)",
+                 color=MUREKKEP, fontsize=9.5)
+    s.set_xlim(-0.060, 0.175)
+    s.invert_yaxis()
+    s.grid(True, axis="x", color=SILIK, alpha=0.25, linewidth=0.6)
+    s.set_axisbelow(True)
+    for k in ("top", "right", "left"):
+        s.spines[k].set_visible(False)
+    s.spines["bottom"].set_color(SILIK)
+    s.spines["bottom"].set_linewidth(0.8)
+    s.tick_params(colors=MUREKKEP, labelsize=9, length=3, color=SILIK)
+    # Not bandin hemen ustune konur; eksen yazilarinin oldugu alta konunca cakisti.
+    s.text(esik + 0.004, -0.72, rf"gri bant: kosu gurultusu $\pm2\sigma$ = {esik:.4f}",
+           fontsize=8.5, color=MUREKKEP, alpha=0.80, va="center", ha="left")
+    s.set_ylim(len(ad) - 0.45, -1.05)
+
+    f.suptitle("Hangi fark gercek? Gurultu tabani olculdu, varsayilmadi",
+               color=MUREKKEP, fontsize=12.5, fontweight="bold", x=0.02,
+               ha="left", y=1.10)
+    f.text(0.02, 1.015,
+           f"AB-7'de ayni ayar uc tohumla kosuldu: tohum std {veri['tohum_std']:.4f}. "
+           f"Iki kolun farkinin std'si {veri['fark_std']:.4f}. "
+           "Bandin icine dusen fark yorumlanmaz.",
+           fontsize=9, color=MUREKKEP, alpha=0.78, ha="left", va="bottom")
+    f.tight_layout()
+    kaydet(f, cikti / "sekil11_gurultu_tabani.png")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cikti", type=Path, default=KOK / "docs" / "sekiller")
@@ -600,6 +658,7 @@ def main() -> int:
     sekil_vo(a.cikti)
     sekil_imu(a.cikti)
     sekil_atayici(a.cikti)
+    sekil_gurultu(a.cikti)
     return 0
 
 

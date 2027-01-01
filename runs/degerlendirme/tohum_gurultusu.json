@@ -1,0 +1,29 @@
+{
+  "tohum_std": 0.0039,
+  "fark_std": 0.0055,
+  "iki_sigma": 0.011,
+  "kontrol": 0.5234,
+  "kaynak": "AB-7 v2/v3 x 3 tohum (42,43,44), logs/train/ab7_*",
+  "kollar": [
+    {
+      "ad": "yolo11m (AB-3)",
+      "map50": 0.6535,
+      "fark": 0.1301
+    },
+    {
+      "ad": "yolo11s (AB-2)",
+      "map50": 0.5988,
+      "fark": 0.0754
+    },
+    {
+      "ad": "P2 basligi (M5)",
+      "map50": 0.5588,
+      "fark": 0.0354
+    },
+    {
+      "ad": "yolov9t (AB-2)",
+      "map50": 0.5162,
+      "fark": -0.0072
+    }
+  ]
+}

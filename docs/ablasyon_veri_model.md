@@ -422,3 +422,49 @@ Sürüm taramasının çıktısı `runs/detect/logs/train` sanılıyordu; aslın
 beklenen yerde olmadığı için **"eğitim sonucu yok" sanılabilir** ve boşuna
 yeniden koşulabilir. İki saatlik bir eğitim için bu pahalı bir hata olurdu.
 Sonuç okuyan betikler bu yüzden üç kökü birden tarıyor.
+
+## Gürültü tabanı: hangi fark gerçek, hangisi kuranın şansı
+
+**Eksikti.** Bütün ablasyon karşılaştırmalarımız tek tohumlu nokta tahminiydi.
+"A, B'den 0,01 iyi" demek, aynı ayarın iki koşusu arasında ne kadar fark
+çıktığını bilmeden havada kalır. Jürinin soracağı ilk istatistik sorusu budur.
+
+**Veri zaten elimizdeydi.** AB-7 çeşitlilik deneyi iki koşulu üçer tohumla
+koşmuştu (42, 43, 44):
+
+| Koşul | tohum 42 | tohum 43 | tohum 44 | std | aralık |
+|---|---|---|---|---|---|
+| ab7_v2 | 0,4107 | 0,4152 | 0,4132 | 0,0022 | 0,0045 |
+| ab7_v3 | 0,4899 | 0,4788 | 0,4840 | 0,0056 | 0,0112 |
+
+Havuzlanmış tohum std: **σ = 0,0039**. İki bağımsız kolun *farkının* std'si
+σ√2 = **0,0055**. İki sigma eşiği: **0,0111**.
+
+**Okunuşu:** mAP50'de 0,011'den küçük bir fark, ayarla değil tohumla
+açıklanabilir. Yorumlanmaz.
+
+**Mevcut sonuçlara uygulanınca** (kontrol `ab3_yolo11n_50` = 0,5234):
+
+| Kol | mAP50 | fark | sigma | yargı |
+|---|---|---|---|---|
+| yolo11m (AB-3) | 0,6535 | +0,1301 | +23,7 | gerçek |
+| yolo11s (AB-2) | 0,5988 | +0,0754 | +13,7 | gerçek |
+| **P2 başlığı (M5)** | 0,5588 | +0,0354 | +6,4 | **gerçek** |
+| yolov9t (AB-2) | 0,5162 | −0,0072 | −1,3 | **gürültü içinde** |
+
+**Bu bir düzeltme.** yolov9t sonucunu daha önce "yolo11n biraz daha iyi"
+diye kaydetmiştim. Değil: fark gürültü bandının içinde. Doğrusu şu —
+*yolov9t ile yolo11n arasında, bu bütçeyle, ölçülebilir bir fark bulunamadı.*
+Sürüm taramasının bulgusu "yeni sürüm otomatik iyi değil" idi; bu düzeltme
+onu zayıflatmıyor, daha dürüst kılıyor.
+
+**Bundan sonrası için kural.** AB-18, AB-20 ve AB-8 dahil her yeni kol bu
+eşiğe göre raporlanacak. 0,011'in altında kalan bir kazanç "iyileştirme"
+diye yazılmayacak.
+
+Sayılar: `runs/degerlendirme/tohum_gurultusu.json`.
+Şekil: `docs/sekiller/sekil11_gurultu_tabani.png`.
+
+**Sınırı da söyleyelim:** σ iki koşuldan, üçer tohumla kestirildi (4 serbestlik
+derecesi). Kaba bir kestirim; eğitim bütçesi elverseydi her kol üç tohumla
+koşulurdu. Yine de hiç olmamasından iyidir ve eldeki en dürüst taban budur.
