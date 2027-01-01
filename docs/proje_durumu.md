@@ -112,3 +112,11 @@ notlara bakin.
 4. Istege bagli: daha uzun egitim / daha buyuk imgsz ile fine-tune
    (Insan sinifi recall'unu artirmak icin) - zaman kalirsa.
 5. ORB-SLAM3/Docker entegrasyonu (zaman ayrilabilirse, bagimsiz bir is paketi).
+
+## Elenenler defteri
+
+Denenip bırakılan yollar tek belgede toplandı:
+**[docs/elenenler_defteri.md](elenenler_defteri.md)** — ölçülüp elenenler
+(sayıyla), teknik olarak kullanılamayanlar, gerekçeyle bırakılanlar ve
+"şüphelenip ölçtük, temiz çıktı" maddeleri. Rapordaki "yapamadıklarımız"
+bölümünün kaynağı budur.
