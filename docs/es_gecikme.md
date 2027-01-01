@@ -205,3 +205,43 @@ yaklaşamıyor" cümlesi güvenli.
 **Ders:** süre ölçümü koşarken makineye başka iş verme; GPU'yu boş bıraktım
 ama işlemciyi unuttum. Zincirin kendi yorumunda "boş GPU ister" yazıyordu;
 eksik olan "boş işlemci de ister" kısmıydı.
+
+### H3. Aynı hatayı üç kez yaptım: ölçüm sırasında makineyi paylaştım
+
+2 Ocak gecesi, sessiz ve soğuk makinede koşması için sıraya aldığım üç iş
+arka arkaya aynı hatayla düştü:
+
+| İş | Saat | Sonuç | O sırada makinede |
+|---|---|---|---|
+| AB-23 Shape-IoU eğitimi | 1 Ocak 19:50 | çöktü (7. tur) | testler ve görsel üretimi |
+| Temiz eş-gecikme ölçümü | 2 Ocak 00:04 | çöktü | rapor üreteci |
+| Soft-NMS σ taraması | 2 Ocak 00:08 | σ=0,5'ten sonra çöktü | sunum üreteci |
+
+Hata üçünde de birebir aynı: `DataLoader worker exited unexpectedly`.
+
+**Ortak koşul makinede başka bir Python süreci bulunmasıydı ve üçünde de o
+süreç benimdi.** Ultralytics veri yüklemeyi ayrı süreçlerde yapar; her worker
+yaklaşık 1,2 GB bellek ayırır. 15 GB belleği eğitim, değerlendirme ve benim
+işlerimle paylaşınca worker süreçleri öldürülüyor, ana süreç de onları
+beklerken hata veriyor.
+
+İlk çökmede "herhalde tesadüf" dedim ve yalnızca `--workers 2` ile
+sınırladım. İkincisinde sıcaklık kapısı ekledim — kart gerçekten soğudu
+(43 °C) ama iş yine düştü, yani teşhisim yanlıştı. Üçüncüsünde örüntü
+tartışmaya kapandı.
+
+**Kalıcı çözüm: değerlendirme ve ölçüm yollarında `workers=0`.** Veri yükleme
+ana süreçte yapılır; ölecek ayrı süreç kalmaz. `es_gecikme.py` ve
+`eval_soft_nms.py` artık böyle koşuyor.
+
+Bu yalnız bir dayanıklılık düzeltmesi değil, **ölçüm açısından da doğrusu.**
+Ölçtüğümüz şey model hızıdır; kaç worker süreci açıldığı ölçüme girmemelidir.
+Eş-gecikme tablosunun anlamı "aynı makinede, aynı boru hattıyla" olduğuna
+göre, veri yükleme düzeninin koşudan koşuya değişmemesi gerekir.
+
+**Yöntem dersi.** Ölçüm hijyeni yalnız "makineyi meşgul etme" kuralı değildir;
+ölçüm kodunun **paylaşılan bir makinede de aynı sonucu vermesi** gerekir.
+Bunu sağlamanın yolu, ölçümü dış koşullara duyarlı bileşenlerden arındırmaktı.
+Üç çökme de rapora bu şekilde yazılacak: hatanın kaynağı makine değil,
+ölçümü makinenin durumuna bağımlı bırakan kurgudur.
+

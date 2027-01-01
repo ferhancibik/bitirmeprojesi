@@ -80,6 +80,17 @@ tablonun rapora girmemesi gerektiğini bildirir. Ayrıca ısınmış bir kartın
 kendini kısması da süreleri bozduğundan, ölçüm öncesi sıcaklık kapısı
 eklenmiştir.
 
+Ölçüm hijyeni bu tezde üç başarısız koşunun ardından yeniden tanımlanmıştır.
+Başlangıçta kural "ölçüm sırasında makinede başka iş koşturma" biçimindeydi;
+ancak üç iş arka arkaya, makine sessiz ve kart soğukken bile aynı hatayla
+(veri yükleme süreçlerinin beklenmedik biçimde sonlanması) düştü. Ortak koşul,
+sınırlı bellekte çalışan ayrı veri yükleme süreçleriydi. Bu nedenle ölçüm ve
+değerlendirme yollarında veri yükleme **ana sürece** alınmıştır. Değişiklik
+yalnızca dayanıklılık sağlamaz; ölçülen büyüklük model hızı olduğundan, veri
+yükleme düzeninin koşudan koşuya değişmemesi ölçümün karşılaştırılabilirliği
+açısından da gereklidir. Buradan çıkan genel ilke şudur: ölçüm kurgusu,
+makinenin o anki durumuna bağımlı bırakılmamalıdır.
+
 ## 4.4. Ablasyon tasarımı ve ön kayıt
 
 Denenen her müdahale, yalnızca tek bir değişkeni farklı kılan bir "kol" olarak

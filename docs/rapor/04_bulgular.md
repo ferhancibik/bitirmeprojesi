@@ -138,6 +138,41 @@ Bu bulgu tezin yöntem bölümündeki "değerlendirme kümesi, müdahale kadar
 
 > *Şekil 16: AB-5 kolunun iki değerlendirme kümesindeki okuması.*
 
+## 5.5b. Yüksek çözünürlükte eğitim: dağıtım tarifi
+
+Eş-gecikme ölçümü, aynı ağırlığın yüksek çözünürlükte daha iyi **ölçüldüğünü**
+göstermişti. Yüksek çözünürlükte **eğitmenin** de kazandırıp kazandırmadığı
+ayrı bir sorudur; biri çıkarım ayarı, diğeri eğitim tarifidir. Bu soru için
+AB-5 kolu, yalnız eğitim çözünürlüğü değiştirilerek yeniden koşulmuştur.
+
+**Tablo 6b. Eğitim çözünürlüğünün etkisi (aynı veri, aynı tohum, 50 tur)**
+
+| Kol | Eğitim çözünürlüğü | Yığın | Son tur | En iyi tur |
+|---|---|---|---|---|
+| AB-5 | 640 px | 8 | 0,5211 | — |
+| **AB-5b** | **960 px** | **4** | **0,6382** | **0,6388** |
+
+Fark **+0,1171**, gürültü tabanının on katından fazladır ve bu tezde ölçülen
+en büyük tekil kazançtır.
+
+Bu sonuç iki kayıtla birlikte okunmalıdır. **Birincisi, kol tek değişkenli
+değildir:** 960 pikselde eğitim 6 GB belleğe sığmadığı için yığın boyutu
+8'den 4'e düşürülmüştür. Dolayısıyla kazancın tamamı çözünürlüğe
+yazılamaz. **İkincisi, değerlendirme 960 pikselde yapılmıştır;** dağıtım
+tarifinin asıl sınavı olan 1600 pikseldeki ölçüm henüz tamamlanmamıştır.
+
+Buna karşın kazancın ana kaynağının çözünürlük olduğunu düşündüren bağımsız
+bir dayanak vardır: eş-gecikme ölçümünde aynı ağırlık 640'tan 960 piksele
+geçişte 0,4512'den 0,5392'ye (+0,0880) yükselmektedir. İki ayrı deney, iki
+ayrı mekanizma — biri çıkarım ayarı, diğeri eğitim tarifi — aynı yönü
+göstermektedir. Yığın boyutunun küçülmesinin tek başına bu büyüklükte bir
+kazanç sağlaması ise literatürde beklenen bir etki değildir.
+
+Bu kol ayrıca, daha önce bir eğitimin askıda kaldığı 41. turu (veri
+yükleyicinin yeniden kurulduğu tur) sorunsuz geçmiştir; askıda kalmanın
+mimariden değil o koşudaki süreç durumundan kaynaklandığı yönündeki okumayı
+desteklemektedir.
+
 ## 5.6. Hipotez sınamaları
 
 **Tablo 7. GPS kesintisinde konum hatası (KITTI odometri, ortanca)**

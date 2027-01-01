@@ -335,6 +335,46 @@ yanlı olurdu. Rapora bu koşulla yazılacak.
 `max_det=1000`, 640 piksel, her iki model için birebir aynı çağrı.
 
 
+## AB-5b: Dağıtım tarifi — 960 pikselde eğitim (koşuldu, 2 Ocak 2027)
+
+**Soru:** Eş-gecikme ölçümü, aynı ağırlığın yüksek çözünürlükte daha iyi
+*ölçüldüğünü* gösterdi. Peki yüksek çözünürlükte **eğitmek** de kazandırıyor
+mu? Bu ayrı bir sorudur: biri çıkarım ayarı, diğeri eğitim tarifi.
+
+**Kol:** `ab5_dagitim_960`. AB-5 ile aynı veri (`ab5_visdrone4_heridal.yaml`),
+aynı başlangıç ağırlığı (`yolo11n.pt`), aynı tur sayısı (50), aynı tohum (42).
+Değişen: **çözünürlük 640 → 960** ve yığın boyutu **8 → 4**.
+
+| Kol | Eğitim çözünürlüğü | Yığın | Son tur | En iyi tur |
+|---|---|---|---|---|
+| AB-5 | 640 px | 8 | 0,5211 | — |
+| **AB-5b** | **960 px** | **4** | **0,6382** | **0,6388** (49. tur) |
+
+Fark **+0,1171**, gürültü tabanının (0,0111) **on katından fazla.** Bu tezde
+ölçülen en büyük tekil kazanç.
+
+**Ama iki değişken birden değişti.** Yığın boyutunu 8'de tutamadık: 960
+pikselde 6 GB bellek yetmiyor. Yani bu kol temiz bir tek-değişken kolu
+*değildir* ve defterin diğer kollarıyla aynı kesinlikte okunamaz. Raporda bu
+sapma açıkça yazılacak.
+
+Yine de kazancın ana kaynağının çözünürlük olduğunu düşündüren bir dayanak
+var: eş-gecikme ölçümünde aynı ağırlık 640 → 960 geçişinde 0,4512 → 0,5392
+(+0,0880) veriyordu. İki ayrı deney, iki ayrı mekanizma (ölçüm ayarı ve
+eğitim tarifi), aynı yön. Küçük yığının tek başına +0,11 kazandırması ise
+literatürde beklenen bir etki değil.
+
+**Açık kalan:** bu kol 960 pikselde değerlendirildi. Dağıtım tarifinin asıl
+sınavı **1600 pikselde ölçüm**; o koşu henüz yapılmadı. Yapılana kadar bu
+sayı "960'ta eğitilen model 960'ta böyle ölçülüyor" demekten öteye
+geçmemelidir.
+
+**Ayrıca:** bu kol, yolo26n'in asıldığı 41. turu (`close_mosaic` veri
+yükleyiciyi yeniden kurar) sorunsuz geçti. Asılmanın mimariye değil o geceki
+süreç durumuna bağlı olduğu yönündeki okumayı destekliyor.
+
+Eğitim günlüğü: `logs/train/ab5_dagitim_960/`.
+
 ## AB-6: freeze + replay unutmayı önlüyor mu?
 
 Taban yalnız VisDrone ile eğitilmiş YOLO11n'dir (50 tur). Her kol 2.000 görüntüyle 20 tur ince ayar gördü

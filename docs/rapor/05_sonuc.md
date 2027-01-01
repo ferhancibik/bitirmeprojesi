@@ -42,6 +42,12 @@ göstermektedir.
 **7. Sistem uçtan uca çalışmakta ve deterministiktir.** Gerçek bir görüntü
 dizisinde sıfır hatayla koşmakta, aynı girdi için aynı çıktıyı üretmektedir.
 
+**8. Yüksek çözünürlükte eğitmek, yüksek çözünürlükte ölçmekle aynı yöne
+işaret etmektedir.** Eğitim çözünürlüğü 640'tan 960 piksele çıkarıldığında
+kazanç +0,1171 olmuştur; bu, tezde ölçülen en büyük tekil farktır. Ancak
+bellek kısıtı nedeniyle yığın boyutu da düştüğü için kol tek değişkenli
+değildir ve sonuç bu kayıtla raporlanmaktadır.
+
 Bu sonuçların ortak yanı, hepsinin **ölçülmüş** olmasıdır. Tezde, gürültü
 tabanı koşulardan önce ilan edilmiş, bu bandın altındaki hiçbir fark sonuç
 sayılmamış ve denenip başarısız olan her yol gerekçesiyle kayda geçirilmiştir.

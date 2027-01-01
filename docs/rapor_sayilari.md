@@ -153,6 +153,20 @@ Kaynak: `runs/degerlendirme/ab5_heridal_test.json`, her kolun
 `logs/train/<ad>/results.csv`.
 
 
+
+### AB-5b — dağıtım tarifi (960 px eğitim), 2 Ocak 2027
+
+| Kol | Eğitim çözünürlüğü | Yığın | Son tur | En iyi tur |
+|---|---|---|---|---|
+| AB-5 | 640 px | 8 | 0,5211 | — |
+| **AB-5b** | **960 px** | **4** | **0,6382** | **0,6388** (49. tur) |
+
+Fark +0,1171 (10,5σ). **Uyarı:** iki değişken birden değişti (çözünürlük ve
+yığın boyutu); yığın 6 GB bellek kısıtı yüzünden düşürüldü. Değerlendirme
+960 pikselde yapıldı; 1600 pikseldeki ölçüm henüz yok.
+Kaynak: `logs/train/ab5_dagitim_960/results.csv`.
+
+
 ## Bakım
 
 Bir sayı değiştiğinde güncellenecek yerler:
