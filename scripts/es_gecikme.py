@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import time
 from pathlib import Path
 
 import torch
@@ -51,23 +50,51 @@ def agirlik_bul(kosu: str) -> Path | None:
         if p.exists():
             return p
     return None
-COZUNURLUK = [640, 960, 1280]
+COZUNURLUK = [640, 960, 1280, 1600]
+# Sistem yapilandirmasiyla ayni: config/default.yaml detection.max_det.
+# 300 ile olculmusse mAP tavanlaniyor -- test goruntulerinde 461 nesneye
+# kadar var ve ultralytics bunu uyari olarak da soyluyor.
+MAX_DET = 1000
+GUVEN = 0.25
 
 
-def gecikme_olc(model: YOLO, imgsz: int, n: int = 30) -> float:
-    """Ortalama cikarim suresi [ms]. Isinma turlari sayilmaz."""
-    x = torch.zeros((1, 3, imgsz, imgsz), device=model.device)
-    with torch.inference_mode():
-        for _ in range(8):                     # ISINMA -- olcume girmez
-            model.model(x)
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-        t0 = time.perf_counter()
-        for _ in range(n):
-            model.model(x)
-        if torch.cuda.is_available():
-            torch.cuda.synchronize()
-        return (time.perf_counter() - t0) / n * 1000.0
+def gecikme_olc(model: YOLO, imgsz: int, device: str, n: int = 40) -> dict:
+    """UCTAN UCA ortalama sure [ms]: on isleme + cikarim + NMS.
+
+    Ilk surum yalnizca ham ileri gecisi (model.model(x)) ve SIFIR tensor
+    olcuyordu. Iki yonden yaniltici oldugu fark edildi:
+      - NMS disarida kaliyordu. P2 baslikli model cok daha fazla aday kutu
+        uretir; NMS bedeli kollar arasinda esit degil, yani siralamayi
+        degistirebilir.
+      - Sifir tensorde hic tespit cikmaz, dolayisiyla NMS bedava gorunur.
+    Simdi GERCEK test goruntuleri kullaniliyor ve ultralytics'in kendi
+    sure dokumu (preprocess/inference/postprocess) toplaniyor. Sistemin
+    odedigi sure budur; 33 ms butcesi de buna karsi anlamlidir.
+
+    Isinma turlari olcume girmez: ilk olculen kol model yukleme bedelini
+    odeyip haksiz yavas gorunuyordu, bu tuzaga bu projede bir kez dusuldu.
+    """
+    goruntu = sorted(
+        str(q) for q in (KOK / "data/processed/yolo/visdrone_test/images/test").iterdir()
+        if q.suffix.lower() in (".jpg", ".png"))
+    isinma, olcum = goruntu[:6], goruntu[6:6 + n]
+
+    for g in isinma:                            # ISINMA -- olcume girmez
+        model.predict(g, imgsz=imgsz, device=device, max_det=MAX_DET,
+                      conf=GUVEN, verbose=False)
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+
+    top = {"preprocess": 0.0, "inference": 0.0, "postprocess": 0.0}
+    for g in olcum:
+        r = model.predict(g, imgsz=imgsz, device=device, max_det=MAX_DET,
+                          conf=GUVEN, verbose=False)[0]
+        for k in top:
+            top[k] += float(r.speed.get(k, 0.0))
+    k = len(olcum)
+    d = {a: round(v / k, 2) for a, v in top.items()}
+    d["toplam"] = round(sum(d.values()), 2)
+    return d
 
 
 def main() -> int:
@@ -87,11 +114,12 @@ def main() -> int:
         for imgsz in COZUNURLUK:
             model = YOLO(str(p))
             model.to(f"cuda:{ns.device}" if torch.cuda.is_available() else "cpu")
-            ms = gecikme_olc(model, imgsz)
+            sure = gecikme_olc(model, imgsz, ns.device)
+            ms = sure["toplam"]
             m = model.val(data=str(TEST), imgsz=imgsz, device=ns.device,
-                          verbose=False, plots=False)
+                          max_det=MAX_DET, conf=0.001, verbose=False, plots=False)
             kayit = {
-                "model": ad, "imgsz": imgsz, "ms": round(ms, 2),
+                "model": ad, "imgsz": imgsz, "ms": ms, "sure_dokumu": sure,
                 "map50": round(float(m.box.map50), 4),
                 "map50_95": round(float(m.box.map), 4),
                 "butceye_siger": ms <= ns.butce_ms,
@@ -102,7 +130,9 @@ def main() -> int:
             except Exception:
                 pass
             sonuc.append(kayit)
-            print(f"{ad:12s} @{imgsz:5d}  {ms:6.1f} ms  mAP50 {kayit['map50']:.4f}"
+            print(f"{ad:12s} @{imgsz:5d}  {ms:6.1f} ms "
+                  f"(on {sure['preprocess']:.1f} + cik {sure['inference']:.1f} + "
+                  f"NMS {sure['postprocess']:.1f})  mAP50 {kayit['map50']:.4f}"
                   f"  {'SIGAR' if kayit['butceye_siger'] else 'asiyor'}")
 
     ns.cikti.parent.mkdir(parents=True, exist_ok=True)
