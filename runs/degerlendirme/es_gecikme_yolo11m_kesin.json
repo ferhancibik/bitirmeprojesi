@@ -1,0 +1,65 @@
+{
+  "butce_ms": 33.0,
+  "kollar": [
+    {
+      "model": "yolo11m",
+      "imgsz": 640,
+      "ms": 17.57,
+      "sure_dokumu": {
+        "preprocess": 1.38,
+        "inference": 14.73,
+        "postprocess": 1.46,
+        "toplam": 17.57
+      },
+      "map50": 0.553,
+      "map50_95": 0.3169,
+      "butceye_siger": true,
+      "map50_insan": 0.303
+    },
+    {
+      "model": "yolo11m",
+      "imgsz": 960,
+      "ms": 34.02,
+      "sure_dokumu": {
+        "preprocess": 2.02,
+        "inference": 30.07,
+        "postprocess": 1.93,
+        "toplam": 34.02
+      },
+      "map50": 0.6252,
+      "map50_95": 0.36,
+      "butceye_siger": false,
+      "map50_insan": 0.3971
+    },
+    {
+      "model": "yolo11m",
+      "imgsz": 1280,
+      "ms": 55.52,
+      "sure_dokumu": {
+        "preprocess": 3.88,
+        "inference": 49.95,
+        "postprocess": 1.69,
+        "toplam": 55.52
+      },
+      "map50": 0.6489,
+      "map50_95": 0.3714,
+      "butceye_siger": false,
+      "map50_insan": 0.4337
+    },
+    {
+      "model": "yolo11m",
+      "imgsz": 1600,
+      "ms": 133.02,
+      "sure_dokumu": {
+        "preprocess": 5.25,
+        "inference": 126.19,
+        "postprocess": 1.58,
+        "toplam": 133.02
+      },
+      "map50": 0.653,
+      "map50_95": 0.3706,
+      "butceye_siger": false,
+      "map50_insan": 0.4465
+    }
+  ]
+}

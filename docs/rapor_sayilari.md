@@ -42,6 +42,9 @@ Uçtan uca (ön işleme + çıkarım + NMS), gerçek test görüntüleri, ısın
 **Kesin ölçüm: 2 Ocak 2027, 05:43.** Her kol kendi sürecinde, aralarında
 65 °C soğuma kapısı, süreçteki ilk ölçüm için uzatılmış ısınma. Kaynak:
 `runs/degerlendirme/es_gecikme_*_kesin.json`.
+**Dikkat:** `runs/degerlendirme/es_gecikme.json` artik 2 Ocak 04:00'taki
+KIRLI 16 satirlik kosuyu tutuyor; o dosya gecersizdir, `_kesin` dosyalari
+kullanilacak.
 
 | | süre | mAP50 |
 |---|---|---|
