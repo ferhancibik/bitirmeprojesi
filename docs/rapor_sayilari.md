@@ -167,6 +167,22 @@ yığın boyutu); yığın 6 GB bellek kısıtı yüzünden düşürüldü. Değ
 Kaynak: `logs/train/ab5_dagitim_960/results.csv`.
 
 
+
+### AB-23 — Shape-IoU kaybı, 2 Ocak 2027
+
+| Kol | Son tur | En iyi tur |
+|---|---|---|
+| Kontrol (AB-3 yolo11n) | 0,5234 | 0,5244 |
+| **AB-23 Shape-IoU (ω=0,7)** | **0,5251** | **0,5251** (50. tur) |
+
+Fark **+0,0007** (0,06σ) — gürültü bandının (2σ = 0,0111) çok içinde.
+**Sonuç kabul edilmiyor:** Shape-IoU bu kurulumda etkisiz. Kayıp fonksiyonunun
+gerçekten devreye girdiği doğrulandı (42 200 çağrı sayıldı), yani sonuç
+"uygulanmadı" değil, "uygulandı ve fark etmedi" demek.
+İkinci deneme: ilk koşu tam 7. turda çökmüştü (bkz. `docs/es_gecikme.md` H3);
+aynı tohum ve ayarlarla yeniden başlatılıp 50/50 tamamlandı.
+Kaynak: `logs/train/ab23_shapeiou_o0.7-3/results.csv`.
+
 ## Bakım
 
 Bir sayı değiştiğinde güncellenecek yerler:

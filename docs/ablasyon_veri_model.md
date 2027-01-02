@@ -610,6 +610,39 @@ kodu.
 
 Bu, aynı ailedeki **ikinci** işletim arızası; birincisi bir üstteki bölümde.
 
+## İki kol daha, aynı kontrol: AB-22 ve AB-23 (2 Ocak 2027)
+
+Yukarıdaki dört kolun ardından iki müdahale daha **aynı kontrolde** koştu.
+Eşitlik yine `args.yaml` üzerinden doğrulandı: `visdrone_4sinif`, `yolo11n.pt`,
+50 tur, batch 8, 640 piksel, tohum 42.
+
+| Kol | en iyi tur | fark | son tur | fark | yama doğrulandı mı |
+|---|---|---|---|---|---|
+| **Kontrol** (`ab3_yolo11n_50`) | 0,5244 | — | 0,5234 | — | — |
+| AB-22 SPD-Conv (adım yerine boşluk→derinlik) | 0,5113 | **−0,0131** | 0,5113 | −0,0121 | ✅ |
+| AB-23 Shape-IoU (ω = 0,7) | 0,5251 | +0,0007 | 0,5251 | +0,0017 | ✅ 42.200 çağrı |
+
+**AB-22 bandın dışına ters yönde çıktı.** Fark −0,0131; gürültü bandı ±0,0111.
+Bu, AB-20'den sonra **ikinci** "iddialı müdahale, ölçülebilir zarar" vakası.
+SPD-Conv adım-2 evrişimi boşluk→derinlik katmanıyla değiştirerek küçük nesnenin
+çözünürlük kaybını önlemeyi amaçlıyor; bizim kurulumumuzda ağın geri kalanı
+(P3–P5 başları, 640 piksel girdi) bu değişikliğe uyarlanmadığı için kazanç
+değil kayıp üretti. Mimariyi tek noktadan değiştirmenin maliyeti bu.
+
+**AB-23 bandın tam içinde kaldı.** +0,0007, yani 0,06σ. Burada kritik olan
+doğrulama: Shape-IoU kayıp fonksiyonu 42 200 kez çağrıldı; yani sonuç
+"uygulanmadı" değil, **"uygulandı ve hiçbir şey değişmedi"**. Literatürde
+küçük nesne için kayıp ekseninin en doğrudan kanıtı olan yöntem buydu
+(`docs/literatur_kucuk_nesne.md` AB-23 satırı) — bizim veri ve çözünürlük
+rejimimizde o kanıt taşınmadı.
+
+**Toplam tablo.** Küçük nesne için denenen **altı** müdahalenin hiçbiri
+kazandırmadı: dördü gürültü bandının içinde, ikisi (AB-20, AB-22) bandın
+dışında ve ters yönde. Buna karşılık aynı gecede AB-5b'nin **+0,1171**'i
+(10,5σ) yalnızca eğitim çözünürlüğünü 640'tan 960'a çıkararak geldi. Projenin
+en net bulgusu bu karşıtlıkta: **bu problemde kazanç mimaride ve kayıpta
+değil, girdi çözünürlüğünde.** Altı kolun negatif sonucu bu cümlenin kanıtı.
+
 ## Gürültü tabanı: hangi fark gerçek, hangisi kuranın şansı
 
 **Eksikti.** Bütün ablasyon karşılaştırmalarımız tek tohumlu nokta tahminiydi.
