@@ -183,6 +183,24 @@ gerçekten devreye girdiği doğrulandı (42 200 çağrı sayıldı), yani sonu�
 aynı tohum ve ayarlarla yeniden başlatılıp 50/50 tamamlandı.
 Kaynak: `logs/train/ab23_shapeiou_o0.7-3/results.csv`.
 
+
+### AB-24 — Soft-NMS sigma taraması, 2 Ocak 2027
+
+| Kol | mAP50 | fark | kutu/görüntü |
+|---|---|---|---|
+| Sert NMS (kontrol) | 0,6181 | — | 832 |
+| σ = 0,5 | 0,2861 | −0,3320 | 571 |
+| σ = 1,0 | 0,1944 | −0,4237 | 807 |
+| σ = 2,0 | 0,1386 | −0,4795 | 1086 |
+
+Üç σ da yıkıcı; σ büyüdükçe monoton kötüleşiyor. Fark gürültü bandının
+(±0,0111) otuz katı. Yama doğrulandı: 1246 çağrı.
+Kaynak: `runs/gece_gunlukleri/ab24_sigma_tarama2.log`.
+
+**Dikkat:** 2 Ocak gecesinin ilk, çöken koşusundaki σ=0,5 okuması (0,16615)
+`max_det 1500` ile alınmıştı ve buradaki tabloyla **kıyaslanabilir değildir**;
+kullanılmayacak.
+
 ## Bakım
 
 Bir sayı değiştiğinde güncellenecek yerler:

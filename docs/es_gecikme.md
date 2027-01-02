@@ -245,3 +245,71 @@ Bunu sağlamanın yolu, ölçümü dış koşullara duyarlı bileşenlerden arı
 Üç çökme de rapora bu şekilde yazılacak: hatanın kaynağı makine değil,
 ölçümü makinenin durumuna bağımlı bırakan kurgudur.
 
+
+### H4. Temiz ölçüm çökmedi ama yine "kirli" çıktı (2 Ocak 04:00)
+
+`workers=0` düzeltmesinden sonra ölçüm **16 satırın hepsini tamamladı** —
+çökme yok, H3'teki arıza kapandı. Ama betiğin kendi hijyen kontrolü yine
+devreye girdi:
+
+```
+OLCUM KIRLI -- cozunurluk/sure siralamasi ters:
+  yolo11m: 1280 px 63.2 ms, 960 px 91.9 ms
+```
+
+| yolo11m | 640 | 960 | 1280 | 1600 |
+|---|---|---|---|---|
+| toplam (ms) | 31,5 | **91,9** | 63,2 | 140,6 |
+
+960 pikseldeki okuma, hem altındaki hem üstündeki çözünürlükten yüksek. Bu
+fiziksel olarak mümkün değil; **bir satır şişmiş.**
+
+**Bu sefer sebep ben değilim — ve bunu iddia etmiyor, gösteriyorum.** H2 ve
+H3'te suçlu bendim, o yüzden refleksim yine kendimi suçlamaktı. Gece bekçisi
+günlüğü buna izin vermiyor: ölçüm boyunca GPU'da **tek** süreç vardı (ölçümün
+kendisi) ve kart sıcaklığı 80 °C'den 62 °C'ye **düşüyordu**, yani ikinci bir
+yük yoktu.
+
+| Saat | GPU | Süreç |
+|---|---|---|
+| 03:11 | 80 °C | 1 |
+| 03:21 | 70 °C | 1 |
+| 03:31 | 69 °C | 1 |
+| 03:41 | 66 °C | 1 |
+
+**Sebep şu an bilinmiyor.** Dürüst duruş bu. Akla yatan adaylar: geçici saat
+frekansı düşüşü, ya da 03:09–03:12 arasında benim 88 MB'lik günlük dosyasında
+yaptığım aramaların disk yükü — ama `yolo11m` satırları ölçümün sonunda,
+yaklaşık 03:18'den sonra alındı, yani zamanlama tam oturmuyor. Tahmini veri
+diye yazmıyoruz.
+
+**Yapılan.** Tablo rapora girmiyor. `es_gecikme.py`'ye `--kol` seçeneği
+eklendi: hijyen kontrolü tek kolu işaretlediğinde 16 satırın tamamını
+(~18 dk) değil yalnızca o kol yeniden ölçülebiliyor. Kolun bütün
+çözünürlükleri birlikte ölçülüyor, çünkü testin kendisi
+çözünürlük–süre sıralamasına bakıyor.
+
+**Hijyen kontrolü kendi bedelini üçüncü kez ödedi.** H2'de iki satırı, burada
+bir satırı yakaladı. Bu kontrol olmasaydı tablo sessizce rapora girer, jüri de
+"yolo11m 960'ta neden 1280'den yavaş?" diye sorardı — ve yanıtımız olmazdı.
+Ölçümün kendi kendini reddedebilmesi, ölçümün en değerli özelliği.
+
+### 33 ms bütçesinde tek kazanan yok (geçici okuma)
+
+Betik "33 ms bütçesinde en iyi: yolo11s @960 → 0,5897" yazdırıyor. Bu çıktı
+**yanıltıcı**, çünkü tek bir en iyiyi seçiyor ama farkın gürültü bandıyla
+karşılaştırmasını yapmıyor:
+
+| Kol | mAP50 | süre |
+|---|---|---|
+| yolo11s @960 | 0,5897 | 30,2 ms |
+| yolo11n @1600 | 0,5868 | 23,9 ms |
+
+Fark **+0,0029**, gürültü bandı **±0,0111**. Yani 33 ms bütçesinde bu iki çift
+**berabere**; aralarında seçim yapmak için doğruluk yeterli gerekçe değil.
+Gerekçe hız tarafından geliyor: yolo11n @1600 aynı doğruluğu **6,3 ms daha
+ucuza** veriyor, yani bütçede 7 ms boşluk bırakıyor. Dağıtımda tercih bu
+olmalı.
+
+Bu okuma **geçici**: H4 yüzünden tablonun tamamı işaretli. Yeniden ölçümden
+sonra doğrulanacak.

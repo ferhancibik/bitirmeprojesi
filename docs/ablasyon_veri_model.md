@@ -643,6 +643,51 @@ dışında ve ters yönde. Buna karşılık aynı gecede AB-5b'nin **+0,1171**'i
 en net bulgusu bu karşıtlıkta: **bu problemde kazanç mimaride ve kayıpta
 değil, girdi çözünürlüğünde.** Altı kolun negatif sonucu bu cümlenin kanıtı.
 
+## AB-24: Soft-NMS — sigma taraması (koşuldu, 2 Ocak 2027)
+
+Soft-NMS, sert NMS'in komşu kutuyu tamamen silmesi yerine skorunu
+`exp(-IoU²/σ)` ile azaltır. VisDrone kalabalık sahne olduğu için hipotez
+makuldü: sert NMS, yan yana duran iki küçük nesneden birini siliyor olabilir.
+Kol **eğitim gerektirmiyor** — sadece çıkarım sonrası, yani dakikalar.
+
+**Neden tek σ yetmez.** Tek bir σ değerinde ölçüp "Soft-NMS zarar verir"
+demek, yöntemi değil o σ'yı elemek olur. Jüri haklı olarak "σ'yı doğru mu
+seçtin?" diye sorar. O yüzden kontrol bir kez, üç σ ayrı ayrı ölçüldü —
+hepsi aynı ağırlık, aynı test kümesi, aynı `max_det` ile.
+
+| Kol | mAP50 | fark | kutu/görüntü |
+|---|---|---|---|
+| **Sert NMS (kontrol)** | **0,6181** | — | 832 |
+| Soft-NMS σ = 0,5 | 0,2861 | **−0,3320** | 571 |
+| Soft-NMS σ = 1,0 | 0,1944 | **−0,4237** | 807 |
+| Soft-NMS σ = 2,0 | 0,1386 | **−0,4795** | 1086 |
+
+Yama doğrulandı: NMS fonksiyonu 1246 kez çağrıldı.
+
+**Bulgu.** Üç σ'nın üçü de yıkıcı biçimde kötü ve **σ büyüdükçe monoton
+kötüleşiyor**. Bu, gürültü tartışmasının bile dışında: gürültü bandı ±0,0111
+iken buradaki fark −0,33 ile −0,48 arasında, yani bandın otuz katı.
+
+**Kutu sayısı mekanizmayı açıklıyor.** σ = 0,5'te görüntü başına kutu
+832'den 571'e **düşüyor**: düşük σ güçlü sönümleme demek, sönen skorlar eşiğin
+altına inip kutular tamamen kayboluyor — yani Soft-NMS burada sert NMS'ten
+*daha çok* siliyor. σ = 2,0'de ise 1086'ya **çıkıyor**: zayıf sönümleme,
+kopya kutular hayatta kalıyor ve kesinlik çöküyor. İki uçta iki farklı
+arıza, ortada kazanan yok.
+
+**Yorum.** Hipotez "sert NMS komşu nesneyi siliyor" idi. Ölçüm hipotezin
+tersini gösterdi: bu modelin skor dağılımında IoU'ya göre sönümleme,
+doğru kutuyu yanlış kutudan ayırt edecek kadar seçici değil. Soft-NMS'in
+literatürde kazandığı yerler genelde daha yüksek skorlu, daha az kalabalık
+tespitler; bizim rejimimizde taşınmıyor.
+
+**σ taraması neden ikinci denemede tamamlandı.** İlk koşu 2 Ocak gecesi
+σ = 0,5 kolunu bitirdikten sonra `DataLoader worker exited unexpectedly` ile
+çöktü (bkz. `docs/es_gecikme.md` H3). Üstelik o ilk okuma `max_det 1500` ile
+alınmıştı, yani kontrolle **kıyaslanabilir değildi**; bu yüzden tek kol
+kurtarılmadı, dört kol birlikte yeniden ölçüldü. Tablodaki dört satır aynı
+koşunun çıktısıdır.
+
 ## Gürültü tabanı: hangi fark gerçek, hangisi kuranın şansı
 
 **Eksikti.** Bütün ablasyon karşılaştırmalarımız tek tohumlu nokta tahminiydi.

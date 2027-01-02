@@ -128,10 +128,23 @@ def main() -> int:
     a.add_argument("--device", default="0")
     a.add_argument("--cikti", type=Path,
                    default=KOK / "runs/degerlendirme/es_gecikme.json")
+    # Tek kolu bastan olcmek icin. Olcum hijyen kontrolu bir kolu "kirli"
+    # isaretlediginde butun tabloyu (16 satir, ~18 dk) yeniden olcmek yerine
+    # yalnizca o kol tekrar olculebilir. Kolun BUTUN cozunurlukleri birlikte
+    # olculur, cunku kirlilik testi cozunurluk-sure siralamasina bakiyor.
+    a.add_argument("--kol", default="",
+                   help="virgulle ayrilmis kol adlari; bos = hepsi")
     ns = a.parse_args()
 
     sonuc = []
-    for ad, kosu in KOLLAR:
+    secili = [s.strip() for s in ns.kol.split(",") if s.strip()]
+    kollar = [(k_ad, k_kosu) for k_ad, k_kosu in KOLLAR
+              if not secili or k_ad in secili]
+    if secili and not kollar:
+        print("kol adi taninmadi. Gecerli adlar: "
+              + ", ".join(k_ad for k_ad, _ in KOLLAR))
+        return 2
+    for ad, kosu in kollar:
         p = agirlik_bul(kosu)
         if p is None:
             print(f"ATLANDI {ad}: {kosu} agirligi bulunamadi")
