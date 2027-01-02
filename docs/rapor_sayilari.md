@@ -39,18 +39,30 @@ birleşimi. `docs/literatur_kucuk_nesne.md` Tarama 4.
 Uçtan uca (ön işleme + çıkarım + NMS), gerçek test görüntüleri, ısınma atılmış,
 `max_det=1000`. Kaynak: `runs/degerlendirme/es_gecikme.json`, `docs/es_gecikme.md`.
 
+**Kesin ölçüm: 2 Ocak 2027, 05:43.** Her kol kendi sürecinde, aralarında
+65 °C soğuma kapısı, süreçteki ilk ölçüm için uzatılmış ısınma. Kaynak:
+`runs/degerlendirme/es_gecikme_*_kesin.json`.
+
 | | süre | mAP50 |
 |---|---|---|
-| **sistem ayarı** (yolo11n @1600) | **23,2 ms** | 0,5868 |
+| **33 ms bütçesinin kazananı** (yolo11s @1280) | **26,8 ms** | **0,6201** |
+| sistem ayarı (yolo11n @1600) | 23,1 ms | 0,5868 |
 | bütçe | 33 ms (30 FPS) | — |
-| en iyi doğruluk, bütçe dışı (yolo11m @1600) | ~156 ms | 0,6530 |
+| en iyi doğruluk, bütçe dışı (yolo11m @1600) | 91–133 ms | 0,6530 |
 
-> **33 ms kısıtının bedeli: ~0,066 mAP50.** Elde edilebilir en yüksek doğruluk
-> 0,6530 ama bütçenin 4,7 katında. Bu bir kayıp değil bir *seçim*; sayısını
-> bilmek onu savunulabilir kılıyor.
+> **33 ms kısıtının bedeli: 0,0329 mAP50.** Bandın (0,0111) yaklaşık üç katı,
+> yani gerçek. Bu bir kayıp değil bir *seçim*; sayısını bilmek onu
+> savunulabilir kılıyor.
 >
-> `yolo11s` ve `yolo11m` satırlarının **süreleri güvenilmez** (ölçüm sırasında
-> makinede başka iş vardı); doğruluk değerleri güvenilir. `docs/es_gecikme.md` H2.
+> **Sistem ayarı 33 ms'de en iyi DEĞİL.** yolo11s @1280, yolo11n @1600'ü
+> +0,0333 ile geçiyor — bandın dışında. Önceki taslaktaki "şu anki seçimimiz
+> zaten en iyisi" bulgusu, 16 satırı tek süreçte ölçen kirli bir tablodan
+> geliyordu. Düzeltme: `docs/es_gecikme.md` H4–H5.
+>
+> **yolo11m @1600 süresi tekrarlanmıyor:** üç okuma 140,6 / 91,5 / 133,0 ms.
+> 6 GB kartta bu en büyük yapılandırma; bellek baskısı altında zamanlama
+> oynuyor. Hiçbir yargı buna dayanmıyor (üç okuma da 1000 ms'nin çok
+> altında), ama tek sayı olarak yazılmayacak.
 
 > `docs/es_gecikme.md` tablosundaki mAP50 değerleri **640'ta eğitilmiş kontrol
 > kollarıyla** ölçüldü; bölüm 1'deki 0,6181 sistem modelinindir. İkisini

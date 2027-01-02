@@ -107,12 +107,21 @@ değerleri etkilenmedi**; yalnız süreler şişti.
 
 ## Üç bulgu
 
-### 1. Şu anki seçimimiz zaten en iyisi
+### 1. Şu anki seçimimiz zaten en iyisi ~~(ÇÜRÜDÜ — bkz. H5)~~
+
+> **Bu bulgu 2 Ocak 2027 05:43'te çürütüldü.** Temiz ölçümde yolo11s @1280
+> (26,8 ms, 0,6201) yolo11n @1600'ü (23,1 ms, 0,5868) **+0,0333** ile
+> geçiyor; bandın dışında. Aşağıdaki metin, kirli tablodan çıkarılmış
+> haliyle duruyor ve rapora **yanlış bulgu örneği** olarak giriyor.
 **yolo11n @1600**, 23,2 ms'de mAP50 **0,5868**. Bütçe içinde hiçbir çift
 bunu geçmiyor. Sistem bu çözünürlükte çalışıyor — yani karar ölçümle
 doğrulandı, değiştirmeye gerek yok. Üstelik **10 ms boşluk** kalıyor.
 
-### 2. Çözünürlük kapasiteyi yeniyor
+### 2. Çözünürlük kapasiteyi yeniyor ~~(TERSİ ÇIKTI — bkz. H5)~~
+
+> **Bu bulgunun yönü 2 Ocak 2027 05:43'te tersine döndü.** Temiz ölçümde
+> sabit bütçede kapasite kazanıyor, çözünürlük değil — ama yalnızca bir
+> kademe (yolo11n → yolo11s). Aşağıdaki metin kirli tablodan çıkarılmıştır.
 Karşılaştırın:
 
 | | süre | mAP50 |
@@ -313,3 +322,100 @@ olmalı.
 
 Bu okuma **geçici**: H4 yüzünden tablonun tamamı işaretli. Yeniden ölçümden
 sonra doğrulanacak.
+
+### H5. Asıl arıza makinede değil, ölçümün kurgusundaydı (2 Ocak 05:43)
+
+H4'te "sebep bilinmiyor" yazmıştım. Ayırt edici test onu kapattı.
+
+**Test.** Kirli koşuda her kol 16 satırlık **tek sürecin** içinde, sırayla
+ölçülmüştü. Aynı kollar bir de **tek tek, her biri kendi sürecinde** ölçüldü.
+Kolları kirli koşudaki sıralarına göre diziyorum:
+
+| Kol | sırası | 960 | 1280 | 1600 |
+|---|---|---|---|---|
+| yolo11n | 1. | 11,3 → 11,1 | 15,5 → 15,4 | 23,9 → 23,1 |
+| yolo11n+P2 | 2. | 17,6 → 15,9 | 24,0 → 24,5 | 37,0 → 36,4 |
+| yolo11s | 3. | **30,2 → 16,2** | **72,2 → 26,8** | **78,7 → 40,7** |
+| yolo11m | 4. | **91,9 → 34,0** | **63,2 → 55,5** | 140,6 → 133,0 |
+
+Birinci kol birebir temiz, ikinci kol neredeyse temiz, üçüncü ve dördüncü
+kollar %90–170 şişmiş. **Hasar, kolun süreçteki sırasıyla birlikte birikiyor.**
+Tek süreçte 16 model arka arkaya yükleniyor; 6 GB kartta sürekli ayır-bırak
+yapılınca ölçüm kayıyor.
+
+**Sonuç: bu bir makine durumu arızası değil, ölçüm tasarımı arızasıydı.** H2 ve
+H3'te suçlu gerçekten bendim; buradaki refleksim de kendimi suçlamaktı ve
+yanlıştı. Bekçi günlüğü makinenin boş olduğunu gösterdiği için teşhisi
+aramaya devam etmek zorunda kaldım.
+
+**Bedeli: kazananı eledi.** yolo11s @1280'in gerçek süresi 26,8 ms; kirli
+koşuda 72,2 ms okunup "bütçeyi aşıyor" damgası yemişti. Yani 33 ms
+bütçesinin gerçek kazananı tablodan atılmıştı ve biz onun yerine
+yolo11n @1600'ü kazanan ilan etmiştik. Yukarıdaki 1. ve 2. bulgular bu
+yüzden çürüdü.
+
+#### Ikinci arıza: süreçte ilk ölçülen çözünürlük güvenilmez
+
+Tek tek ölçümler iki kez tekrarlandı. 960, 1280 ve 1600 okumaları **1 ms
+içinde** tekrarlandı — yolo11s @1280 iki koşuda 26,8 ve 26,6 ms. Ama 640
+sütunu tutmadı:
+
+| | A | B | fark |
+|---|---|---|---|
+| yolo11s @640 | 10,6 | 13,7 | 3,1 ms |
+| yolo11n+P2 @640 | 16,3 | 11,6 | 4,7 ms |
+
+Sapma **her seferinde süreçte ilk ölçülen çözünürlükte**, ve 640 her koşuda
+ilk sırada. Yani model özelliği değil, süreç başlangıcı bedeli: CUDA bağlamı
+kurulumu ve cuDNN autotune ilk ölçüme sızıyor. Betikte zaten 6 görüntülük
+ısınma vardı ve yorumunda "bu tuzağa bu projede bir kez düşüldü" yazıyordu;
+6 görüntü yetmiyormuş.
+
+**Düzeltme ve düzeltirken az kalsın yapılan hata.** İlk çözüm ısınmayı 24
+görüntüye çıkarmaktı: `isinma = goruntu[:24]`, `olcum = goruntu[24:64]`.
+Bu **ölçüm penceresini kaydırıyordu** — ölçüm kümesi 6–46 görüntüden 24–64'e
+geçecekti; başka görüntüler başka nesne sayısı, yani başka postprocess süresi
+ve başka mAP demek. Gecenin bütün sayılarıyla kıyaslanamaz hale gelirdi ve
+fark küçük olacağı için muhtemelen fark edilmezdi. Doğru çözüm: **aynı 6
+görüntüyü 4 kez geçirmek.** Isınma uzuyor, ölçüm kümesi hiç değişmiyor.
+Uyarı koda yazıldı, çünkü "ısınmayı artırayım" refleksi aynı hataya
+götürüyor.
+
+#### Kesin tablo (2 Ocak 05:43)
+
+Dört kol da düzeltilmiş ısınmayla, her biri kendi sürecinde, aralarında
+65 °C soğuma kapısıyla ölçüldü. Hepsinde çözünürlük–süre sıralaması doğru.
+
+| Model | 640 | 960 | 1280 | 1600 |
+|---|---|---|---|---|
+| yolo11n | 10,6 / 0,4512 | 11,1 / 0,5392 | 15,4 / 0,5757 | 23,1 / 0,5868 |
+| yolo11n+P2 | 13,5 / 0,4714 | 15,9 / 0,5526 | 24,5 / 0,5794 | 36,4 / 0,5778 |
+| yolo11s | 10,1 / 0,5110 | 16,2 / 0,5897 | **26,8 / 0,6201** | 40,7 / 0,6248 |
+| yolo11m | 17,6 / 0,5530 | 34,0 / 0,6252 | 55,5 / 0,6489 | 133,0 / 0,6530 |
+
+(her hücre: uçtan uca ms / mAP50)
+
+**33 ms kazananı: yolo11s @1280 — 26,8 ms, 0,6201.** İkinciye üstünlüğü
++0,0304, bandın ~3 katı.
+
+**1000 ms kazananı: yolo11m @1600 — 0,6530.** Fark +0,0329, bandın ~3 katı.
+Önceki taslakta bu fark +0,0662 yazıyordu; kirli tabloda 33 ms kazananı
+0,5868 sanıldığı için iki kat büyük görünüyordu. İddia ayakta ama gücü
+yarıya indi.
+
+**Bir sayı hâlâ tekrarlanmıyor: yolo11m @1600.** Üç okuma 140,6 / 91,5 /
+133,0 ms. 6 GB kartta bu en büyük yapılandırma; bellek baskısı altında
+zamanlama oynuyor. Hiçbir yargı buna dayanmadığı için (üç okuma da 1000
+ms'nin çok altında) dördüncü kez ölçülmedi — makineyi sonuç değiştirmeyecek
+bir sayı için daha fazla yormanın gereği yok. Tabloda tek sayı gibi değil,
+aralık olarak anılacak.
+
+#### Üç arıza, tek ders
+
+Bu gece ölçümde üç ayrı arıza çıktı: tek süreçte sıra etkisi, yetersiz
+ısınma, ve neredeyse eklenen pencere kayması. **Üçü de sessiz arıza** —
+hiçbiri çöktürmüyor, hiçbiri hata vermiyor, sadece yanlış sayı veriyor.
+Çöken ölçüm zararsızdır, çünkü kendini belli eder; sessizce yanlış ölçen
+ölçüm rapora girer. Bu yüzden `tutarlilik_bekcisi` (çözünürlük–süre
+sıralaması kontrolü) bu projenin en değerli otuz satırı oldu: üç arızanın
+ikisini o yakaladı, üçüncüsünü de onun yakaladığını kovalarken bulduk.

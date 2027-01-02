@@ -55,6 +55,9 @@ COZUNURLUK = [640, 960, 1280, 1600]
 # 300 ile olculmusse mAP tavanlaniyor -- test goruntulerinde 461 nesneye
 # kadar var ve ultralytics bunu uyari olarak da soyluyor.
 MAX_DET = 1000
+
+# Surecte ilk olcum mu? (asagida, isinma turu sayisini belirler)
+_ILK_OLCUM = True
 GUVEN = 0.25
 
 
@@ -77,11 +80,26 @@ def gecikme_olc(model: YOLO, imgsz: int, device: str, n: int = 40) -> dict:
     goruntu = sorted(
         str(q) for q in (KOK / "data/processed/yolo/visdrone_test/images/test").iterdir()
         if q.suffix.lower() in (".jpg", ".png"))
+    # Surecteki ILK olcum daha uzun isinir. 6 goruntu CUDA baglami ve cudnn
+    # autotune bedelini yutmaya yetmiyor: 2 Ocak 05:00'te ayni kol iki kez
+    # olculunce 640 piksel okumasi 16,3 ve 11,6 ms cikti (4,7 ms fark), oysa
+    # 960/1280/1600 okumalari 1 ms icinde tekrarlandi. Sapma her seferinde
+    # surecte ILK olculen cozunurlukte; yani bu bir model ozelligi degil,
+    # surec baslangici bedeli.
+    global _ILK_OLCUM
+    isinma_turu = 4 if _ILK_OLCUM else 1
+    _ILK_OLCUM = False
     isinma, olcum = goruntu[:6], goruntu[6:6 + n]
 
-    for g in isinma:                            # ISINMA -- olcume girmez
-        model.predict(g, imgsz=imgsz, device=device, max_det=MAX_DET,
-                      conf=GUVEN, verbose=False)
+    # DIKKAT: olcum kumesi HER CAGRIDA ayni goruntuler olmali. Isinmayi
+    # uzatmak icin yeni goruntu almak (goruntu[24:24+n] gibi) olcum
+    # penceresini kaydirir; baska goruntuler baska nesne sayisi, yani baska
+    # postprocess suresi ve baska mAP demektir. Onun yerine AYNI 6 goruntu
+    # birden cok kez gecirilir.
+    for _tur in range(isinma_turu):             # ISINMA -- olcume girmez
+        for g in isinma:
+            model.predict(g, imgsz=imgsz, device=device, max_det=MAX_DET,
+                          conf=GUVEN, verbose=False)
     if torch.cuda.is_available():
         torch.cuda.synchronize()
 

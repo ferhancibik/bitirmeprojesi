@@ -45,12 +45,16 @@ değildir"* (madde 7). Yani **1000 ms** — otuz kat gevşek.
 
 | bütçe | kazanan | mAP50 |
 |---|---|---|
-| 33 ms (gerçek İHA) | yolo11n @1600 | 0,5868 |
+| 33 ms (gerçek İHA) | yolo11s @1280 | 0,6201 |
 | 1000 ms (şartname) | yolo11m @1600 | **0,6530** |
 
-Aradaki **+0,0662**, gürültü tabanının altı katı ve denediğimiz bütün
+Aradaki **+0,0329**, gürültü tabanının yaklaşık üç katı ve denediğimiz bütün
 müdahalelerin toplamından büyük. Hiçbir kol bandı yukarı aşamadı; bütçeyi
-değiştirmek tek hamlede altı sigma kazandırıyor.
+değiştirmek tek hamlede üç sigma kazandırıyor.
+
+> Bu tablo 2 Ocak 2027'de düzeltildi: 33 ms kazananı yolo11n @1600 (0,5868)
+> sanılıyordu, fark da +0,0662 yazılmıştı. Kirli bir gecikme ölçümü gerçek
+> kazananı (yolo11s @1280) bütçe dışı göstermişti. `docs/es_gecikme.md` H5.
 
 **Katkı iddiası bu:** küçük nesne tespitinde yöntem karşılaştırmaları
 bütçeyi söylemeden yapılıyor. Oysa bütçe, karşılaştırılan yöntemlerden

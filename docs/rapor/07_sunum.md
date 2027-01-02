@@ -57,8 +57,8 @@ Literatüre katkı iddiası üç başlıkta:
 
 @sekil:17
 
-- **33 ms bütçesinde kazanan: yolo11n @1600 px** — 23,1 ms, mAP50 = 0,5868. Küçük modelin yüksek çözünürlüklü hâli, büyük modelin düşük çözünürlüklü hâlini **hem hız hem doğruluk** ekseninde geçiyor.
-- **1000 ms bütçesinde kazanan değişiyor:** yolo11m @1600, mAP50 = 0,6530 (+0,0662). Denenen bütün müdahalelerin toplamından büyük bir fark.
+- **33 ms bütçesinde kazanan: yolo11s @1280 px** — 26,8 ms, mAP50 = 0,6201. Modeli bir beden büyütüp çözünürlüğü bir kademe düşürmek kazandırıyor (yolo11n @1600'e göre **+0,0333**) — ama yalnızca bir kademe: yolo11m'e çıkmak artık ödemiyor.
+- **1000 ms bütçesinde kazanan değişiyor:** yolo11m @1600, mAP50 = 0,6530 (+0,0329). Denenen bütün müdahalelerin toplamından büyük bir fark.
 - **P2 başlığı çözünürlüğün ikamesi:** 640 px'te +0,0202, 1600 px'te −0,0090. Literatür bunu koşulsuz iyileştirme olarak sunuyor; ölçüm koşulu gösteriyor.
 - **Dört küçük nesne müdahalesinin hiçbiri bandı yukarı aşmadı**, ikisi aşağı aştı: uyarlanan NWD ağırlığı −0,0184, SPD-Conv −0,0121. Her ikisinin de açıklaması var.
 - **Soft-NMS −0,3264:** kalabalık sahnede skor azaltma kümülatif olduğu için gerçek tespitler sıralamada düşüyor.

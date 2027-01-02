@@ -9,25 +9,50 @@ tabloda 33 ms (30 FPS) bütçesine sığan yapılandırmalar gösterilmiştir.
 
 | Model | Çözünürlük | Uçtan uca süre | mAP50 |
 |---|---|---|---|
-| yolo11n | 640 | 10,3 ms | 0,4512 |
-| yolo11n | 960 | 10,8 ms | 0,5392 |
-| yolo11n+P2 | 640 | 13,7 ms | 0,4714 |
-| yolo11n | 1280 | 15,3 ms | 0,5757 |
-| yolo11n+P2 | 960 | 15,8 ms | 0,5526 |
-| **yolo11n** | **1600** | **23,1 ms** | **0,5868** |
-| yolo11n+P2 | 1280 | 23,9 ms | 0,5794 |
+| yolo11s | 640 | 10,1 ms | 0,5110 |
+| yolo11n | 640 | 10,6 ms | 0,4512 |
+| yolo11n | 960 | 11,1 ms | 0,5392 |
+| yolo11n+P2 | 640 | 13,5 ms | 0,4714 |
+| yolo11n | 1280 | 15,4 ms | 0,5757 |
+| yolo11n+P2 | 960 | 15,9 ms | 0,5526 |
+| yolo11s | 960 | 16,2 ms | 0,5897 |
+| yolo11m | 640 | 17,6 ms | 0,5530 |
+| yolo11n | 1600 | 23,1 ms | 0,5868 |
+| yolo11n+P2 | 1280 | 24,5 ms | 0,5794 |
+| **yolo11s** | **1280** | **26,8 ms** | **0,6201** |
 
-Bütçeye sığan en iyi yapılandırma **yolo11n @1600 px**'tir.
+Bütçeye sığan en iyi yapılandırma **yolo11s @1280 px**'tir. İkinci sıradaki
+yapılandırmaya (yolo11s @960, 0,5897) üstünlüğü +0,0304, yani gürültü
+bandının (±0,0111) yaklaşık üç katıdır.
 
-**Birinci bulgu — çözünürlük, kapasiteden daha iyi bir yatırımdır.** Küçük
-modelin yüksek çözünürlüklü hâli, daha büyük modelin düşük çözünürlüklü
-hâlini hem süre hem doğruluk ekseninde geçmektedir. Küçük nesne tespitinde
-yaygın refleks model kapasitesini artırmaktır; bu ölçüm bunun, sabit bir
-gecikme bütçesi altında yanlış bir tercih olabileceğini göstermektedir.
+**Birinci bulgu — sabit gecikme bütçesinde kapasite, çözünürlükten daha iyi
+bir yatırımdır.** Model bir beden büyütülüp çözünürlük bir kademe
+düşürüldüğünde doğruluk artmaktadır:
+
+| Karşılaştırma | süre farkı | mAP50 farkı |
+|---|---|---|
+| yolo11n @1280 → yolo11s @960 | +0,8 ms | **+0,0140** |
+| yolo11n @1600 → yolo11s @1280 | +3,7 ms | **+0,0333** |
+| yolo11s @1280 → yolo11m @960 | +7,2 ms | +0,0051 (bant içi) |
+
+Takas `yolo11n → yolo11s` adımında açık biçimde kazandırmakta,
+`yolo11s → yolo11m` adımında durmaktadır: bu donanım ve bu veri için en
+verimli kapasite noktası **yolo11s**'tir. Küçük nesne tespitinde yaygın
+refleks çözünürlüğü artırmaktır; bu ölçüm, sabit bir gecikme bütçesi altında
+kapasitenin daha iyi ödediğini göstermektedir.
+
+> **Bu bulgu, tezin önceki taslağındaki bulgunun tersidir.** Önceki taslak
+> "çözünürlük kapasiteyi yener" diyor ve 33 ms kazananını yolo11n @1600
+> olarak veriyordu. O tablo, 16 yapılandırmayı **tek bir süreçte** ölçen bir
+> koşudan geliyordu; o koşuda büyük modeller ölçüm sırasının sonunda yer
+> aldığı için süreleri %90–170 şişmiş, yolo11s @1280 gerçek süresi 26,8 ms
+> iken 72,2 ms okunup bütçe dışı sayılmıştı. Yani kazananı eleyen şey
+> yöntemin kendisi değil, ölçümün kurgusuydu. Düzeltme ve kanıtı
+> `docs/es_gecikme.md` H4–H5'tedir.
 
 **İkinci bulgu — P2 başlığı çözünürlüğün tamamlayıcısı değil ikamesidir.**
 P2 eklemek 640 pikselde +0,0202 kazandırırken 1600 pikselde −0,0090
-kaybettirmekte, üstelik bütçeyi de aşmaktadır (36,8 ms). İki müdahale aynı
+kaybettirmekte, üstelik bütçeyi de aşmaktadır (36,4 ms). İki müdahale aynı
 işi yapmaktadır: ince ayrıntıyı korumak. Biri yapıldığında diğeri maliyet
 hâline gelmektedir. Literatürde P2 çoğunlukla koşulsuz bir iyileştirme
 olarak sunulur; bu ölçüm koşulu göstermektedir.
@@ -46,10 +71,10 @@ kriteri saymamakta ve saniyede tek kare işleyen donanımı yeterli görmektedir
 
 | Bütçe | Bağlam | Kazanan | mAP50 |
 |---|---|---|---|
-| 33 ms | gerçek zamanlı İHA | yolo11n @1600 | 0,5868 |
+| 33 ms | gerçek zamanlı İHA | yolo11s @1280 | 0,6201 |
 | 1000 ms | yarışma şartnamesi | yolo11m @1600 | **0,6530** |
 
-Aradaki fark **+0,0662**, gürültü tabanının (0,0111) altı katıdır. Bu tezde
+Aradaki fark **+0,0329**, gürültü tabanının (0,0111) yaklaşık üç katıdır. Bu tezde
 denenen müdahalelerin hiçbiri bandı yukarı yönde aşamamışken, yalnızca bütçe
 varsayımını değiştirmek bu büyüklükte bir fark yaratmaktadır. Buradan çıkan
 sonuç, tezin yöntemsel katkısını pekiştirmektedir: **bütçe seçimi, yöntem

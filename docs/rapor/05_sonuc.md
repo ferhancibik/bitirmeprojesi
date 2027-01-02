@@ -3,12 +3,14 @@
 Tez, hava aracı görüntülerinde çok görevli algılama problemini gerçek bir
 gecikme bütçesi altında ele almış ve aşağıdaki sonuçlara ulaşmıştır.
 
-**1. Gecikme bütçesi altında çözünürlük, kapasiteden daha iyi bir
-yatırımdır.** 16 (model, çözünürlük) çifti tek makinede uçtan uca ölçülmüş;
-33 ms'lik bütçede en iyi yapılandırmanın küçük modelin yüksek çözünürlüklü
-hâli olduğu (yolo11n @1600, mAP50 = 0,5868) belirlenmiştir. Bu sonuç, küçük
-nesne tespitinde model kapasitesini artırma refleksinin sabit bir kare
-bütçesi altında yanlış olabileceğini göstermektedir.
+**1. Gecikme bütçesi altında kapasite, çözünürlükten daha iyi bir
+yatırımdır — ama yalnızca bir kademe.** 16 (model, çözünürlük) çifti tek
+makinede uçtan uca ölçülmüş; 33 ms'lik bütçede en iyi yapılandırmanın
+`yolo11s @1280` (26,8 ms, mAP50 = 0,6201) olduğu belirlenmiştir. Modeli bir
+beden büyütüp çözünürlüğü bir kademe düşürmek `yolo11n → yolo11s` adımında
++0,0333 kazandırmakta, `yolo11s → yolo11m` adımında ise bandın içinde
+kalmaktadır. Yani doğru soru "büyük model mi, yüksek çözünürlük mü"
+değil, "bu bütçede kapasite nerede doymaya başlıyor"dur.
 
 **2. Yüksek çözünürlüklü özellik başlığı (P2) çözünürlüğün tamamlayıcısı
 değil ikamesidir.** P2, düşük çözünürlükte kazandırırken yüksek çözünürlükte
@@ -17,7 +19,7 @@ müdahalenin koşulu ölçümle gösterilmiştir.
 
 **3. Bütçe varsayımı, yöntem seçiminden daha belirleyici olabilir.** Aynı
 16 ölçüm, 1000 ms'lik bir bütçe altında farklı bir kazanan vermektedir
-(yolo11m @1600, mAP50 = 0,6530). Aradaki +0,0662'lik fark, tezde denenen
+(yolo11m @1600, mAP50 = 0,6530). Aradaki +0,0329'luk fark, tezde denenen
 bütün müdahalelerin toplamından büyüktür.
 
 **4. Denenen küçük nesne müdahalelerinin hiçbiri gürültü bandını yukarı

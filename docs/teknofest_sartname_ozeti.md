@@ -72,11 +72,12 @@ Bizim eş-gecikme çerçevemiz **33 ms** (30 FPS) bütçesi varsayıyor.
 
 | | süre | mAP50 | 1000 ms'ye sığar mı |
 |---|---|---|---|
-| yolo11n @1600 *(seçtiğimiz)* | 23,1 ms | 0,5868 | evet |
-| **yolo11m @1600** | 142,6 ms | **0,6530** | **evet** |
+| yolo11n @1600 *(sistem ayarı)* | 23,1 ms | 0,5868 | evet |
+| yolo11s @1280 *(33 ms kazananı)* | 26,8 ms | 0,6201 | evet |
+| **yolo11m @1600** | 91–133 ms | **0,6530** | **evet** |
 
-Aynı bütçede **+0,0662** duruyor. 33 ms'de m@1600 elenmişti; 1 000 ms'de
-elenmiyor.
+1 000 ms'lik bütçede 33 ms kazananının üstüne **+0,0329** daha duruyor.
+33 ms'de m@1600 elenmişti; 1 000 ms'de elenmiyor.
 
 **Ama bu çerçeveyi çöpe atmaz.** İki ayrı soru var ve ikisi de meşru:
 - *"TEKNOFEST'te en çok puanı ne alır?"* → m@1600
